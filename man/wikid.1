@@ -1,0 +1,441 @@
+.TH WIKID 1 "November 2026" "wikid 3.2.3" "User Commands"
+.SH NAME
+wikid \- feature-rich terminal Wikipedia client
+.SH SYNOPSIS
+.B wikid
+.RI [ \-r " | " \-\-random ]
+.br
+.B wikid search
+.RI [ \-l " " \fIlimit\fR " | " \-\-limit " " \fIlimit\fR ]
+.RI [ \-j " | " \-\-json ]
+.I query
+.br
+.B wikid summary
+.RI [ \-j " | " \-\-json ]
+.I title
+.br
+.B wikid category
+.RI [ \-j " | " \-\-json ]
+.I title
+.br
+.B wikid random
+.RI [ \-f " | " \-\-full ]
+.RI [ \-j " | " \-\-json ]
+.br
+.B wikid completions
+.RI [ shell ]
+.br
+.B wikid
+.RB ( help " | " \-\-help " | " \-h )
+.br
+.B wikid
+.RB ( version " | " \-\-version " | " \-v )
+.SH DESCRIPTION
+.B wikid
+is a terminal-based Wikipedia browser and CLI tool written in Rust.
+Invoked without a subcommand, it opens an interactive TUI featuring a launch
+dashboard, tabs and split panes, vim-style navigation, a table of contents
+modal, personalized article feed, inline images (Kitty graphics protocol with
+Unicode halfblock fallback), custom saved lists, link summary previews,
+spoken Wikipedia audio playback with sleep timer, command palette, and QR code
+handoff.
+.PP
+Invoked with a subcommand,
+.B wikid
+runs headlessly and prints human-readable or JSON output to standard output.
+.SH OPTIONS
+Top-level flags apply when launching the interactive TUI:
+.TP
+.BR \-r ", " \-\-random
+Open the interactive TUI directly with a random Wikipedia article.
+.TP
+.BR \-h ", " \-\-help
+Print help information and exit.
+.TP
+.BR \-v ", " \-\-version
+Print version information and exit.
+.SH COMMANDS
+.TP
+.BI "search [" "\-l \fIn\fR" "] [" "\-j" "] " query
+Search Wikipedia articles matching
+.IR query .
+Multiple words may be passed without quoting.
+.RS
+.TP
+.BR \-l ", " \-\-limit " " \fIn\fR
+Maximum number of results to return (default: 10).
+.TP
+.BR \-j ", " \-\-json
+Output results as pretty-printed JSON.
+.RE
+.TP
+.BI "summary [" "\-j" "] " title
+Fetch and print the summary for the Wikipedia article titled
+.IR title .
+Pass
+.B \-j
+or
+.B \-\-json
+for JSON output.
+.TP
+.BI "category [" "\-j" "] " title
+Fetch and print the categories for the Wikipedia article titled
+.IR title .
+Pass
+.B \-j
+or
+.B \-\-json
+for JSON output.
+.TP
+.BR random " [" \-f "] [" \-j ]
+Fetch and print a random Wikipedia article summary.
+.RS
+.TP
+.BR \-f ", " \-\-full
+Fetch, parse, and print the full article text instead of only the summary.
+.TP
+.BR \-j ", " \-\-json
+Output results as JSON.
+.RE
+.TP
+.BI "completions [" shell ]
+Generate shell completion script on standard output.
+Defaults to
+.BR fish ;
+currently only
+.B fish
+is supported.
+.TP
+.B help
+Print CLI help information and exit.
+.TP
+.B version
+Print version information and exit.
+.SH TUI KEYBINDINGS
+On macOS,
+.B Alt
+corresponds to
+.BR Option .
+.SS Navigation
+.TP
+.BR j " / " k ", " Down " / " Up
+Scroll down or up (or move selection in lists and search results).
+.TP
+.BR f " / " b ", " ctrl\-d
+Scroll one page down or up inside an article.
+.TP
+.BR g " / " G
+Jump to the top or bottom of the active article.
+.TP
+.BR H " / " L
+Navigate backward or forward in article page history.
+.TP
+.BR ctrl\-o " / " ctrl\-i
+Navigate backward or forward in intra-article jump history.
+.TP
+.BR ] " / " [
+Jump to the next or previous section heading.
+.TP
+.B o
+Toggle the table of contents outline modal.
+.TP
+.B c
+Open the categories modal for the active article.
+.SS Links & Selection
+.TP
+.BR Tab " / " Shift\-Tab
+Focus the next or previous link in the active article.
+.TP
+.B Enter
+Open the focused link or selected search result in the active pane.
+.TP
+.BR Alt\-Enter ", " middle\-click
+Open the focused link in a background tab.
+.TP
+.BR t ", " Alt\-click
+Open the focused link in a new focused tab.
+.TP
+.BR s " / " v
+Open the focused link in a new horizontal or vertical split pane.
+.TP
+.BR p ", " ctrl\-hover
+Peek at a link's Wikipedia summary card without navigating.
+.TP
+.B y
+Copy the focused link URL to the system clipboard.
+.TP
+.B Y
+Copy the current article URL to the system clipboard.
+.SS Search
+.TP
+.B ctrl\-s
+Open the Wikipedia search modal (opens results in a new tab).
+.TP
+.BR 0 \- 9
+Open a numbered search result directly when viewing search results.
+.TP
+.B i
+Edit the current search query when viewing search results.
+.TP
+.B r
+Fetch and open a random Wikipedia article in a new tab.
+.TP
+.B /
+Start in-page substring search.
+.TP
+.BR n " / " N
+Jump to the next or previous in-page search match.
+.TP
+.B Esc
+Clear text selection and in-page search highlights.
+.SS Panes & Tabs
+.TP
+.BR ctrl\-w\ s " / " ctrl\-w\ v
+Split the active pane horizontally or vertically.
+.TP
+.BR ctrl\-= " / " ctrl\-\-
+Expand or shrink the active split dimension.
+.TP
+.BR ctrl\-h / j / k / l ", " ctrl\-w\ h / j / k / l
+Move focus between split panes.
+.TP
+.BR ctrl\-shift\-h / j / k / l ", " ctrl\-w\ H / J / K / L
+Move the active pane within the split layout.
+.TP
+.BR x ", " ctrl\-w\ c
+Close the active pane (or close tab if it is the last pane).
+.TP
+.B u
+Reopen the most recently closed tab or split pane.
+.TP
+.B Alt\-t
+Create a new empty tab.
+.TP
+.BR Alt\-h " / " Alt\-l
+Switch to the previous or next tab.
+.TP
+.BR Alt\-0 .. 9
+Jump directly to tabs 1 through 10.
+.TP
+.B %
+Switch to the last visited tab.
+.SS Custom Lists, Feed & Home Screen
+.TP
+.B m
+Save the current article or focused item into a custom list.
+.TP
+.B M
+Open the custom saved lists viewer.
+.TP
+.B F
+Toggle the personalized recommendation feed mode.
+(In feed mode:
+.BR j / k
+browse,
+.B l
+likes an item,
+.B Enter
+opens,
+.B t
+opens in a new tab,
+.BR r / R
+resets the feed profile.)
+.TP
+.BR f " / " n " / " d " / " t
+From the home dashboard: open today's featured article
+.RB ( f ),
+news
+.RB ( n ),
+on this day
+.RB ( d ),
+or trending articles
+.RB ( t ).
+.TP
+.B S
+From the home tab, restore the previous workspace session.
+.SS Audio, Display & General
+.TP
+.BR a " / " A
+Play or pause spoken Wikipedia audio
+.RB ( a ),
+or stop playback
+.RB ( A ).
+.TP
+.BR < " / " >
+Seek spoken audio backward or forward by 10 seconds.
+.TP
+.B I
+Toggle inline article image rendering.
+.TP
+.B z
+Toggle distraction-free zen mode.
+.TP
+.BR : " / " ctrl\-p
+Open the command palette (includes commands such as
+.B sleep timer
+and
+.BR "get qr code" ).
+.TP
+.B ,
+Open the interactive settings modal (hot-reloads configuration).
+.TP
+.B ?
+Toggle the keybindings help modal.
+.TP
+.B q
+Quit
+.BR wikid .
+.SH CONFIGURATION
+.B wikid
+reads TOML settings from
+.I config.toml
+inside its configuration directory, creating defaults on first run and
+hot-reloading changes automatically.
+.PP
+Example defaults:
+.PP
+.EX
+[general]
+liked_readonly = true
+auto_restore_session = false
+confirm_quit = true
+hint_mode = "semantic"          # "semantic", "numbered", or "none"
+
+[reader]
+scroll_lines = 1                # 1-20
+underline_links = false
+show_footnotes = true
+show_external_links = true
+toc_section_numbers = true
+heading_marker = true
+code_line_numbers = true
+show_images = true
+image_protocol = "auto"         # "auto", "kitty", "halfblocks", or "off"
+halfblock_filter = "catmullrom" # "nearest", "triangle", "catmullrom",
+                                # "gaussian", or "lanczos3"
+max_image_height = 25
+
+[ui]
+rounded_borders = false
+icons = true
+scroll_indicator = true
+stats = true
+dim_inactive_panes = false
+
+[search]
+limit = 20                      # 5-50
+
+[network]
+timeout = 10                    # seconds
+offline_cache = true
+cache_lifetime = 24             # hours (1-168)
+
+[input]
+mouse_support = true
+scroll_speed = 3                # lines per wheel tick (1-20)
+.EE
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Base directory for configuration and persistent data.
+Defaults to
+.IR ~/.config .
+.TP
+.B WIKID_CACHE_DIR
+Explicit override directory for all cached articles, images, audio, and daily
+feeds. Takes precedence over
+.BR XDG_CACHE_HOME .
+.TP
+.B XDG_CACHE_HOME
+Base directory for cached data when
+.B WIKID_CACHE_DIR
+is unset. Defaults to
+.IR ~/.cache .
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/wikid/config.toml
+User configuration file.
+.TP
+.I $XDG_CONFIG_HOME/wikid/saved_articles.json
+User-defined custom article lists.
+.TP
+.I $XDG_CONFIG_HOME/wikid/recent_articles.json
+Recently viewed articles shown on the launch dashboard.
+.TP
+.I $XDG_CONFIG_HOME/wikid/session.json
+Saved workspace tabs and pane state.
+.TP
+.I $XDG_CONFIG_HOME/wikid/feed_profile.json
+Personalized recommendation feed profile.
+.TP
+.I $XDG_CACHE_HOME/wikid/
+Offline cache containing
+.IR articles/ ,
+.IR daily_feed/ ,
+.IR images/ ,
+and
+.IR audio/ .
+.SH EXTERNAL DEPENDENCIES
+Optional external tools are detected at runtime when corresponding features
+are used:
+.TP
+Spoken audio playback
+.BR mpv (1)
+(recommended),
+.BR ffplay (1),
+.BR cvlc (1),
+.BR vlc (1),
+or
+.BR afplay (1),
+plus
+.BR which (1)
+for backend discovery and
+.BR ffprobe (1)
+/
+.BR curl (1)
+for exact audio duration probing.
+.TP
+Clipboard integration
+.BR wl\-copy (1),
+.BR xclip (1),
+.BR xsel (1),
+.BR pbcopy (1),
+or
+.BR clip.exe .
+.SH EXAMPLES
+Open the interactive TUI with a random article:
+.PP
+.RS
+.EX
+wikid \-r
+.EE
+.RE
+.PP
+Search Wikipedia from the command line and output JSON:
+.PP
+.RS
+.EX
+wikid search \-l 5 \-j "NixOS"
+.EE
+.RE
+.PP
+Print a full random article to stdout:
+.PP
+.RS
+.EX
+wikid random \-f
+.EE
+.RE
+.SH REPORTING BUGS
+Report bugs and issues at
+.UR https://github.com/sharkthakftw/wikid/issues
+.UE .
+.SH AUTHOR
+Written by sharkthakftw and contributors.
+.SH LICENSE
+Distributed under the MIT License. See the
+.I LICENSE
+file included with the source distribution.
+.SH SEE ALSO
+.UR https://github.com/sharkthakftw/wikid
+.UE

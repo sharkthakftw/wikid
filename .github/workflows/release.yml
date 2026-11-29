@@ -42,7 +42,7 @@ jobs:
       - name: package unix archive
         if: runner.os != 'Windows'
         run: |
-          tar -czf ${{ matrix.archive_name }} -C target/${{ matrix.target }}/release wikid -C $GITHUB_WORKSPACE README.md LICENSE
+          tar -czf ${{ matrix.archive_name }} -C target/${{ matrix.target }}/release wikid -C $GITHUB_WORKSPACE README.md LICENSE man/wikid.1
 
       - name: package windows archive
         if: runner.os == 'Windows'

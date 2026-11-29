@@ -40,6 +40,7 @@
 
             postInstall = ''
               installShellCompletion --fish completions/wikid.fish
+              installManPage man/wikid.1
             '';
 
             meta = {
