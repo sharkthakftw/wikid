@@ -1,8 +1,10 @@
-.PHONY: build release run check test fmt fmt-check clippy lint clean install help
+.PHONY: build release run check test fmt fmt-check clippy lint clean install install-man help
 
 .DEFAULT_GOAL := help
 
 CARGO ?= cargo
+PREFIX ?= $(HOME)/.local
+MANDIR ?= $(PREFIX)/share/man
 
 build:
 	$(CARGO) build
@@ -35,6 +37,11 @@ clean:
 
 install:
 	$(CARGO) install --path .
+	$(MAKE) install-man
+
+install-man:
+	mkdir -p "$(DESTDIR)$(MANDIR)/man1"
+	install -m 644 man/wikid.1 "$(DESTDIR)$(MANDIR)/man1/wikid.1"
 
 help:
 	@echo "wikid development commands:"
@@ -49,5 +56,6 @@ help:
 	@echo "  make clippy       Run clippy with warnings denied"
 	@echo "  make lint         Run formatting + clippy checks"
 	@echo "  make clean        Remove build artifacts"
-	@echo "  make install      Install wikid locally via cargo install"
+	@echo "  make install      Install wikid and man page locally"
+	@echo "  make install-man  Install man page (PREFIX=$(PREFIX))"
 	@echo "  make help         Show this help"
