@@ -59,7 +59,7 @@ nix profile add github:sharkthakftw/wikid
 pkgin install wikid
 ```
 
-Or, if you prefer to build from source
+or, if you prefer to build from source
 
 ```bash
 cd /usr/pkgsrc/www/wikid
@@ -176,6 +176,7 @@ wikid can also be run headlessly from the command line without opening the tui:
 
 | command | action |
 | :--- | :--- |
+| `wikid <url\|title>` | open a wikipedia url, `wikid://` link, or title |
 | `wikid -r` | open the tui with a random article (`-r, --random`) |
 | `wikid search <query>` | search wikipedia articles (`-l, --limit`, `-j, --json`) |
 | `wikid summary <title>` | fetch and print article summary (`-j, --json`) |
@@ -184,6 +185,22 @@ wikid can also be run headlessly from the command line without opening the tui:
 | `wikid completions <shell>` | generate shell completions (`fish`) |
 | `wikid help` | print help information |
 | `wikid version` | print version |
+
+## browser integration
+
+open wikipedia links from your browser directly inside `wikid` via the `wikid://` protocol and single-instance unix socket ipc. if `wikid` is already running, links open in a new tab; otherwise a terminal window launches to that article.
+
+1. **install the desktop protocol handler (linux)**:
+   ```bash
+   install -Dm644 extras/wikid.desktop ~/.local/share/applications/wikid.desktop
+   xdg-mime default wikid.desktop x-scheme-handler/wikid
+   ```
+2. **install the userscript**:
+   create a new script in [Violentmonkey](https://violentmonkey.github.io/) and paste [`extras/wikid.user.js`](extras/wikid.user.js).
+
+once installed, on any wikipedia page you can:
+- **`shift+alt+click`** any wikipedia link to open it in `wikid`
+- **`alt+w`** or click the bottom-right **`wikid`** button to open the current page in `wikid`
 
 ## acknowledgements
 
