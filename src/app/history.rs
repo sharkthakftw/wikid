@@ -14,6 +14,19 @@ impl App {
         self.send_fetch_article(pane_id, title.to_string());
     }
 
+    pub fn open_ipc_article(&mut self, title: &str) {
+        self.input_mode = super::InputMode::Normal;
+        self.user_data.feed.active = false;
+        self.modals.daily_feed_modal = None;
+        if !(self.workspace.tabs.len() == 1
+            && matches!(self.active_pane().content, super::PaneContent::Empty))
+        {
+            self.new_tab();
+        }
+        self.open_article(title);
+        self.set_status_message(format!("opened '{}'", title));
+    }
+
     pub fn open_article_in_background_tab(&mut self, title: &str) {
         let cur_tab = self.workspace.active_tab_idx;
         self.new_tab();

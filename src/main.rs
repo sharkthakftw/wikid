@@ -37,6 +37,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let open_random = args.iter().any(|a| a == "-r" || a == "--random");
+    let ipc_only = args.iter().any(|a| a == "--ipc");
+    let open_target = args
+        .iter()
+        .filter(|a| !a.starts_with('-'))
+        .map(|a| a.as_str())
+        .collect::<Vec<_>>();
+    let open_target = match open_target.as_slice() {
+        ["open", rest @ ..] if !rest.is_empty() => wikid::ipc::parse_wiki_target(&rest.join(" ")),
+        [] => None,
+        parts => wikid::ipc::parse_wiki_target(&parts.join(" ")),
+    };
+
+    if let Some(ref target) = open_target
+        && wikid::ipc::try_send(target)
+    {
+        return Ok(());
+    }
+    if ipc_only {
+        std::process::exit(1);
+    }
 
     enable_raw_mode()?;
     let mut stdout = io::stdout();
@@ -62,14 +82,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         api::run_worker(cmd_rx, ev_tx);
     });
 
+    let ipc_listener = wikid::ipc::start_listener();
+    let ipc_rx = ipc_listener.as_ref().map(|(rx, _)| rx);
+
     let mut app = App::new(cmd_tx.clone());
-    if open_random {
+    if let Some(target) = open_target {
+        app.open_article(&target);
+    } else if open_random {
         app.fetch_random_article();
     }
     if app.user_data.config.input.mouse_support {
         let _ = execute!(io::stdout(), EnableMouseCapture);
     }
-    let run_res = run_app(&mut terminal, &mut app, &ev_rx);
+    let run_res = run_app(&mut terminal, &mut app, &ev_rx, ipc_rx);
 
     restore_terminal();
     let _ = terminal.show_cursor();
@@ -85,6 +110,7 @@ fn run_app(
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     app: &mut App,
     ev_rx: &mpsc::Receiver<NetworkEvent>,
+    ipc_rx: Option<&mpsc::Receiver<String>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let tick_rate = Duration::from_millis(250);
     let mut last_tick = Instant::now();
@@ -109,6 +135,12 @@ fn run_app(
 
         while let Ok(ev) = ev_rx.try_recv() {
             app.handle_network_event(ev);
+        }
+
+        if let Some(rx) = ipc_rx {
+            while let Ok(title) = rx.try_recv() {
+                app.open_ipc_article(&title);
+            }
         }
 
         terminal.draw(|f| ui::draw(f, app))?;

@@ -7,6 +7,7 @@ pub mod cli;
 pub mod config;
 pub mod feed;
 pub mod graphics;
+pub mod ipc;
 pub mod keybinds;
 pub mod layout;
 pub mod mouse;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=wikid
+Comment=open Wikipedia articles in wikid
+Exec=sh -c 'wikid --ipc "$1" || { for t in "$TERMINAL" xdg-terminal-exec kitty alacritty ghostty foot wezterm gnome-terminal xterm; do [ -n "$t" ] && command -v "$t" >/dev/null 2>&1 && exec "$t" -e wikid "$1"; done; }' _ %u
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/wikid;

@@ -158,11 +158,12 @@ fn print_help() {
     println!("wikid - a feature-rich terminal wikipedia client");
     println!();
     println!("USAGE:");
-    println!("    wikid [OPTIONS]");
+    println!("    wikid [OPTIONS] [URL|TITLE]");
     println!("    wikid [COMMAND] [OPTIONS]");
     println!();
     println!("OPTIONS:");
     println!("    -r, --random        open the tui with a random article");
+    println!("    --ipc               send url/title to running instance and exit");
     println!("    -h, --help          print help information");
     println!("    -v, --version       print version");
     println!();
