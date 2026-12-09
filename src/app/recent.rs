@@ -20,25 +20,33 @@ impl App {
             Err(_) => return Vec::new(),
         };
 
-        if let Ok(entries) = serde_json::from_str::<Vec<RecentArticleEntry>>(&content) {
+        let loaded = if let Ok(entries) = serde_json::from_str::<Vec<RecentArticleEntry>>(&content) {
             entries
-                .into_iter()
-                .map(|mut e| {
-                    e.title = e.title.replace('_', " ");
-                    e
-                })
-                .collect()
         } else if let Ok(strings) = serde_json::from_str::<Vec<String>>(&content) {
             strings
                 .into_iter()
                 .map(|t| RecentArticleEntry {
-                    title: t.replace('_', " "),
+                    title: t,
                     timestamp: 0,
                 })
                 .collect()
         } else {
-            Vec::new()
-        }
+            return Vec::new();
+        };
+
+        let mut seen = HashSet::new();
+        loaded
+            .into_iter()
+            .filter_map(|mut e| {
+                e.title = e.title.trim().replace('_', " ");
+                let lower = e.title.to_lowercase();
+                if e.title.is_empty() || !seen.insert(lower) {
+                    None
+                } else {
+                    Some(e)
+                }
+            })
+            .collect()
     }
 
     pub fn save_recent_articles(&self) {
@@ -62,7 +70,9 @@ impl App {
             .map(|d| d.as_secs())
             .unwrap_or(0);
 
-        self.user_data.recent_articles.retain(|e| e.title != clean);
+        self.user_data
+            .recent_articles
+            .retain(|e| e.title.to_lowercase() != lower);
         self.user_data.recent_articles.insert(
             0,
             RecentArticleEntry {
@@ -77,48 +87,23 @@ impl App {
     }
 
     pub fn get_continue_reading_articles(&self) -> Vec<String> {
-        let filtered: Vec<String> = self
-            .user_data
-            .recent_articles
-            .iter()
-            .filter(|e| {
-                let lower = e.title.to_lowercase();
-                !lower.starts_with("category:") && !lower.starts_with("portal:")
-            })
-            .map(|e| e.title.clone())
-            .collect();
-
-        if !filtered.is_empty() {
-            return filtered;
-        }
-
-        let mut seen = HashSet::new();
-        let mut list = Vec::with_capacity(10);
-        for l in &self.user_data.saved_lists.lists {
-            for a in l.articles.iter().rev() {
-                let lower = a.to_lowercase();
-                if !lower.starts_with("category:")
-                    && !lower.starts_with("portal:")
-                    && seen.insert(a.as_str())
-                {
-                    list.push(a.clone());
-                    if list.len() >= 10 {
-                        return list;
-                    }
-                }
-            }
-        }
-        list
+        self.get_continue_reading_with_timestamps()
+            .into_iter()
+            .map(|(title, _)| title)
+            .collect()
     }
 
     pub fn get_continue_reading_with_timestamps(&self) -> Vec<(String, Option<u64>)> {
+        let mut seen = HashSet::new();
         let filtered: Vec<(String, Option<u64>)> = self
             .user_data
             .recent_articles
             .iter()
             .filter(|e| {
                 let lower = e.title.to_lowercase();
-                !lower.starts_with("category:") && !lower.starts_with("portal:")
+                !lower.starts_with("category:")
+                    && !lower.starts_with("portal:")
+                    && seen.insert(lower)
             })
             .map(|e| {
                 let ts = if e.timestamp > 0 {
@@ -134,14 +119,13 @@ impl App {
             return filtered;
         }
 
-        let mut seen = HashSet::new();
         let mut list = Vec::with_capacity(10);
         for l in &self.user_data.saved_lists.lists {
             for a in l.articles.iter().rev() {
                 let lower = a.to_lowercase();
                 if !lower.starts_with("category:")
                     && !lower.starts_with("portal:")
-                    && seen.insert(a.as_str())
+                    && seen.insert(lower)
                 {
                     list.push((a.clone(), None));
                     if list.len() >= 10 {
