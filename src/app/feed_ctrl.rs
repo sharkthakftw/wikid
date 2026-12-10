@@ -86,11 +86,7 @@ impl App {
         };
         let target_url = crate::api::article_url(&item.title);
 
-        if crate::clipboard::copy_to_clipboard(&target_url) {
-            self.set_status_message(format!("copied: {}", target_url));
-        } else {
-            self.set_status_message("failed to copy (no clipboard backend found)");
-        }
+        self.copy_with_status("link", &target_url);
     }
 
     pub fn maybe_mark_article_read(&mut self) {

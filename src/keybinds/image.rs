@@ -9,11 +9,7 @@ pub fn handle_image_modal_mode(app: &mut App, key: KeyEvent) {
         KeyCode::Char('y') => {
             if let Some(modal) = &app.modals.image_modal {
                 let url = modal.url.clone();
-                if crate::clipboard::copy_to_clipboard(&url) {
-                    app.set_status_message(format!("copied link: {}", url));
-                } else {
-                    app.set_status_message("failed to copy (no clipboard backend found)");
-                }
+                app.copy_with_status("image link", &url);
             }
         }
         _ => {}

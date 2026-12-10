@@ -127,11 +127,7 @@ impl App {
                 || target.starts_with("https://")
                 || target.starts_with("//")
             {
-                if crate::clipboard::copy_to_clipboard(&target) {
-                    self.set_status_message(format!("copied external link: {}", target));
-                } else {
-                    self.set_status_message("failed to copy (no clipboard backend found)");
-                }
+                self.copy_with_status("external link", &target);
             } else if is_article_link(&target) {
                 self.open_article(&target);
             }
@@ -281,11 +277,7 @@ impl App {
             _ => return,
         };
 
-        if crate::clipboard::copy_to_clipboard(&target_url) {
-            self.set_status_message(format!("copied: {}", target_url));
-        } else {
-            self.set_status_message("failed to copy (no clipboard backend found)");
-        }
+        self.copy_with_status("link", &target_url);
     }
 
     pub fn copy_article_link(&mut self) {
@@ -301,11 +293,8 @@ impl App {
             _ => return,
         };
 
-        if crate::clipboard::copy_to_clipboard(&target_url) {
-            self.set_status_message(format!("copied article: {}", target_url));
+        if self.copy_with_status("article", &target_url) {
             self.mark_active_article_read();
-        } else {
-            self.set_status_message("failed to copy (no clipboard backend found)");
         }
     }
 }
