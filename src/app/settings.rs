@@ -130,9 +130,7 @@ impl SettingItem {
             SettingItem::HintMode => {
                 "hint style for continue reading list (semantic, numbered, none)"
             }
-            SettingItem::ShowRecent => {
-                "number of recently viewed articles on the launch screen"
-            }
+            SettingItem::ShowRecent => "number of recently viewed articles on the launch screen",
             SettingItem::RoundedBorders => "use rounded border corners instead of sharp",
             SettingItem::Icons => "display nerd fonts",
             SettingItem::ScrollIndicator => {
