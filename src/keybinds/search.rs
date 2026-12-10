@@ -10,9 +10,10 @@ pub fn handle_search_mode(app: &mut App, key: KeyEvent) {
             }
             KeyCode::Char('u') => {
                 app.modals.search_modal.input.clear();
+                app.modals.search_modal.cursor_pos = 0;
                 return;
             }
-            _ => {}
+            _ => return,
         }
     }
     match key.code {
