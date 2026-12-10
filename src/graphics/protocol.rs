@@ -27,7 +27,6 @@ impl GraphicsProtocol {
 
 pub fn resolve_protocol(configured: ImageProtocol) -> GraphicsProtocol {
     match configured {
-        ImageProtocol::Off => GraphicsProtocol::None,
         ImageProtocol::Kitty => GraphicsProtocol::Kitty,
         ImageProtocol::Halfblocks => GraphicsProtocol::Halfblocks,
         ImageProtocol::Auto => super::detect::detect_terminal_protocol(),

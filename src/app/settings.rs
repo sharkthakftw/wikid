@@ -146,9 +146,7 @@ impl SettingItem {
             SettingItem::TocSectionNumbers => "display hierarchical numbers in table of contents",
             SettingItem::CodeLineNumbers => "display line numbers in code blocks",
             SettingItem::ShowImages => "render inline article images and diagrams",
-            SettingItem::ImageProtocol => {
-                "graphics rendering protocol (auto, kitty, halfblocks, off)"
-            }
+            SettingItem::ImageProtocol => "graphics rendering protocol (auto, kitty, halfblocks)",
             SettingItem::HalfblockFilter => {
                 "halfblock image resampling filter (nearest, triangle, catmullrom, gaussian, lanczos3)"
             }
@@ -278,7 +276,7 @@ impl App {
                         match self.user_data.config.reader.image_protocol {
                             crate::config::ImageProtocol::Auto => {
                                 if delta < 0 {
-                                    crate::config::ImageProtocol::Off
+                                    crate::config::ImageProtocol::Halfblocks
                                 } else {
                                     crate::config::ImageProtocol::Kitty
                                 }
@@ -293,13 +291,6 @@ impl App {
                             crate::config::ImageProtocol::Halfblocks => {
                                 if delta < 0 {
                                     crate::config::ImageProtocol::Kitty
-                                } else {
-                                    crate::config::ImageProtocol::Off
-                                }
-                            }
-                            crate::config::ImageProtocol::Off => {
-                                if delta < 0 {
-                                    crate::config::ImageProtocol::Halfblocks
                                 } else {
                                     crate::config::ImageProtocol::Auto
                                 }

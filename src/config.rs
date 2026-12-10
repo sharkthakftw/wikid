@@ -95,7 +95,6 @@ pub enum ImageProtocol {
     Auto,
     Kitty,
     Halfblocks,
-    Off,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

@@ -154,7 +154,6 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                     crate::config::ImageProtocol::Auto => "auto",
                     crate::config::ImageProtocol::Kitty => "kitty",
                     crate::config::ImageProtocol::Halfblocks => "halfblocks",
-                    crate::config::ImageProtocol::Off => "off",
                 };
                 Span::styled(
                     format!("◄  {:>10}  ►", text),
