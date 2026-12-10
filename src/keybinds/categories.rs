@@ -1,6 +1,19 @@
 use crate::app::{App, InputMode, PaneContent};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+fn select_category(app: &mut App, idx: usize) {
+    app.modals.categories_modal.cursor_idx = idx;
+    app.modals.categories_modal.article_cursor_idx = 0;
+
+    let pane = app.active_pane();
+    if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+        && let Some(cat) = parsed_doc.categories.get(idx)
+    {
+        let cat = cat.clone();
+        app.fetch_category_members_if_needed(&cat);
+    }
+}
+
 pub fn handle_categories_mode(app: &mut App, key: KeyEvent) {
     let (categories_count, current_category, current_article) = {
         let pane = app.active_pane();
@@ -53,18 +66,8 @@ pub fn handle_categories_mode(app: &mut App, key: KeyEvent) {
                         (app.modals.categories_modal.article_cursor_idx + 1) % members.len();
                 }
             } else if categories_count > 0 {
-                app.modals.categories_modal.cursor_idx =
-                    (app.modals.categories_modal.cursor_idx + 1) % categories_count;
-                app.modals.categories_modal.article_cursor_idx = 0;
-                let pane = app.active_pane();
-                if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-                    && let Some(cat) = parsed_doc
-                        .categories
-                        .get(app.modals.categories_modal.cursor_idx)
-                {
-                    let cat = cat.clone();
-                    app.fetch_category_members_if_needed(&cat);
-                }
+                let next = (app.modals.categories_modal.cursor_idx + 1) % categories_count;
+                select_category(app, next);
             }
         }
         KeyCode::Up | KeyCode::Char('k') if key.modifiers.is_empty() => {
@@ -81,21 +84,33 @@ pub fn handle_categories_mode(app: &mut App, key: KeyEvent) {
                     }
                 }
             } else if categories_count > 0 {
-                if app.modals.categories_modal.cursor_idx == 0 {
-                    app.modals.categories_modal.cursor_idx = categories_count.saturating_sub(1);
+                let cur = app.modals.categories_modal.cursor_idx;
+                let prev = if cur == 0 {
+                    categories_count - 1
                 } else {
-                    app.modals.categories_modal.cursor_idx -= 1;
-                }
+                    cur - 1
+                };
+                select_category(app, prev);
+            }
+        }
+        KeyCode::Char('g') => {
+            if app.modals.categories_modal.focus_right {
                 app.modals.categories_modal.article_cursor_idx = 0;
-                let pane = app.active_pane();
-                if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-                    && let Some(cat) = parsed_doc
-                        .categories
-                        .get(app.modals.categories_modal.cursor_idx)
+                app.modals.categories_modal.article_cursor_idx = 0;
+            } else if categories_count > 0 {
+                select_category(app, 0);
+            }
+        }
+        KeyCode::Char('G') => {
+            if app.modals.categories_modal.focus_right {
+                if let Some(ref cat) = current_category
+                    && let Some(members) = app.modals.categories_modal.cached_members.get(cat)
+                    && !members.is_empty()
                 {
-                    let cat = cat.clone();
-                    app.fetch_category_members_if_needed(&cat);
+                    app.modals.categories_modal.article_cursor_idx = members.len() - 1;
                 }
+            } else if categories_count > 0 {
+                select_category(app, categories_count - 1);
             }
         }
         KeyCode::Enter | KeyCode::Char('o') if key.modifiers.is_empty() => {

@@ -24,6 +24,11 @@ pub fn handle_settings_mode(app: &mut App, key: KeyEvent) {
                 };
             }
         }
+        KeyCode::Char('g') => app.modals.settings_modal.cursor_idx = 0,
+        KeyCode::Char('G') => {
+            let total = SettingItem::ALL.len();
+            app.modals.settings_modal.cursor_idx = total - 1;
+        }
         KeyCode::Enter | KeyCode::Char(' ') => {
             app.adjust_selected_setting(0);
         }
