@@ -18,6 +18,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('l') => {
                 app.toggle_feed_like();
             }
+            KeyCode::Char('y') => {
+                app.copy_feed_article_link();
+            }
             KeyCode::Char('r') | KeyCode::Char('R') => {
                 app.modals.confirm_action = Some(crate::app::ConfirmAction::ResetFeed);
                 app.input_mode = crate::app::InputMode::Confirm;

@@ -175,7 +175,7 @@ pub fn get_center_spans(
                 build_audio_progress_bar(app, available_width)
             } else if app.user_data.feed.active {
                 vec![Span::styled(
-                    "j/k browse · l like · enter read · t tab · r reset · esc exit",
+                    "j/k browse · l like · y copy URL · enter read · t tab · r reset · esc exit",
                     Style::default().fg(theme::GREY),
                 )]
             } else if active_pane.show_toc || active_pane.toc_focused {

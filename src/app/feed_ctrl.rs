@@ -80,6 +80,22 @@ impl App {
         }
     }
 
+    pub fn copy_feed_article_link(&mut self) {
+        let Some(item) = self.user_data.feed.current_item() else {
+            return;
+        };
+        let target_url = format!(
+            "https://en.wikipedia.org/wiki/{}",
+            item.title.replace(' ', "_")
+        );
+
+        if crate::clipboard::copy_to_clipboard(&target_url) {
+            self.set_status_message(format!("copied: {}", target_url));
+        } else {
+            self.set_status_message("failed to copy (no clipboard backend found)");
+        }
+    }
+
     pub fn maybe_mark_article_read(&mut self) {
         let (should_mark, title, categories) = {
             let pane = self.active_pane_mut();
