@@ -91,22 +91,22 @@ pub fn handle_scrollbar_down(
                 .saved_lists
                 .lists
                 .get(app.modals.lists_modal.viewer_list_idx)
-            {
-                let total = list.articles.len();
-                let visible_rows = (right_area.height.saturating_sub(2)) as usize;
-                if total > visible_rows && visible_rows > 0 {
-                    app.workspace.scroll_drag = Some(ScrollDragTarget::SavedLists(true));
-                    let rel_y = (row - (right_area.y + 1)) as usize;
-                    let target_idx = if visible_rows > 1 {
-                        (rel_y * (total - 1)) / (visible_rows - 1)
-                    } else {
-                        0
-                    };
-                    app.modals.lists_modal.viewer_article_idx = target_idx.min(total - 1);
-                    app.modals.lists_modal.viewer_focus_right = true;
-                    return true;
-                }
+        {
+            let total = list.articles.len();
+            let visible_rows = (right_area.height.saturating_sub(2)) as usize;
+            if total > visible_rows && visible_rows > 0 {
+                app.workspace.scroll_drag = Some(ScrollDragTarget::SavedLists(true));
+                let rel_y = (row - (right_area.y + 1)) as usize;
+                let target_idx = if visible_rows > 1 {
+                    (rel_y * (total - 1)) / (visible_rows - 1)
+                } else {
+                    0
+                };
+                app.modals.lists_modal.viewer_article_idx = target_idx.min(total - 1);
+                app.modals.lists_modal.viewer_focus_right = true;
+                return true;
             }
+        }
         return false;
     }
 

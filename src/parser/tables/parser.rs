@@ -28,9 +28,10 @@ pub fn parse_table_into_grid<'a>(
                 "thead" | "tbody" | "tfoot" => {
                     for sub_handle in child_tag.children().top().iter() {
                         if let Some(tl::Node::Tag(sub_tag)) = sub_handle.get(parser)
-                            && sub_tag.name().as_utf8_str() == "tr" {
-                                raw_tr_elements.push(sub_tag);
-                            }
+                            && sub_tag.name().as_utf8_str() == "tr"
+                        {
+                            raw_tr_elements.push(sub_tag);
+                        }
                     }
                 }
                 _ => {}
@@ -182,9 +183,11 @@ fn collect_cell_tokens<'a>(
         .get("class")
         .flatten()
         .map(|b| b.as_utf8_str())
-        && !show_footnotes && cls.contains("reference") {
-            return;
-        }
+        && !show_footnotes
+        && cls.contains("reference")
+    {
+        return;
+    }
 
     let mut current_style = style;
     let mut current_link = link;

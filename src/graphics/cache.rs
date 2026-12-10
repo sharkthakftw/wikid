@@ -3,11 +3,7 @@ use std::path::PathBuf;
 
 pub fn get_cached_image_path(url: &str) -> Option<PathBuf> {
     let path = image_cache_path(url);
-    if path.exists() {
-        Some(path)
-    } else {
-        None
-    }
+    if path.exists() { Some(path) } else { None }
 }
 
 pub fn save_cached_image(url: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {

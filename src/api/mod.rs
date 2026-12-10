@@ -214,30 +214,31 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
     for _ in 0..pool_size {
         let img_rx = img_rx.clone();
         let ev_tx = ev_tx.clone();
-        std::thread::spawn(move || loop {
-            let task = {
-                let rx = match img_rx.lock() {
-                    Ok(guard) => guard,
-                    Err(_) => break,
+        std::thread::spawn(move || {
+            loop {
+                let task = {
+                    let rx = match img_rx.lock() {
+                        Ok(guard) => guard,
+                        Err(_) => break,
+                    };
+                    match rx.recv() {
+                        Ok(task) => task,
+                        Err(_) => break,
+                    }
                 };
-                match rx.recv() {
-                    Ok(task) => task,
-                    Err(_) => break,
-                }
-            };
-            match task {
-                ImageTask::DecodeHalfblock {
-                    url,
-                    path,
-                    cols,
-                    rows,
-                    filter,
-                } => {
-                    if let Ok(bytes) = std::fs::read(&path)
-                        && let Some(lines) =
-                            crate::graphics::halfblocks::render_halfblock_image_from_bytes(
-                                &bytes, cols, rows, filter,
-                            )
+                match task {
+                    ImageTask::DecodeHalfblock {
+                        url,
+                        path,
+                        cols,
+                        rows,
+                        filter,
+                    } => {
+                        if let Ok(bytes) = std::fs::read(&path)
+                            && let Some(lines) =
+                                crate::graphics::halfblocks::render_halfblock_image_from_bytes(
+                                    &bytes, cols, rows, filter,
+                                )
                         {
                             let _ = ev_tx.send(NetworkEvent::HalfblockImageDecoded {
                                 url,
@@ -246,9 +247,10 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
                                 lines,
                             });
                         }
-                }
-                ImageTask::PredecodeKitty { path } => {
-                    crate::graphics::kitty::predecode_kitty_image(&path);
+                    }
+                    ImageTask::PredecodeKitty { path } => {
+                        crate::graphics::kitty::predecode_kitty_image(&path);
+                    }
                 }
             }
         });

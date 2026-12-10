@@ -3,11 +3,11 @@ use crate::app::App;
 use crate::theme;
 use crate::ui::modals::utils::create_selectable_line;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 pub fn render_most_read_modal(

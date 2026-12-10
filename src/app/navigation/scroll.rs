@@ -1,5 +1,5 @@
-use crate::app::pane::PaneContent;
 use crate::app::App;
+use crate::app::pane::PaneContent;
 
 impl App {
     pub fn scroll_down_lines(&mut self, lines: usize, term_height: u16) {

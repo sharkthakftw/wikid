@@ -132,9 +132,7 @@ impl SettingItem {
                 "display scrollbar track on right edge of content panes"
             }
             SettingItem::Stats => "display live wikipedia statistics on launch screen",
-            SettingItem::DimInactivePanes => {
-                "subtly dim unfocused panes in multi-pane splits"
-            }
+            SettingItem::DimInactivePanes => "subtly dim unfocused panes in multi-pane splits",
             SettingItem::HeadingMarker => "display colored bar marker (▍) before section headings",
             SettingItem::ScrollLines => "number of lines to scroll per j/k press (1-20)",
             SettingItem::UnderlineLinks => "display underlined modifier on article links",
@@ -171,11 +169,7 @@ impl App {
                 SettingItem::ScrollLines => {
                     let cur = self.user_data.config.reader.scroll_lines as i32;
                     let new_val = if delta == 0 {
-                        if cur >= 20 {
-                            1
-                        } else {
-                            cur + 1
-                        }
+                        if cur >= 20 { 1 } else { cur + 1 }
                     } else {
                         (cur + delta).clamp(1, 20)
                     };
@@ -347,11 +341,7 @@ impl App {
                     let cur = self.user_data.config.search.limit as i32;
                     let step = 5;
                     let new_val = if delta == 0 {
-                        if cur >= 50 {
-                            5
-                        } else {
-                            cur + step
-                        }
+                        if cur >= 50 { 5 } else { cur + step }
                     } else {
                         (cur + delta * step).clamp(5, 50)
                     };
@@ -361,11 +351,7 @@ impl App {
                     let cur = self.user_data.config.network.timeout as i32;
                     let step = 2;
                     let new_val = if delta == 0 {
-                        if cur >= 60 {
-                            2
-                        } else {
-                            cur + step
-                        }
+                        if cur >= 60 { 2 } else { cur + step }
                     } else {
                         (cur + delta * step).clamp(2, 60)
                     };
@@ -379,11 +365,7 @@ impl App {
                     let cur = self.user_data.config.network.cache_lifetime as i32;
                     let step = 6;
                     let new_val = if delta == 0 {
-                        if cur >= 168 {
-                            1
-                        } else {
-                            cur + step
-                        }
+                        if cur >= 168 { 1 } else { cur + step }
                     } else {
                         (cur + delta * step).clamp(1, 168)
                     };
@@ -396,11 +378,7 @@ impl App {
                 SettingItem::ScrollSpeed => {
                     let cur = self.user_data.config.input.scroll_speed as i32;
                     let new_val = if delta == 0 {
-                        if cur >= 20 {
-                            1
-                        } else {
-                            cur + 1
-                        }
+                        if cur >= 20 { 1 } else { cur + 1 }
                     } else {
                         (cur + delta).clamp(1, 20)
                     };

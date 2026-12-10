@@ -19,10 +19,7 @@ pub fn run_category(args: &CategoryArgs) -> Result<(), Box<dyn std::error::Error
         fetch_article_categories(&agent, &args.title, config.network.timeout)?;
 
     if args.json {
-        let out = CategoryJsonOutput {
-            title,
-            categories,
-        };
+        let out = CategoryJsonOutput { title, categories };
         println!("{}", serde_json::to_string_pretty(&out)?);
         return Ok(());
     }

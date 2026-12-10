@@ -3,11 +3,11 @@ use super::types::{OnThisDayTab, SpanStyle};
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 const MONTH_NAMES: [&str; 12] = [
@@ -151,49 +151,50 @@ pub fn render_on_this_day_modal(
 
     let mut modal_block = modal_block;
     if let Some(page) = focused_page
-        && let Some(desc) = page.description.as_deref().filter(|d| !d.is_empty()) {
-            let icon = if app.user_data.config.ui.icons {
-                "󰋼 "
+        && let Some(desc) = page.description.as_deref().filter(|d| !d.is_empty())
+    {
+        let icon = if app.user_data.config.ui.icons {
+            "󰋼 "
+        } else {
+            ""
+        };
+        let icon_w = unicode_width::UnicodeWidthStr::width(icon);
+        let prefix_w = 1 + icon_w + 2;
+
+        if avail_w > prefix_w + 4 {
+            let title = page.display_title();
+            let title_w = unicode_width::UnicodeWidthStr::width(title.as_str());
+
+            if prefix_w + title_w >= avail_w {
+                let max_title_w = avail_w.saturating_sub(prefix_w);
+                let clean_title = crate::ui::truncate_to_width(&title, max_title_w);
+                let footer_line = Line::from(vec![Span::styled(
+                    format!(" {}{}: ", icon, clean_title),
+                    Style::default().fg(theme::BLUE).bold(),
+                )]);
+                modal_block = modal_block.title_bottom(footer_line);
             } else {
-                ""
-            };
-            let icon_w = unicode_width::UnicodeWidthStr::width(icon);
-            let prefix_w = 1 + icon_w + 2;
-
-            if avail_w > prefix_w + 4 {
-                let title = page.display_title();
-                let title_w = unicode_width::UnicodeWidthStr::width(title.as_str());
-
-                if prefix_w + title_w >= avail_w {
-                    let max_title_w = avail_w.saturating_sub(prefix_w);
-                    let clean_title = crate::ui::truncate_to_width(&title, max_title_w);
-                    let footer_line = Line::from(vec![Span::styled(
-                        format!(" {}{}: ", icon, clean_title),
-                        Style::default().fg(theme::BLUE).bold(),
-                    )]);
-                    modal_block = modal_block.title_bottom(footer_line);
+                let max_desc_w = avail_w.saturating_sub(prefix_w + title_w + 1);
+                let clean_desc = if max_desc_w > 3 {
+                    Some(crate::ui::truncate_to_width(desc, max_desc_w))
                 } else {
-                    let max_desc_w = avail_w.saturating_sub(prefix_w + title_w + 1);
-                    let clean_desc = if max_desc_w > 3 {
-                        Some(crate::ui::truncate_to_width(desc, max_desc_w))
-                    } else {
-                        None
-                    };
+                    None
+                };
 
-                    let mut spans = vec![Span::styled(
-                        format!(" {}{}:", icon, title),
-                        Style::default().fg(theme::BLUE).bold(),
-                    )];
-                    if let Some(cd) = clean_desc {
-                        spans.push(Span::styled(
-                            format!(" {} ", cd),
-                            Style::default().fg(theme::GREY).italic(),
-                        ));
-                    }
-                    modal_block = modal_block.title_bottom(Line::from(spans));
+                let mut spans = vec![Span::styled(
+                    format!(" {}{}:", icon, title),
+                    Style::default().fg(theme::BLUE).bold(),
+                )];
+                if let Some(cd) = clean_desc {
+                    spans.push(Span::styled(
+                        format!(" {} ", cd),
+                        Style::default().fg(theme::GREY).italic(),
+                    ));
                 }
+                modal_block = modal_block.title_bottom(Line::from(spans));
             }
         }
+    }
 
     let mut lines = Vec::new();
     let avail_w = (modal_area.width as usize).saturating_sub(4);

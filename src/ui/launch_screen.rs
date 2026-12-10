@@ -1,11 +1,11 @@
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 pub const LOGO_WIDTH: usize = 53;

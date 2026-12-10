@@ -1,5 +1,5 @@
 use crate::app::pane::PaneContent;
-use crate::app::{is_article_link, App};
+use crate::app::{App, is_article_link};
 use crate::layout::SplitDirection;
 
 impl App {
@@ -38,26 +38,26 @@ impl App {
 
             if candidate_idx > 0
                 && let Some(prev_link) = parsed_doc.links.get(candidate_idx - 1)
-                    && prev_link
-                        .span_indices
-                        .last()
-                        .is_some_and(|&(l, _)| l >= view_start)
-                    {
-                        candidate_idx -= 1;
-                    }
+                && prev_link
+                    .span_indices
+                    .last()
+                    .is_some_and(|&(l, _)| l >= view_start)
+            {
+                candidate_idx -= 1;
+            }
 
             #[cfg(debug_assertions)]
             if candidate_idx < parsed_doc.links.len()
                 && let Some(&(first_line, _)) = parsed_doc.links[candidate_idx].span_indices.first()
-                {
-                    debug_assert!(
-                        first_line >= view_start
-                            || parsed_doc.links[candidate_idx]
-                                .span_indices
-                                .last()
-                                .is_some_and(|&(l, _)| l >= view_start)
-                    );
-                }
+            {
+                debug_assert!(
+                    first_line >= view_start
+                        || parsed_doc.links[candidate_idx]
+                            .span_indices
+                            .last()
+                            .is_some_and(|&(l, _)| l >= view_start)
+                );
+            }
 
             if candidate_idx < parsed_doc.links.len() {
                 pane.selected_link_idx = Some(candidate_idx);

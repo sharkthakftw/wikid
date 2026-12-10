@@ -1,5 +1,5 @@
 use std::io::Read;
-use std::sync::mpsc::{channel, Receiver};
+use std::sync::mpsc::{Receiver, channel};
 
 #[derive(Clone, Copy, Debug)]
 pub struct PlayheadUpdate {
@@ -19,19 +19,20 @@ pub fn spawn_playhead_monitor<R: Read + Send + 'static>(mut reader: R) -> Receiv
                     let trimmed = line.trim();
                     if (trimmed.contains("aq=") || trimmed.contains("fd="))
                         && let Some(first) = trimmed.split_whitespace().next()
-                            && let Ok(sec) = first.parse::<f64>() {
-                                if sec.is_finite() && sec >= 0.0 {
-                                    let _ = tx.send(PlayheadUpdate {
-                                        is_buffering: false,
-                                        exact_playhead: Some(sec),
-                                    });
-                                } else {
-                                    let _ = tx.send(PlayheadUpdate {
-                                        is_buffering: true,
-                                        exact_playhead: None,
-                                    });
-                                }
-                            }
+                        && let Ok(sec) = first.parse::<f64>()
+                    {
+                        if sec.is_finite() && sec >= 0.0 {
+                            let _ = tx.send(PlayheadUpdate {
+                                is_buffering: false,
+                                exact_playhead: Some(sec),
+                            });
+                        } else {
+                            let _ = tx.send(PlayheadUpdate {
+                                is_buffering: true,
+                                exact_playhead: None,
+                            });
+                        }
+                    }
                     buf.clear();
                 }
             } else {

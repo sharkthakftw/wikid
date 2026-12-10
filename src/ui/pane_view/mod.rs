@@ -10,11 +10,11 @@ pub use search::{
 use crate::app::{App, PaneContent};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Padding, Paragraph},
-    Frame,
 };
 
 pub fn render_single_active_pane(f: &mut Frame, app: &mut App, area: Rect) {

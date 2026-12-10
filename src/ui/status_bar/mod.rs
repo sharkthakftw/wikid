@@ -5,11 +5,11 @@ mod history;
 use crate::app::{App, PaneContent};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Modifier, Style},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub use hints::{get_center_spans, get_mode_badge};

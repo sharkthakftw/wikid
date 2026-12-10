@@ -1,5 +1,5 @@
-use crate::app::pane::PaneContent;
 use crate::app::App;
+use crate::app::pane::PaneContent;
 
 impl App {
     pub fn toggle_spoken_audio(&mut self) {

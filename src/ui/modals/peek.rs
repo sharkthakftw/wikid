@@ -1,11 +1,11 @@
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Clear, Paragraph},
-    Frame,
 };
 
 pub fn compute_link_peek_area(peek: &crate::app::types::LinkPeekState, size: Rect) -> Rect {
@@ -130,19 +130,20 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
         );
     } else {
         if let Some(desc) = &peek.description
-            && !desc.trim().is_empty() {
-                let max_desc = inner.width as usize;
-                let desc_text = if desc.chars().count() > max_desc {
-                    let d: String = desc.chars().take(max_desc.saturating_sub(1)).collect();
-                    format!("{}…", d)
-                } else {
-                    desc.clone()
-                };
-                lines.push(Line::from(Span::styled(
-                    desc_text,
-                    Style::default().fg(theme::BEIGE).italic(),
-                )));
-            }
+            && !desc.trim().is_empty()
+        {
+            let max_desc = inner.width as usize;
+            let desc_text = if desc.chars().count() > max_desc {
+                let d: String = desc.chars().take(max_desc.saturating_sub(1)).collect();
+                format!("{}…", d)
+            } else {
+                desc.clone()
+            };
+            lines.push(Line::from(Span::styled(
+                desc_text,
+                Style::default().fg(theme::BEIGE).italic(),
+            )));
+        }
 
         let max_extract_rows = (inner.height as usize).saturating_sub(lines.len());
         if max_extract_rows > 0 {

@@ -10,8 +10,8 @@ pub use utils::{truncate_to_width, truncate_with_ellipsis, wrap_text};
 
 use crate::app::{App, InputMode};
 use ratatui::{
-    layout::{Constraint, Direction, Layout},
     Frame,
+    layout::{Constraint, Direction, Layout},
 };
 
 pub const SPINNER_FRAMES: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];

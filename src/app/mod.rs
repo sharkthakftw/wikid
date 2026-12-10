@@ -17,9 +17,10 @@ pub use pane::{LocalMatch, Pane, PaneContent, TextSelection};
 pub use settings::SettingItem;
 pub use tab::Tab;
 pub use types::{
-    is_article_link, CategoriesModalState, ClosedTabState, ClosedTabsHistory, ConfigManager,
-    ConfirmAction, GraphicsState, ImageRenderTask, InputMode, ListsModalState, NetworkDispatcher,
+    CategoriesModalState, ClosedTabState, ClosedTabsHistory, ConfigManager, ConfirmAction,
+    GraphicsState, ImageRenderTask, InputMode, ListsModalState, NetworkDispatcher,
     OnboardingModalState, SearchModalState, SettingsModalState, StatusMessageState,
+    is_article_link,
 };
 
 use crate::api::NetworkCommand;
@@ -152,15 +153,17 @@ impl App {
             .saved_lists
             .sync_liked_articles(&mut app.user_data.feed.profile.liked_articles);
         if app.user_data.config.general.auto_restore_session
-            && let Some(session) = crate::session::SessionState::load() {
-                app.restore_session(session);
-            }
+            && let Some(session) = crate::session::SessionState::load()
+        {
+            app.restore_session(session);
+        }
         if app.workspace.tabs.is_empty() {
             app.workspace.tabs.push(Tab::new("home".to_string(), 0));
         }
-        app.network.send(crate::api::NetworkCommand::CheckForUpdates {
-            timeout: app.user_data.config.network.timeout,
-        });
+        app.network
+            .send(crate::api::NetworkCommand::CheckForUpdates {
+                timeout: app.user_data.config.network.timeout,
+            });
         app
     }
 

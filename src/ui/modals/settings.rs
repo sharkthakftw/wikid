@@ -2,11 +2,11 @@ use super::utils::{centered_rect, render_modal_container_at};
 use crate::app::{App, SettingItem};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_settings_modal_area(size: Rect) -> Rect {
@@ -217,10 +217,13 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
         ]));
     }
 
-    let (list_area, footer_area, footer_lines) = compute_settings_layout(inner, app.modals.settings_modal.cursor_idx);
+    let (list_area, footer_area, footer_lines) =
+        compute_settings_layout(inner, app.modals.settings_modal.cursor_idx);
 
-    let scroll =
-        compute_settings_scroll(app.modals.settings_modal.cursor_idx, list_area.height as usize);
+    let scroll = compute_settings_scroll(
+        app.modals.settings_modal.cursor_idx,
+        list_area.height as usize,
+    );
     let paragraph = Paragraph::new(lines).scroll((scroll as u16, 0));
     f.render_widget(paragraph, list_area);
 

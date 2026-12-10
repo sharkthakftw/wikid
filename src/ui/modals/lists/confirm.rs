@@ -2,11 +2,11 @@ use crate::app::App;
 use crate::theme;
 use crate::ui::modals::utils::render_modal_frame_at;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_confirm_modal_area(size: Rect) -> Rect {

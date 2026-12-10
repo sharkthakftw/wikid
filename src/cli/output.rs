@@ -64,14 +64,16 @@ pub fn print_summary(
 
     println!("{}", bold(title));
     if let Some(desc) = description
-        && !desc.trim().is_empty() {
-            println!("{}", italic(&dim(desc.trim())));
-        }
+        && !desc.trim().is_empty()
+    {
+        println!("{}", italic(&dim(desc.trim())));
+    }
     if let Some(ext) = extract
-        && !ext.trim().is_empty() {
-            println!();
-            println!("{}", ext.trim());
-        }
+        && !ext.trim().is_empty()
+    {
+        println!();
+        println!("{}", ext.trim());
+    }
 
     Ok(())
 }
@@ -82,19 +84,35 @@ pub fn render_line(line: &ratatui::text::Line) -> String {
         for span in &line.spans {
             let mut prefix = String::new();
             let mut has_style = false;
-            if span.style.add_modifier.contains(ratatui::style::Modifier::BOLD) {
+            if span
+                .style
+                .add_modifier
+                .contains(ratatui::style::Modifier::BOLD)
+            {
                 prefix.push_str("\x1b[1m");
                 has_style = true;
             }
-            if span.style.add_modifier.contains(ratatui::style::Modifier::DIM) {
+            if span
+                .style
+                .add_modifier
+                .contains(ratatui::style::Modifier::DIM)
+            {
                 prefix.push_str("\x1b[2m");
                 has_style = true;
             }
-            if span.style.add_modifier.contains(ratatui::style::Modifier::ITALIC) {
+            if span
+                .style
+                .add_modifier
+                .contains(ratatui::style::Modifier::ITALIC)
+            {
                 prefix.push_str("\x1b[3m");
                 has_style = true;
             }
-            if span.style.add_modifier.contains(ratatui::style::Modifier::UNDERLINED) {
+            if span
+                .style
+                .add_modifier
+                .contains(ratatui::style::Modifier::UNDERLINED)
+            {
                 prefix.push_str("\x1b[4m");
                 has_style = true;
             }

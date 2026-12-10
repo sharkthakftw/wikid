@@ -3,9 +3,10 @@ use crate::parser::utils::decode_html_entities;
 
 pub fn is_spoken_wikipedia_tag(tag: &tl::HTMLTag, _parser: &tl::Parser) -> bool {
     if let Some(id_attr) = tag.attributes().get("id").flatten()
-        && id_attr.as_utf8_str() == "spoken-wikipedia" {
-            return true;
-        }
+        && id_attr.as_utf8_str() == "spoken-wikipedia"
+    {
+        return true;
+    }
 
     if let Some(cls_attr) = tag.attributes().get("class").flatten() {
         let cls = cls_attr.as_utf8_str();
@@ -67,25 +68,26 @@ fn collect_audio_sources<'a>(
     let name = tag.name().as_utf8_str();
 
     if (name == "source" || name == "audio")
-        && let Some(src_attr) = tag.attributes().get("src").flatten() {
-            let src_bytes = src_attr.as_utf8_str();
-            let src_raw = decode_html_entities(&src_bytes);
-            let src = if src_raw.starts_with("//") {
-                format!("https:{}", src_raw)
+        && let Some(src_attr) = tag.attributes().get("src").flatten()
+    {
+        let src_bytes = src_attr.as_utf8_str();
+        let src_raw = decode_html_entities(&src_bytes);
+        let src = if src_raw.starts_with("//") {
+            format!("https:{}", src_raw)
+        } else {
+            src_raw.into_owned()
+        };
+        if (src.starts_with("http://") || src.starts_with("https://"))
+            && !tracks.iter().any(|t| t.url == src)
+        {
+            let title = if let Some(title_attr) = tag.attributes().get("title").flatten() {
+                decode_html_entities(&title_attr.as_utf8_str()).into_owned()
             } else {
-                src_raw.into_owned()
+                format!("Part {}", tracks.len() + 1)
             };
-            if (src.starts_with("http://") || src.starts_with("https://"))
-                && !tracks.iter().any(|t| t.url == src)
-            {
-                let title = if let Some(title_attr) = tag.attributes().get("title").flatten() {
-                    decode_html_entities(&title_attr.as_utf8_str()).into_owned()
-                } else {
-                    format!("Part {}", tracks.len() + 1)
-                };
-                tracks.push(AudioTrack { title, url: src });
-            }
+            tracks.push(AudioTrack { title, url: src });
         }
+    }
 
     for child_handle in tag.children().top().iter() {
         if let Some(tl::Node::Tag(child_tag)) = child_handle.get(parser) {

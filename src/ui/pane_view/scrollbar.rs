@@ -1,9 +1,9 @@
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Margin, Rect},
     style::Style,
     widgets::{Scrollbar, ScrollbarOrientation, ScrollbarState},
-    Frame,
 };
 
 #[allow(clippy::too_many_arguments)]

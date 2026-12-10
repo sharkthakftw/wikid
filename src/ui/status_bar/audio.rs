@@ -22,17 +22,9 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     let is_icons = app.user_data.config.ui.icons;
 
     let icon = if is_buffering {
-        if is_icons {
-            "󰑐 "
-        } else {
-            ""
-        }
+        if is_icons { "󰑐 " } else { "" }
     } else if is_icons {
-        if is_playing {
-            "󰐊 "
-        } else {
-            "󰏤 "
-        }
+        if is_playing { "󰐊 " } else { "󰏤 " }
     } else if is_playing {
         "playing "
     } else {
@@ -179,15 +171,14 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         ));
     }
 
-    if show_sleep
-        && let Some(sb) = sleep_badge {
-            spans.push(Span::styled(
-                sb,
-                Style::default()
-                    .fg(theme::VIOLET)
-                    .add_modifier(Modifier::BOLD),
-            ));
-        }
+    if show_sleep && let Some(sb) = sleep_badge {
+        spans.push(Span::styled(
+            sb,
+            Style::default()
+                .fg(theme::VIOLET)
+                .add_modifier(Modifier::BOLD),
+        ));
+    }
 
     if show_hint {
         spans.push(Span::raw("  "));

@@ -33,11 +33,12 @@ pub fn evict_expired_cache(lifetime_hours: u64) {
             let path = entry.path();
             if path.is_dir()
                 && let Ok(metadata) = entry.metadata()
-                    && let Ok(modified) = metadata.modified()
-                        && let Ok(elapsed) = modified.elapsed()
-                            && elapsed > max_age {
-                                let _ = fs::remove_dir_all(&path);
-                            }
+                && let Ok(modified) = metadata.modified()
+                && let Ok(elapsed) = modified.elapsed()
+                && elapsed > max_age
+            {
+                let _ = fs::remove_dir_all(&path);
+            }
         }
     }
 
@@ -57,13 +58,15 @@ where
     if let Ok(entries) = fs::read_dir(dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.is_file() && filter(&path)
+            if path.is_file()
+                && filter(&path)
                 && let Ok(metadata) = entry.metadata()
-                    && let Ok(modified) = metadata.modified()
-                        && let Ok(elapsed) = modified.elapsed()
-                            && elapsed > max_age {
-                                let _ = fs::remove_file(&path);
-                            }
+                && let Ok(modified) = metadata.modified()
+                && let Ok(elapsed) = modified.elapsed()
+                && elapsed > max_age
+            {
+                let _ = fs::remove_file(&path);
+            }
         }
     }
 }

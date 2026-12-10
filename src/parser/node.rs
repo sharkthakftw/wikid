@@ -74,9 +74,10 @@ fn handle_section_and_skip_tag<'a>(
 ) -> bool {
     if spoken::is_spoken_wikipedia_tag(tag, ctx.parser) {
         if let Some(spoken_audio) = spoken::extract_spoken_audio(tag, ctx.parser)
-            && doc.spoken_audio.is_none() {
-                doc.spoken_audio = Some(spoken_audio);
-            }
+            && doc.spoken_audio.is_none()
+        {
+            doc.spoken_audio = Some(spoken_audio);
+        }
         return true;
     }
 
@@ -122,22 +123,23 @@ fn handle_section_and_skip_tag<'a>(
 
     if !ctx.show_external_links
         && let Some(id_str) = id_attr
-            && (id_str.eq_ignore_ascii_case("external_links")
-                || id_str.eq_ignore_ascii_case("external-links")
-                || id_str.eq_ignore_ascii_case("externallinks"))
-            {
-                ctx.skipping_external_section = true;
-                return true;
-            }
+        && (id_str.eq_ignore_ascii_case("external_links")
+            || id_str.eq_ignore_ascii_case("external-links")
+            || id_str.eq_ignore_ascii_case("externallinks"))
+    {
+        ctx.skipping_external_section = true;
+        return true;
+    }
 
     if !ctx.show_footnotes
         && let Some(id_str) = id_attr
-            && is_references_id(id_str) {
-                if !id_str.starts_with("cite_note") && !id_str.starts_with("cite_ref") {
-                    ctx.skipping_references_section = true;
-                }
-                return true;
-            }
+        && is_references_id(id_str)
+    {
+        if !id_str.starts_with("cite_note") && !id_str.starts_with("cite_ref") {
+            ctx.skipping_references_section = true;
+        }
+        return true;
+    }
 
     if let Some(class_str) = class_attr
         && class_str.split_whitespace().any(|cls| {
@@ -170,9 +172,10 @@ fn handle_section_and_skip_tag<'a>(
                         cls,
                         "thumbcaption" | "gallerytext" | "caption" | "thumbcaption-inline"
                     ))
-        }) {
-            return true;
-        }
+        })
+    {
+        return true;
+    }
 
     if !ctx.show_images && tag.name().as_utf8_str() == "figcaption" {
         return true;
@@ -180,12 +183,12 @@ fn handle_section_and_skip_tag<'a>(
 
     if !ctx.show_footnotes
         && let Some(id_str) = id_attr
-            && (id_str.starts_with("cite_note")
-                || id_str.starts_with("cite_ref")
-                || id_str == "mw-references-wrap")
-            {
-                return true;
-            }
+        && (id_str.starts_with("cite_note")
+            || id_str.starts_with("cite_ref")
+            || id_str == "mw-references-wrap")
+    {
+        return true;
+    }
 
     false
 }
@@ -198,17 +201,18 @@ fn handle_banner_tag<'a>(
     ctx: &ParserContext<'a>,
 ) -> bool {
     if let Some(class_str) = class_attr
-        && let Some(banner_type) = banners::classify_ambox_class(class_str) {
-            banners::render_ambox_banner(
-                tag,
-                ctx.parser,
-                current_tokens,
-                doc,
-                ctx.max_width,
-                banner_type,
-            );
-            return true;
-        }
+        && let Some(banner_type) = banners::classify_ambox_class(class_str)
+    {
+        banners::render_ambox_banner(
+            tag,
+            ctx.parser,
+            current_tokens,
+            doc,
+            ctx.max_width,
+            banner_type,
+        );
+        return true;
+    }
     false
 }
 
@@ -221,16 +225,17 @@ fn handle_media_tag<'a>(
     ctx: &mut ParserContext<'a>,
 ) -> bool {
     if let Some(class_str) = class_attr
-        && class_str.split_whitespace().any(|cls| cls == "infobox") {
-            if ctx.show_images {
-                if !current_tokens.is_empty() {
-                    wrap_and_append_block(current_tokens, doc, ctx.max_width);
-                    current_tokens.clear();
-                }
-                crate::parser::images::render_image_node(tag, ctx.parser, doc, ctx);
+        && class_str.split_whitespace().any(|cls| cls == "infobox")
+    {
+        if ctx.show_images {
+            if !current_tokens.is_empty() {
+                wrap_and_append_block(current_tokens, doc, ctx.max_width);
+                current_tokens.clear();
             }
-            return true;
+            crate::parser::images::render_image_node(tag, ctx.parser, doc, ctx);
         }
+        return true;
+    }
 
     if tag_name == "figure"
         || tag_name == "figure-inline"
@@ -313,27 +318,29 @@ fn handle_table_or_code_tag<'a>(
     }
 
     if let Some(class_str) = class_attr
-        && class_str.contains("mw-highlight") {
-            if !current_tokens.is_empty() {
-                wrap_and_append_block(current_tokens, doc, ctx.max_width);
-                current_tokens.clear();
-            }
-            let lang = codeblocks::extract_language(tag);
-            for child_handle in tag.children().top().iter() {
-                if let Some(tl::Node::Tag(pre_tag)) = child_handle.get(ctx.parser)
-                    && pre_tag.name().as_utf8_str() == "pre" {
-                        codeblocks::render_code_block(
-                            pre_tag,
-                            ctx.parser,
-                            doc,
-                            ctx.max_width,
-                            lang,
-                            ctx.code_line_numbers,
-                        );
-                        return true;
-                    }
+        && class_str.contains("mw-highlight")
+    {
+        if !current_tokens.is_empty() {
+            wrap_and_append_block(current_tokens, doc, ctx.max_width);
+            current_tokens.clear();
+        }
+        let lang = codeblocks::extract_language(tag);
+        for child_handle in tag.children().top().iter() {
+            if let Some(tl::Node::Tag(pre_tag)) = child_handle.get(ctx.parser)
+                && pre_tag.name().as_utf8_str() == "pre"
+            {
+                codeblocks::render_code_block(
+                    pre_tag,
+                    ctx.parser,
+                    doc,
+                    ctx.max_width,
+                    lang,
+                    ctx.code_line_numbers,
+                );
+                return true;
             }
         }
+    }
 
     false
 }
@@ -499,11 +506,12 @@ fn process_tag_node<'a>(
     }
 
     if let Some(ref id_str) = id_attr
-        && (id_str.starts_with("cite_note") || id_str.starts_with("cite_ref")) {
-            doc.reference_targets
-                .entry(id_str.clone())
-                .or_insert_with(|| doc.lines.len());
-        }
+        && (id_str.starts_with("cite_note") || id_str.starts_with("cite_ref"))
+    {
+        doc.reference_targets
+            .entry(id_str.clone())
+            .or_insert_with(|| doc.lines.len());
+    }
 
     let (current_style, current_link) = handle_text_and_style_tag(
         tag,
@@ -556,9 +564,10 @@ fn process_tag_node<'a>(
     }
 
     if tag_name == "a"
-        && let Some(ref target) = current_link {
-            current_tokens.extend(elements::handle_external_link_pill(target, &current_link));
-        }
+        && let Some(ref target) = current_link
+    {
+        current_tokens.extend(elements::handle_external_link_pill(target, &current_link));
+    }
 
     if is_block_element && !current_tokens.is_empty() {
         wrap_and_append_block(current_tokens, doc, ctx.max_width);

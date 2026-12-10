@@ -3,11 +3,11 @@ use crate::api::SearchResultItem;
 use crate::app::pane::Pane;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 pub fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
@@ -149,11 +149,7 @@ pub fn render_search_pane(
             let title_lower = item.title.to_lowercase();
             let snippet_lower = item.snippet.to_lowercase();
             let audio_str = if item.has_audio {
-                if show_icons {
-                    " 󰎆"
-                } else {
-                    " ♪"
-                }
+                if show_icons { " 󰎆" } else { " ♪" }
             } else {
                 ""
             };

@@ -1,11 +1,11 @@
 use crate::app::{App, PaneContent};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 use std::hash::{Hash, Hasher};
 
@@ -135,11 +135,7 @@ pub fn compute_tab_titles(app: &App) -> Vec<String> {
                         let saved = app.user_data.saved_lists.is_article_saved_anywhere(title);
                         let has_audio = parsed_doc.spoken_audio.is_some();
                         let icon_str = if show_icons {
-                            if has_audio {
-                                "󰎆"
-                            } else {
-                                "≡"
-                            }
+                            if has_audio { "󰎆" } else { "≡" }
                         } else if has_audio {
                             "♪"
                         } else {
@@ -172,11 +168,7 @@ pub fn compute_tab_titles(app: &App) -> Vec<String> {
             };
 
             let star = if is_saved {
-                if show_icons {
-                    " ★"
-                } else {
-                    " *"
-                }
+                if show_icons { " ★" } else { " *" }
             } else {
                 ""
             };

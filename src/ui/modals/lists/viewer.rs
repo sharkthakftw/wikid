@@ -5,10 +5,10 @@ use crate::ui::modals::utils::{
     render_selectable_list_column,
 };
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
-    Frame,
 };
 
 pub fn compute_saved_lists_viewer_areas(size: Rect) -> (Rect, Rect, Rect) {
@@ -47,21 +47,13 @@ pub fn get_saved_lists_viewer_item_at(
             total,
         );
         let idx = scroll + row_offset;
-        if idx < total {
-            Some(idx)
-        } else {
-            None
-        }
+        if idx < total { Some(idx) } else { None }
     } else {
         let total = app.user_data.saved_lists.lists.len();
         let scroll =
             compute_list_viewer_scroll(app.modals.lists_modal.viewer_list_idx, visible_rows, total);
         let idx = scroll + row_offset;
-        if idx < total {
-            Some(idx)
-        } else {
-            None
-        }
+        if idx < total { Some(idx) } else { None }
     }
 }
 

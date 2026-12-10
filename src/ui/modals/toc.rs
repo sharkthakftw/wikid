@@ -3,11 +3,11 @@ use crate::app::Pane;
 use crate::parser::ParsedDocument;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_toc_modal_area(container_rect: Rect) -> Rect {

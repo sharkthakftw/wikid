@@ -3,11 +3,11 @@ use super::types::SpanStyle;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 pub fn get_ongoing_links(ongoing: &[crate::api::daily_feed::OngoingItem]) -> Vec<(String, String)> {

@@ -187,9 +187,10 @@ impl Config {
     pub fn load() -> Self {
         let path = Self::config_path();
         if let Ok(content) = fs::read_to_string(&path)
-            && let Ok(config) = toml::from_str::<Config>(&content) {
-                return config;
-            }
+            && let Ok(config) = toml::from_str::<Config>(&content)
+        {
+            return config;
+        }
         let config = Self::default();
         config.save();
         config
@@ -201,10 +202,11 @@ impl Config {
             *last_mtime = current_mtime;
             let path = Self::config_path();
             if let Ok(content) = fs::read_to_string(&path)
-                && let Ok(new_config) = toml::from_str::<Config>(&content) {
-                    *self = new_config;
-                    return true;
-                }
+                && let Ok(new_config) = toml::from_str::<Config>(&content)
+            {
+                *self = new_config;
+                return true;
+            }
         }
         false
     }

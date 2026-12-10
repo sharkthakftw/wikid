@@ -5,11 +5,11 @@ use crate::ui::modals::utils::{
     compute_centered_scroll, create_search_input_lines, render_modal_container_at,
 };
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_palette_modal_area(size: Rect) -> Rect {

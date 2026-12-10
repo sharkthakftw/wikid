@@ -3,11 +3,11 @@ use crate::app::App;
 use crate::theme;
 use crate::ui::modals::render_toc_modal;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
-    Frame,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -134,9 +134,10 @@ pub fn render_article_pane(
                         let cols = img.width_cols;
                         let rows = img.height_lines;
                         if let Some(hb_lines) = pane.get_halfblock(&img.url, cols, rows)
-                            && let Some(hb_line) = hb_lines.get(rel_row) {
-                                image_override = Some(hb_line.clone());
-                            }
+                            && let Some(hb_line) = hb_lines.get(rel_row)
+                        {
+                            image_override = Some(hb_line.clone());
+                        }
                     } else if resolved_proto.is_kitty() && has_img {
                         image_override = Some(Line::from(""));
                     }
@@ -197,9 +198,10 @@ pub fn render_article_pane(
                 if !link.is_citation() {
                     for &(l_idx, span_idx) in &link.span_indices {
                         if l_idx == line_idx
-                            && let Some(span) = spans.get_mut(span_idx) {
-                                span.style = span.style.add_modifier(Modifier::UNDERLINED);
-                            }
+                            && let Some(span) = spans.get_mut(span_idx)
+                        {
+                            span.style = span.style.add_modifier(Modifier::UNDERLINED);
+                        }
                     }
                 }
                 if last_line == line_idx {
@@ -214,12 +216,13 @@ pub fn render_article_pane(
         if let Some(link) = selected_link {
             for &(l_idx, span_idx) in &link.span_indices {
                 if l_idx == line_idx
-                    && let Some(span) = spans.get_mut(span_idx) {
-                        span.style = Style::default()
-                            .fg(theme::VIOLET)
-                            .bold()
-                            .add_modifier(Modifier::UNDERLINED);
-                    }
+                    && let Some(span) = spans.get_mut(span_idx)
+                {
+                    span.style = Style::default()
+                        .fg(theme::VIOLET)
+                        .bold()
+                        .add_modifier(Modifier::UNDERLINED);
+                }
             }
         }
 
@@ -247,26 +250,27 @@ pub fn render_article_pane(
         }
 
         if let Some(selection) = &pane.selection.text_selection
-            && selection.contains_line(line_idx) {
-                let (start, end) = selection.normalized();
-                let line_len: usize = spans.iter().map(|s| s.content.chars().count()).sum();
-                let from = if line_idx == start.0 {
-                    start.1.min(line_len)
-                } else {
-                    0
-                };
-                let to = if line_idx == end.0 {
-                    end.1.min(line_len)
-                } else {
-                    line_len
-                };
-                if from < to {
-                    let byte_from = char_to_byte_offset(&spans, from);
-                    let byte_to = char_to_byte_offset(&spans, to);
-                    let sel_style = Style::default().bg(theme::PINK).fg(theme::BG).bold();
-                    spans = apply_span_highlights(&spans, &[(byte_from, byte_to, sel_style)]);
-                }
+            && selection.contains_line(line_idx)
+        {
+            let (start, end) = selection.normalized();
+            let line_len: usize = spans.iter().map(|s| s.content.chars().count()).sum();
+            let from = if line_idx == start.0 {
+                start.1.min(line_len)
+            } else {
+                0
+            };
+            let to = if line_idx == end.0 {
+                end.1.min(line_len)
+            } else {
+                line_len
+            };
+            if from < to {
+                let byte_from = char_to_byte_offset(&spans, from);
+                let byte_to = char_to_byte_offset(&spans, to);
+                let sel_style = Style::default().bg(theme::PINK).fg(theme::BG).bold();
+                spans = apply_span_highlights(&spans, &[(byte_from, byte_to, sel_style)]);
             }
+        }
 
         let mut line = Line::from(spans);
         line.alignment = orig_line.alignment;
@@ -308,29 +312,30 @@ pub fn render_article_pane(
                             img.width_cols,
                             view_start,
                             inner_rect,
-                        ) {
-                            let overlaps_peek = app.modals.link_peek.as_ref().is_some_and(|peek| {
-                                let peek_area =
-                                    crate::ui::modals::compute_link_peek_area(peek, f.size());
-                                !(bounds.screen_x >= peek_area.x + peek_area.width
-                                    || bounds.screen_x + bounds.visible_cols <= peek_area.x
-                                    || bounds.screen_y >= peek_area.y + peek_area.height
-                                    || bounds.screen_y + bounds.visible_rows <= peek_area.y)
-                            });
-                            if !overlaps_peek {
-                                app.graphics.pending_image_renders.push(
-                                    crate::app::ImageRenderTask {
-                                        path,
-                                        screen_x: bounds.screen_x,
-                                        screen_y: bounds.screen_y,
-                                        cols: bounds.visible_cols,
-                                        rows: bounds.visible_rows,
-                                        crop_top_lines: bounds.top_clipped,
-                                        crop_bot_lines: bounds.bot_clipped,
-                                    },
-                                );
-                            }
+                        )
+                    {
+                        let overlaps_peek = app.modals.link_peek.as_ref().is_some_and(|peek| {
+                            let peek_area =
+                                crate::ui::modals::compute_link_peek_area(peek, f.size());
+                            !(bounds.screen_x >= peek_area.x + peek_area.width
+                                || bounds.screen_x + bounds.visible_cols <= peek_area.x
+                                || bounds.screen_y >= peek_area.y + peek_area.height
+                                || bounds.screen_y + bounds.visible_rows <= peek_area.y)
+                        });
+                        if !overlaps_peek {
+                            app.graphics
+                                .pending_image_renders
+                                .push(crate::app::ImageRenderTask {
+                                    path,
+                                    screen_x: bounds.screen_x,
+                                    screen_y: bounds.screen_y,
+                                    cols: bounds.visible_cols,
+                                    rows: bounds.visible_rows,
+                                    crop_top_lines: bounds.top_clipped,
+                                    crop_bot_lines: bounds.bot_clipped,
+                                });
                         }
+                    }
                 } else {
                     app.send_fetch_image(img.url.clone());
                 }

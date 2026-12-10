@@ -20,7 +20,8 @@ impl App {
             Err(_) => return Vec::new(),
         };
 
-        let loaded = if let Ok(entries) = serde_json::from_str::<Vec<RecentArticleEntry>>(&content) {
+        let loaded = if let Ok(entries) = serde_json::from_str::<Vec<RecentArticleEntry>>(&content)
+        {
             entries
         } else if let Ok(strings) = serde_json::from_str::<Vec<String>>(&content) {
             strings

@@ -2,11 +2,11 @@ use super::utils::render_modal_container_at;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_qr_modal_area(size: Rect) -> Rect {

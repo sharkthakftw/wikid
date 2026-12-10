@@ -2,11 +2,11 @@ use super::utils::render_modal_container_at;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_image_modal_area(size: Rect) -> Rect {
@@ -147,18 +147,19 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
                 display_cols as usize,
                 display_rows as usize,
                 app.user_data.config.reader.halfblock_filter,
-            ) {
-                let mut lines = Vec::with_capacity(canvas_h as usize);
-                for _ in 0..pad_top {
-                    lines.push(Line::from(""));
-                }
-                for line in hb_lines {
-                    lines.push(line.alignment(Alignment::Center));
-                }
-                let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
-                let canvas_rect = Rect::new(inner.x, inner.y, inner.width, canvas_h);
-                f.render_widget(p, canvas_rect);
+            )
+        {
+            let mut lines = Vec::with_capacity(canvas_h as usize);
+            for _ in 0..pad_top {
+                lines.push(Line::from(""));
             }
+            for line in hb_lines {
+                lines.push(line.alignment(Alignment::Center));
+            }
+            let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
+            let canvas_rect = Rect::new(inner.x, inner.y, inner.width, canvas_h);
+            f.render_widget(p, canvas_rect);
+        }
     } else {
         app.send_fetch_image(modal.url.clone());
         let loading_lines = vec![

@@ -2,11 +2,11 @@ use crate::feed::FeedState;
 use crate::theme;
 use crate::ui::modals::centered_rect;
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
-    widgets::{block::Title, Block, Clear, Paragraph, Wrap},
-    Frame,
+    widgets::{Block, Clear, Paragraph, Wrap, block::Title},
 };
 
 pub fn compute_feed_card_area(inner_area: Rect) -> Rect {
@@ -100,16 +100,17 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
     card_lines.push(Line::from(""));
 
     if let Some(short_desc) = &item.short_description
-        && !short_desc.is_empty() {
-            card_lines.push(
-                Line::from(Span::styled(
-                    short_desc.clone(),
-                    Style::default().fg(theme::GREY).italic(),
-                ))
-                .alignment(Alignment::Center),
-            );
-            card_lines.push(Line::from(""));
-        }
+        && !short_desc.is_empty()
+    {
+        card_lines.push(
+            Line::from(Span::styled(
+                short_desc.clone(),
+                Style::default().fg(theme::GREY).italic(),
+            ))
+            .alignment(Alignment::Center),
+        );
+        card_lines.push(Line::from(""));
+    }
 
     if !item.snippet.is_empty() {
         card_lines.push(Line::from(vec![

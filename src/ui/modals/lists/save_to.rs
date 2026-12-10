@@ -2,11 +2,11 @@ use crate::app::App;
 use crate::theme;
 use crate::ui::modals::utils::{centered_rect, create_checkbox_line, render_modal_frame_at};
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_save_to_list_modal_area(size: Rect) -> Rect {

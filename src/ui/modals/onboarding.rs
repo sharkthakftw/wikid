@@ -2,11 +2,11 @@ use super::utils::{centered_rect, create_checkbox_line, render_modal_frame_at};
 use crate::app::App;
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_onboarding_modal_area(size: Rect) -> Rect {

@@ -16,11 +16,11 @@ use crate::app::App;
 use crate::theme;
 use crate::ui::modals::utils::{centered_rect, render_modal_frame_at};
 use ratatui::{
+    Frame,
     layout::{Alignment, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_daily_feed_modal_area(container_rect: Rect, kind: DailyFeedKind) -> Rect {
@@ -367,58 +367,58 @@ pub fn get_daily_feed_item_at(
             }
 
             if let Some(off) = ongoing_offset
-                && clicked_line == off {
-                    let mut cur_x = inner_x + 12;
-                    let mut link_counter = 0;
-                    for (idx, og) in feed.ongoing.iter().enumerate() {
-                        if idx > 0 {
-                            cur_x += 3;
-                        }
-                        let og_l_idx = link_counter;
-                        link_counter += 1;
-                        let og_w =
-                            unicode_width::UnicodeWidthStr::width(og.display.as_str()) as u16;
-                        if col >= cur_x && col < cur_x + og_w {
-                            return Some((ongoing_row, og_l_idx, og.target.clone()));
-                        }
-                        cur_x += og_w;
-                        for (sub_target, sub_display) in &og.sub_events {
-                            cur_x += 2;
-                            let sub_l_idx = link_counter;
-                            link_counter += 1;
-                            let sub_w =
-                                unicode_width::UnicodeWidthStr::width(sub_display.as_str()) as u16;
-                            if col >= cur_x && col < cur_x + sub_w {
-                                return Some((ongoing_row, sub_l_idx, sub_target.clone()));
-                            }
-                            cur_x += sub_w + 1;
-                        }
+                && clicked_line == off
+            {
+                let mut cur_x = inner_x + 12;
+                let mut link_counter = 0;
+                for (idx, og) in feed.ongoing.iter().enumerate() {
+                    if idx > 0 {
+                        cur_x += 3;
                     }
-                    return feed
-                        .ongoing
-                        .first()
-                        .map(|o| (ongoing_row, 0, o.target.clone()));
+                    let og_l_idx = link_counter;
+                    link_counter += 1;
+                    let og_w = unicode_width::UnicodeWidthStr::width(og.display.as_str()) as u16;
+                    if col >= cur_x && col < cur_x + og_w {
+                        return Some((ongoing_row, og_l_idx, og.target.clone()));
+                    }
+                    cur_x += og_w;
+                    for (sub_target, sub_display) in &og.sub_events {
+                        cur_x += 2;
+                        let sub_l_idx = link_counter;
+                        link_counter += 1;
+                        let sub_w =
+                            unicode_width::UnicodeWidthStr::width(sub_display.as_str()) as u16;
+                        if col >= cur_x && col < cur_x + sub_w {
+                            return Some((ongoing_row, sub_l_idx, sub_target.clone()));
+                        }
+                        cur_x += sub_w + 1;
+                    }
                 }
+                return feed
+                    .ongoing
+                    .first()
+                    .map(|o| (ongoing_row, 0, o.target.clone()));
+            }
 
             if let Some(off) = deaths_offset
-                && clicked_line == off {
-                    let mut cur_x = inner_x + 18;
-                    for (d_idx, death) in feed.recent_deaths.iter().enumerate() {
-                        if idx_offset_matches(d_idx) {
-                            cur_x += 3;
-                        }
-                        let death_w =
-                            unicode_width::UnicodeWidthStr::width(death.name.as_str()) as u16;
-                        if col >= cur_x && col < cur_x + death_w {
-                            return Some((deaths_row, d_idx, death.target.clone()));
-                        }
-                        cur_x += death_w;
+                && clicked_line == off
+            {
+                let mut cur_x = inner_x + 18;
+                for (d_idx, death) in feed.recent_deaths.iter().enumerate() {
+                    if idx_offset_matches(d_idx) {
+                        cur_x += 3;
                     }
-                    return feed
-                        .recent_deaths
-                        .first()
-                        .map(|d| (deaths_row, 0, d.target.clone()));
+                    let death_w = unicode_width::UnicodeWidthStr::width(death.name.as_str()) as u16;
+                    if col >= cur_x && col < cur_x + death_w {
+                        return Some((deaths_row, d_idx, death.target.clone()));
+                    }
+                    cur_x += death_w;
                 }
+                return feed
+                    .recent_deaths
+                    .first()
+                    .map(|d| (deaths_row, 0, d.target.clone()));
+            }
 
             None
         }

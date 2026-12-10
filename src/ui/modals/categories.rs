@@ -5,10 +5,10 @@ use super::utils::{
 use crate::app::{App, PaneContent};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Style, Stylize},
     text::{Line, Span},
-    Frame,
 };
 
 pub fn compute_categories_modal_areas(size: Rect) -> (Rect, Rect, Rect) {
@@ -198,11 +198,7 @@ pub fn get_category_item_at(app: &App, is_right: bool, area: Rect, target_y: u16
             total,
         );
         let idx = scroll + row_offset;
-        if idx < total {
-            Some(idx)
-        } else {
-            None
-        }
+        if idx < total { Some(idx) } else { None }
     } else {
         let pane = app.active_pane();
         let total = match &pane.content {
@@ -215,10 +211,6 @@ pub fn get_category_item_at(app: &App, is_right: bool, area: Rect, target_y: u16
             total,
         );
         let idx = scroll + row_offset;
-        if idx < total {
-            Some(idx)
-        } else {
-            None
-        }
+        if idx < total { Some(idx) } else { None }
     }
 }

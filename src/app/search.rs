@@ -1,6 +1,6 @@
 use crate::api::{NetworkCommand, SearchResultItem};
-use crate::app::pane::{Pane, PaneContent};
 use crate::app::App;
+use crate::app::pane::{Pane, PaneContent};
 
 impl App {
     pub fn enter_search_mode(&mut self) {
@@ -145,16 +145,15 @@ impl App {
                 | crate::app::InputMode::RenameList
                 | crate::app::InputMode::CreateNewList
                 | crate::app::InputMode::SleepTimerPrompt
-        )
-            && let Some((byte_idx, _)) = self
-                .modals
-                .search_modal
-                .input
-                .char_indices()
-                .nth(self.modals.search_modal.cursor_pos)
-            {
-                self.modals.search_modal.input.remove(byte_idx);
-            }
+        ) && let Some((byte_idx, _)) = self
+            .modals
+            .search_modal
+            .input
+            .char_indices()
+            .nth(self.modals.search_modal.cursor_pos)
+        {
+            self.modals.search_modal.input.remove(byte_idx);
+        }
     }
 
     pub fn move_search_cursor_left(&mut self) {
@@ -338,9 +337,10 @@ impl App {
                 link.span_indices
                     .iter()
                     .any(|&(l, s)| l == m.line_idx && s == m.span_idx)
-            }) {
-                pane.selected_link_idx = Some(link_idx);
-            }
+            })
+        {
+            pane.selected_link_idx = Some(link_idx);
+        }
     }
 
     pub fn update_local_search(&mut self, term_height: u16) {

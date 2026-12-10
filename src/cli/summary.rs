@@ -9,8 +9,12 @@ pub struct SummaryArgs {
 
 pub fn run_summary(args: &SummaryArgs) -> Result<(), Box<dyn std::error::Error>> {
     let (agent, config) = super::client();
-    let (title, description, extract) =
-        fetch_summary(&agent, &args.title, config.network.timeout)?;
+    let (title, description, extract) = fetch_summary(&agent, &args.title, config.network.timeout)?;
 
-    print_summary(&title, description.as_deref(), extract.as_deref(), args.json)
+    print_summary(
+        &title,
+        description.as_deref(),
+        extract.as_deref(),
+        args.json,
+    )
 }

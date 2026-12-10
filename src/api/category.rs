@@ -99,7 +99,10 @@ pub fn fetch_article_categories(
         .ok_or_else(|| super::ApiError::NotFound(format!("article {:?} not found", title)))?;
 
     if page.missing.is_some() {
-        return Err(super::ApiError::NotFound(format!("article {:?} not found", title)));
+        return Err(super::ApiError::NotFound(format!(
+            "article {:?} not found",
+            title
+        )));
     }
 
     let display_title = page.title.unwrap_or_else(|| title.to_string());

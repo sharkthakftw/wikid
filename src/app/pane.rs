@@ -1,5 +1,5 @@
 use crate::api::SearchResultItem;
-use crate::parser::{parse_wikipedia_html, ParsedDocument};
+use crate::parser::{ParsedDocument, parse_wikipedia_html};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ArticleRenderOptions {
@@ -227,13 +227,14 @@ impl Pane {
             );
             *last_render_options = opts;
             if let Some(idx) = self.selected_link_idx
-                && idx >= parsed_doc.links.len() {
-                    self.selected_link_idx = if parsed_doc.links.is_empty() {
-                        None
-                    } else {
-                        Some(parsed_doc.links.len() - 1)
-                    };
-                }
+                && idx >= parsed_doc.links.len()
+            {
+                self.selected_link_idx = if parsed_doc.links.is_empty() {
+                    None
+                } else {
+                    Some(parsed_doc.links.len() - 1)
+                };
+            }
             self.recompute_local_matches();
         }
     }

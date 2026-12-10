@@ -61,12 +61,13 @@ pub fn handle_selection_down(
             tab.active_pane_idx = pane_idx;
             let pane = &mut tab.panes[pane_idx];
             if matches!(pane.content, PaneContent::ArticleText { .. })
-                && let Some(coord) = get_char_coord_in_article_pane(pane, rect, col, row) {
-                    pane.selection.text_selection = None;
-                    pane.selection.selection_anchor = Some(coord);
-                    pane.selection.is_mouse_selecting = true;
-                    return true;
-                }
+                && let Some(coord) = get_char_coord_in_article_pane(pane, rect, col, row)
+            {
+                pane.selection.text_selection = None;
+                pane.selection.selection_anchor = Some(coord);
+                pane.selection.is_mouse_selecting = true;
+                return true;
+            }
         }
     }
     false
@@ -91,13 +92,14 @@ pub fn handle_selection_drag(
         let pane = &mut tab.panes[tab.active_pane_idx];
         if pane.selection.is_mouse_selecting
             && let Some(anchor) = pane.selection.selection_anchor
-                && let Some(coord) = get_char_coord_in_article_pane(pane, rect, col, row) {
-                    pane.selection.text_selection = Some(TextSelection {
-                        start: anchor,
-                        end: coord,
-                    });
-                    return true;
-                }
+            && let Some(coord) = get_char_coord_in_article_pane(pane, rect, col, row)
+        {
+            pane.selection.text_selection = Some(TextSelection {
+                start: anchor,
+                end: coord,
+            });
+            return true;
+        }
     }
     false
 }
@@ -110,18 +112,16 @@ pub fn handle_selection_up(app: &mut App) {
         if let Some(selection) = pane.selection.text_selection {
             let (start, end) = selection.normalized();
             if start != end
-                && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
-                    let text = extract_selected_text(parsed_doc, &selection);
-                    if !text.trim().is_empty() {
-                        let count = text.chars().count();
-                        if crate::clipboard::copy_to_clipboard(&text) {
-                            app.set_status_message(format!(
-                                "copied {} characters to clipboard",
-                                count
-                            ));
-                        }
+                && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+            {
+                let text = extract_selected_text(parsed_doc, &selection);
+                if !text.trim().is_empty() {
+                    let count = text.chars().count();
+                    if crate::clipboard::copy_to_clipboard(&text) {
+                        app.set_status_message(format!("copied {} characters to clipboard", count));
                     }
                 }
+            }
         }
     }
 }

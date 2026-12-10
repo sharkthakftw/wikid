@@ -63,5 +63,10 @@ pub fn run_random(args: &RandomArgs) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let (title, description, extract) = fetch_random_summary(&agent, timeout_secs)?;
-    print_summary(&title, description.as_deref(), extract.as_deref(), args.json)
+    print_summary(
+        &title,
+        description.as_deref(),
+        extract.as_deref(),
+        args.json,
+    )
 }

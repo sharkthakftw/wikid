@@ -1,11 +1,11 @@
 use super::utils::{centered_rect, render_modal_container_at};
 use crate::theme;
 use ratatui::{
+    Frame,
     layout::{Constraint, Direction, Layout, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn compute_help_modal_area(size: Rect) -> Rect {

@@ -92,7 +92,7 @@ pub fn get_center_spans(
             )]
         }
         InputMode::SavedListsViewer => vec![Span::styled(
-            "h/l pane · j/k navigate · enter open · r rename · d delete · esc close",
+            "h/l pane · j/k navigate · enter open · n new · r rename · d delete · esc close",
             Style::default()
                 .fg(theme::VIOLET)
                 .add_modifier(Modifier::BOLD),
@@ -204,7 +204,9 @@ pub fn get_center_spans(
                             tag,
                             env!("CARGO_PKG_VERSION")
                         ),
-                        Style::default().fg(theme::YELLOW).add_modifier(Modifier::BOLD),
+                        Style::default()
+                            .fg(theme::YELLOW)
+                            .add_modifier(Modifier::BOLD),
                     )]
                 } else {
                     vec![Span::styled(

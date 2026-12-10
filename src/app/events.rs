@@ -1,6 +1,6 @@
 use crate::api::NetworkEvent;
-use crate::app::pane::PaneContent;
 use crate::app::App;
+use crate::app::pane::PaneContent;
 use crate::parser::parse_wikipedia_html;
 
 impl App {
@@ -13,17 +13,18 @@ impl App {
                 results,
             } => {
                 if let Some(pane) = self.find_pane_mut(pane_id)
-                    && request_id >= pane.current_request_id {
-                        pane.is_loading = false;
-                        pane.loading_title = None;
-                        pane.selected_idx = 0;
-                        pane.scroll_offset = 0;
-                        pane.toc_focused = false;
-                        pane.content = PaneContent::SearchResults {
-                            query,
-                            items: results,
-                        };
-                    }
+                    && request_id >= pane.current_request_id
+                {
+                    pane.is_loading = false;
+                    pane.loading_title = None;
+                    pane.selected_idx = 0;
+                    pane.scroll_offset = 0;
+                    pane.toc_focused = false;
+                    pane.content = PaneContent::SearchResults {
+                        query,
+                        items: results,
+                    };
+                }
             }
             NetworkEvent::ArticleResult {
                 request_id,
@@ -147,34 +148,35 @@ impl App {
                     for pane in &mut tab.panes {
                         pane.loaded_images.insert(url.clone(), path.clone());
                         if resolved_proto.is_halfblocks()
-                            && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
-                                for img in &parsed_doc.images {
-                                    if img.url == url
-                                        && !pane.contains_halfblock(
-                                            &url,
-                                            img.width_cols,
-                                            img.height_lines,
-                                        )
-                                        && !pane.is_pending_decode(
-                                            &url,
-                                            img.width_cols,
-                                            img.height_lines,
-                                        )
-                                    {
-                                        pane.pending_image_decodes.insert((
-                                            url.clone(),
-                                            img.width_cols,
-                                            img.height_lines,
-                                        ));
-                                        to_decode.push((
-                                            url.clone(),
-                                            path.clone(),
-                                            img.width_cols,
-                                            img.height_lines,
-                                        ));
-                                    }
+                            && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+                        {
+                            for img in &parsed_doc.images {
+                                if img.url == url
+                                    && !pane.contains_halfblock(
+                                        &url,
+                                        img.width_cols,
+                                        img.height_lines,
+                                    )
+                                    && !pane.is_pending_decode(
+                                        &url,
+                                        img.width_cols,
+                                        img.height_lines,
+                                    )
+                                {
+                                    pane.pending_image_decodes.insert((
+                                        url.clone(),
+                                        img.width_cols,
+                                        img.height_lines,
+                                    ));
+                                    to_decode.push((
+                                        url.clone(),
+                                        path.clone(),
+                                        img.width_cols,
+                                        img.height_lines,
+                                    ));
                                 }
                             }
+                        }
                     }
                 }
                 for (u, p, c, r) in to_decode {
@@ -204,11 +206,12 @@ impl App {
                 error,
             } => {
                 if let Some(pane) = self.find_pane_mut(pane_id)
-                    && request_id >= pane.current_request_id {
-                        pane.is_loading = false;
-                        pane.loading_title = None;
-                        pane.content = PaneContent::Error(error.to_string());
-                    }
+                    && request_id >= pane.current_request_id
+                {
+                    pane.is_loading = false;
+                    pane.loading_title = None;
+                    pane.content = PaneContent::Error(error.to_string());
+                }
             }
             NetworkEvent::FeedBatchLoaded { items } => {
                 self.user_data.feed.is_fetching = false;
@@ -294,19 +297,18 @@ impl App {
             } => {
                 if let Some(qr_modal) = &mut self.modals.qr_modal
                     && qr_modal.full_url == original_url
-                        && let Ok(qrcode) =
-                            fast_qr::qr::QRBuilder::new(short_url.as_bytes()).build()
-                        {
-                            let size = qrcode.size;
-                            let mut matrix = vec![vec![false; size]; size];
-                            for y in 0..size {
-                                for x in 0..size {
-                                    matrix[y][x] = qrcode[y][x].value();
-                                }
-                            }
-                            qr_modal.short_url = Some(short_url);
-                            qr_modal.matrix = matrix;
+                    && let Ok(qrcode) = fast_qr::qr::QRBuilder::new(short_url.as_bytes()).build()
+                {
+                    let size = qrcode.size;
+                    let mut matrix = vec![vec![false; size]; size];
+                    for y in 0..size {
+                        for x in 0..size {
+                            matrix[y][x] = qrcode[y][x].value();
                         }
+                    }
+                    qr_modal.short_url = Some(short_url);
+                    qr_modal.matrix = matrix;
+                }
             }
             NetworkEvent::SummaryLoaded {
                 title,

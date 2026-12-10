@@ -7,11 +7,7 @@ fn rect_contains(rect: Rect, col: u16, row: u16) -> bool {
     col >= rect.x && col < rect.x + rect.width && row >= rect.y && row < rect.y + rect.height
 }
 
-fn get_recent_article_at_row(
-    rect: Rect,
-    row: u16,
-    recent_articles: &[String],
-) -> Option<&str> {
+fn get_recent_article_at_row(rect: Rect, row: u16, recent_articles: &[String]) -> Option<&str> {
     let inner_height = (rect.height as usize).saturating_sub(2);
     if recent_articles.is_empty() || inner_height < (crate::ui::launch_screen::LOGO.len() + 8) {
         return None;
@@ -41,9 +37,12 @@ fn get_search_result_at_row(
         let row_in_pane = (row - inner_y) as usize;
         let clicked_line = scroll_offset + row_in_pane;
         let inner_width = (rect.width as usize).saturating_sub(4);
-        if let Some(item_idx) =
-            crate::ui::pane_view::get_search_result_at_line(items, selected_idx, inner_width, clicked_line)
-        {
+        if let Some(item_idx) = crate::ui::pane_view::get_search_result_at_line(
+            items,
+            selected_idx,
+            inner_width,
+            clicked_line,
+        ) {
             return Some((item_idx, items[item_idx].title.clone()));
         }
     }
@@ -107,10 +106,11 @@ pub fn handle_middle_click(app: &mut App, col: u16, row: u16, term_width: u16, t
                     zen_rect,
                     col,
                     row,
-                ) {
-                    pane.selected_link_idx = Some(link_idx);
-                    app.activate_selected_in_background_tab();
-                }
+                )
+            {
+                pane.selected_link_idx = Some(link_idx);
+                app.activate_selected_in_background_tab();
+            }
         }
         return;
     }
@@ -139,7 +139,8 @@ pub fn handle_middle_click(app: &mut App, col: u16, row: u16, term_width: u16, t
                     }
                     PaneContent::Empty => {
                         let recent_articles = app.get_continue_reading_articles();
-                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles) {
+                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles)
+                        {
                             app.open_article_in_background_tab(title);
                         }
                     }
@@ -205,43 +206,56 @@ fn handle_modal_left_click(
             if modal.kind == crate::ui::modals::DailyFeedKind::OnThisDay
                 && let Some(tab) =
                     crate::ui::modals::get_otd_tab_at(area, col, row, app.daily_feed.as_ref())
-                {
-                    if modal.otd_tab != tab {
-                        modal.otd_tab = tab;
-                        modal.cursor_idx = 0;
-                        modal.link_idx = 0;
-                        modal.scroll = 0;
-                    }
-                    return true;
+            {
+                if modal.otd_tab != tab {
+                    modal.otd_tab = tab;
+                    modal.cursor_idx = 0;
+                    modal.link_idx = 0;
+                    modal.scroll = 0;
                 }
+                return true;
+            }
 
             if let Some(target) = crate::ui::modals::get_daily_feed_link_at(app, col, row, size)
-                && !target.is_empty() {
-                    app.close_daily_feed_modal();
-                    if alt {
-                        app.new_tab();
-                    }
-                    app.open_article(&target);
-                    return true;
+                && !target.is_empty()
+            {
+                app.close_daily_feed_modal();
+                if alt {
+                    app.new_tab();
                 }
+                app.open_article(&target);
+                return true;
+            }
         }
         return true;
     }
 
     match app.input_mode {
-        InputMode::Help if !rect_contains(crate::ui::modals::compute_help_modal_area(size), col, row) => {
+        InputMode::Help
+            if !rect_contains(crate::ui::modals::compute_help_modal_area(size), col, row) =>
+        {
             app.input_mode = InputMode::Normal;
             return true;
         }
-        InputMode::QrModal if !rect_contains(crate::ui::modals::compute_qr_modal_area(size), col, row) => {
+        InputMode::QrModal
+            if !rect_contains(crate::ui::modals::compute_qr_modal_area(size), col, row) =>
+        {
             app.close_qr_modal();
             return true;
         }
-        InputMode::ImageModal if !rect_contains(crate::ui::modals::compute_image_modal_area(size), col, row) => {
+        InputMode::ImageModal
+            if !rect_contains(crate::ui::modals::compute_image_modal_area(size), col, row) =>
+        {
             app.close_image_modal();
             return true;
         }
-        InputMode::Search if !rect_contains(crate::ui::modals::search::compute_search_modal_area(size), col, row) => {
+        InputMode::Search
+            if !rect_contains(
+                crate::ui::modals::search::compute_search_modal_area(size),
+                col,
+                row,
+            ) =>
+        {
             app.input_mode = InputMode::Normal;
             return true;
         }
@@ -251,7 +265,10 @@ fn handle_modal_left_click(
         _ => {}
     }
 
-    if matches!(app.input_mode, InputMode::CreateNewList | InputMode::SleepTimerPrompt) {
+    if matches!(
+        app.input_mode,
+        InputMode::CreateNewList | InputMode::SleepTimerPrompt
+    ) {
         let area = crate::ui::modals::compute_search_modal_area(size);
         if !rect_contains(area, col, row) {
             app.modals.search_modal.input.clear();
@@ -350,10 +367,11 @@ fn handle_modal_left_click(
                 app.modals.categories_modal.article_cursor_idx = 0;
                 let pane = app.active_pane();
                 if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-                    && let Some(cat) = parsed_doc.categories.get(clicked_cat_idx) {
-                        let cat = cat.clone();
-                        app.fetch_category_members_if_needed(&cat);
-                    }
+                    && let Some(cat) = parsed_doc.categories.get(clicked_cat_idx)
+                {
+                    let cat = cat.clone();
+                    app.fetch_category_members_if_needed(&cat);
+                }
             }
         } else if rect_contains(right_area, col, row) {
             app.modals.categories_modal.focus_right = true;
@@ -472,12 +490,9 @@ fn handle_modal_left_click(
                 .unwrap_or(0);
             let selected_idx = pane.selected_toc_idx.unwrap_or(active_heading_idx);
 
-            if let Some(clicked_idx) = crate::ui::modals::toc::get_toc_heading_at(
-                parsed_doc,
-                selected_idx,
-                toc_area,
-                row,
-            ) {
+            if let Some(clicked_idx) =
+                crate::ui::modals::toc::get_toc_heading_at(parsed_doc, selected_idx, toc_area, row)
+            {
                 pane.selected_toc_idx = Some(clicked_idx);
                 app.activate_toc_selection(term_height);
             }
@@ -497,9 +512,7 @@ fn handle_modal_left_click(
         if rect_contains(left_area, col, row) {
             app.modals.lists_modal.viewer_focus_right = false;
             if let Some(clicked_list_idx) =
-                crate::ui::modals::lists::get_saved_lists_viewer_item_at(
-                    app, false, left_area, row,
-                )
+                crate::ui::modals::lists::get_saved_lists_viewer_item_at(app, false, left_area, row)
             {
                 app.modals.lists_modal.viewer_list_idx = clicked_list_idx;
                 app.modals.lists_modal.viewer_article_idx = 0;
@@ -507,23 +520,22 @@ fn handle_modal_left_click(
         } else if rect_contains(right_area, col, row) {
             app.modals.lists_modal.viewer_focus_right = true;
             if let Some(clicked_art_idx) =
-                crate::ui::modals::lists::get_saved_lists_viewer_item_at(
-                    app, true, right_area, row,
-                )
+                crate::ui::modals::lists::get_saved_lists_viewer_item_at(app, true, right_area, row)
                 && let Some(list) = app
                     .user_data
                     .saved_lists
                     .lists
                     .get(app.modals.lists_modal.viewer_list_idx)
-                && clicked_art_idx < list.articles.len() {
-                    app.modals.lists_modal.viewer_article_idx = clicked_art_idx;
-                    let title = list.articles[clicked_art_idx].clone();
-                    app.input_mode = InputMode::Normal;
-                    if alt {
-                        app.new_tab();
-                    }
-                    app.open_article(&title);
+                && clicked_art_idx < list.articles.len()
+            {
+                app.modals.lists_modal.viewer_article_idx = clicked_art_idx;
+                let title = list.articles[clicked_art_idx].clone();
+                app.input_mode = InputMode::Normal;
+                if alt {
+                    app.new_tab();
                 }
+                app.open_article(&title);
+            }
         }
         return true;
     }
@@ -615,7 +627,8 @@ fn handle_workspace_left_click(
                     }
                     PaneContent::Empty => {
                         let recent_articles = app.get_continue_reading_articles();
-                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles) {
+                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles)
+                        {
                             let title = title.to_string();
                             if alt {
                                 app.new_tab();
@@ -670,10 +683,11 @@ pub fn handle_mouse_move(
         let size = Rect::new(0, 0, term_width, term_height);
         if let Some((item_idx, l_idx, _)) =
             crate::ui::modals::get_daily_feed_item_at(app, col, row, size)
-            && let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.cursor_idx = item_idx;
-                modal.link_idx = l_idx;
-            }
+            && let Some(modal) = &mut app.modals.daily_feed_modal
+        {
+            modal.cursor_idx = item_idx;
+            modal.link_idx = l_idx;
+        }
         return;
     }
 
@@ -694,13 +708,15 @@ pub fn handle_mouse_move(
                     zen_rect,
                     col,
                     row,
-                ) {
-                    pane.selected_link_idx = Some(link_idx);
-                    if let Some(link) = parsed_doc.links.get(link_idx)
-                        && !link.is_citation() {
-                            hovered_link = Some((link.title.clone(), link.text.clone()));
-                        }
+                )
+            {
+                pane.selected_link_idx = Some(link_idx);
+                if let Some(link) = parsed_doc.links.get(link_idx)
+                    && !link.is_citation()
+                {
+                    hovered_link = Some((link.title.clone(), link.text.clone()));
                 }
+            }
         }
     } else if row >= 1 && row < term_height.saturating_sub(1) {
         let main_rect = Rect::new(0, 1, term_width, term_height.saturating_sub(2));
@@ -717,13 +733,15 @@ pub fn handle_mouse_move(
                         rect,
                         col,
                         row,
-                    ) {
-                        pane.selected_link_idx = Some(link_idx);
-                        if let Some(link) = parsed_doc.links.get(link_idx)
-                            && !link.is_citation() {
-                                hovered_link = Some((link.title.clone(), link.text.clone()));
-                            }
+                    )
+                {
+                    pane.selected_link_idx = Some(link_idx);
+                    if let Some(link) = parsed_doc.links.get(link_idx)
+                        && !link.is_citation()
+                    {
+                        hovered_link = Some((link.title.clone(), link.text.clone()));
                     }
+                }
                 break;
             }
         }
