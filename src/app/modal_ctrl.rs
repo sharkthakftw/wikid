@@ -59,6 +59,7 @@ impl App {
             self.input_mode = InputMode::Normal;
         } else {
             self.input_mode = InputMode::Help;
+            self.modals.help_scroll = 0;
         }
     }
 

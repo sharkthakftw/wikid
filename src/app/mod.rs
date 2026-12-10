@@ -38,6 +38,7 @@ pub struct ModalStateRegistry {
     pub image_modal: Option<crate::app::types::ImageModalState>,
     pub link_peek: Option<crate::app::types::LinkPeekState>,
     pub confirm_action: Option<ConfirmAction>,
+    pub help_scroll: usize,
 }
 
 pub struct Workspace {
@@ -139,6 +140,7 @@ impl App {
                 image_modal: None,
                 link_peek: None,
                 confirm_action: None,
+                help_scroll: 0,
             },
 
             user_data: UserDataStores {

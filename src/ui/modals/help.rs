@@ -2,7 +2,7 @@ use super::utils::{centered_rect, render_modal_container_at};
 use crate::theme;
 use ratatui::{
     Frame,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
@@ -10,6 +10,20 @@ use ratatui::{
 
 pub fn compute_help_modal_area(size: Rect) -> Rect {
     centered_rect(70, 80, size)
+}
+
+fn render_more_indicator(f: &mut Frame, area: Rect) {
+    let label = " more ↓ ";
+    let row = Rect {
+        x: area.x + 2,
+        y: area.y + area.height - 1,
+        width: area.width.saturating_sub(4),
+        height: 1,
+    };
+    let text = Paragraph::new(label)
+        .style(Style::default().fg(theme::PINK))
+        .alignment(Alignment::Right);
+    f.render_widget(text, row);
 }
 
 #[rustfmt::skip]
@@ -104,7 +118,12 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   ?                   toggle help"),
             Line::from("   q                   quit wikid"),
         ];
-        f.render_widget(Paragraph::new(help_text), inner);
+        let max = help_text.len().saturating_sub(inner.height as usize);
+        let scroll = app.modals.help_scroll.min(max) as u16;
+        f.render_widget(Paragraph::new(help_text).scroll((scroll, 0)), inner);
+        if (scroll as usize) < max {
+            render_more_indicator(f, area);
+        }
     } else {
         let cols = Layout::default()
             .direction(Direction::Horizontal)
@@ -193,7 +212,14 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   M                   open saved lists viewer"),
         ];
 
-        f.render_widget(Paragraph::new(left_lines), cols[0]);
-        f.render_widget(Paragraph::new(right_lines), cols[2]);
+        let longest = left_lines.len().max(right_lines.len());
+        let max = longest.saturating_sub(cols[0].height as usize);
+        let scroll = app.modals.help_scroll.min(max) as u16;
+
+        f.render_widget(Paragraph::new(left_lines).scroll((scroll, 0)), cols[0]);
+        f.render_widget(Paragraph::new(right_lines).scroll((scroll, 0)), cols[2]);
+        if (scroll as usize) < max {
+            render_more_indicator(f, area);
+        }
     }
 }
