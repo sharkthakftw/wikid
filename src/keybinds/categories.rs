@@ -144,7 +144,7 @@ pub fn handle_categories_mode(app: &mut App, key: KeyEvent) {
         KeyCode::Char('y') => {
             let copy_url = if app.modals.categories_modal.focus_right {
                 current_article.map(|title| {
-                    format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
+                    crate::api::article_url(&title)
                 })
             } else {
                 current_category.map(|cat| {

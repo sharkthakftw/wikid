@@ -84,10 +84,7 @@ impl App {
         let Some(item) = self.user_data.feed.current_item() else {
             return;
         };
-        let target_url = format!(
-            "https://en.wikipedia.org/wiki/{}",
-            item.title.replace(' ', "_")
-        );
+        let target_url = crate::api::article_url(&item.title);
 
         if crate::clipboard::copy_to_clipboard(&target_url) {
             self.set_status_message(format!("copied: {}", target_url));

@@ -262,24 +262,18 @@ impl App {
                         {
                             link.title.clone()
                         } else {
-                            format!(
-                                "https://en.wikipedia.org/wiki/{}",
-                                link.title.replace(' ', "_")
-                            )
+                            crate::api::article_url(&link.title)
                         }
                     } else {
-                        format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
+                        crate::api::article_url(title)
                     }
                 } else {
-                    format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
+                    crate::api::article_url(title)
                 }
             }
             PaneContent::SearchResults { items, .. } => {
                 if let Some(item) = items.get(pane.selected_idx) {
-                    format!(
-                        "https://en.wikipedia.org/wiki/{}",
-                        item.title.replace(' ', "_")
-                    )
+                    crate::api::article_url(&item.title)
                 } else {
                     return;
                 }
@@ -298,7 +292,7 @@ impl App {
         let pane = self.active_pane();
         let target_url = match &pane.content {
             PaneContent::ArticleText { title, .. } => {
-                format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
+                crate::api::article_url(title)
             }
             PaneContent::SearchResults { query, .. } => {
                 format!(

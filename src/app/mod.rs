@@ -252,7 +252,7 @@ impl App {
         let (title, url) = match &self.active_pane().content {
             crate::app::PaneContent::ArticleText { title, .. } => (
                 title.clone(),
-                format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_")),
+                crate::api::article_url(title),
             ),
             crate::app::PaneContent::SearchResults { query, .. } => (
                 format!("search: {}", query),
@@ -266,10 +266,7 @@ impl App {
                     if let Some(item) = self.user_data.feed.current_item() {
                         (
                             item.title.clone(),
-                            format!(
-                                "https://en.wikipedia.org/wiki/{}",
-                                item.title.replace(' ', "_")
-                            ),
+                            crate::api::article_url(&item.title),
                         )
                     } else {
                         self.set_status_message("no article to share");

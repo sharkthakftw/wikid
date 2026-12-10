@@ -1,4 +1,5 @@
 use std::io::IsTerminal;
+use crate::api::article_url;
 
 pub fn is_stdout_terminal() -> bool {
     std::io::stdout().is_terminal()
@@ -30,10 +31,6 @@ pub fn cyan(s: &str) -> String {
 
 pub fn yellow(s: &str) -> String {
     style(s, "33")
-}
-
-pub fn article_url(title: &str) -> String {
-    format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
 }
 
 #[derive(serde::Serialize)]

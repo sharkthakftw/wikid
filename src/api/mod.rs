@@ -433,3 +433,7 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
         }
     }
 }
+
+pub fn article_url(title: &str) -> String {
+    format!("https://en.wikipedia.org/wiki/{}", title.replace(' ', "_"))
+}
