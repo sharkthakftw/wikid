@@ -4,7 +4,12 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 pub fn handle_palette_mode(app: &mut App, key: KeyEvent) {
     match key.code {
         KeyCode::Esc => {
-            app.input_mode = InputMode::Normal;
+            let len = app.modals.command_palette.query.len();
+            if len > 0 {
+                app.modals.command_palette.query.clear();
+            } else {
+                app.input_mode = InputMode::Normal;
+            }
         }
         KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
             app.input_mode = InputMode::Normal;
@@ -67,12 +72,29 @@ pub fn handle_palette_mode(app: &mut App, key: KeyEvent) {
                 }
             }
         }
-        KeyCode::Backspace => {
-            app.modals.command_palette.query.pop();
-            app.modals.command_palette.selected_idx = 0;
-        }
         KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
             app.modals.command_palette.query.clear();
+            app.modals.command_palette.selected_idx = 0;
+        }
+        KeyCode::Char('w') | KeyCode::Backspace
+            if key.modifiers.contains(KeyModifiers::CONTROL) =>
+        {
+            let query = &mut app.modals.command_palette.query;
+
+            while query.ends_with(char::is_whitespace) {
+                query.pop();
+            }
+            while let Some(ch) = query.chars().next_back() {
+                if ch.is_whitespace() {
+                    break;
+                }
+                query.pop();
+            }
+            app.modals.command_palette.selected_idx = 0;
+            return;
+        }
+        KeyCode::Backspace => {
+            app.modals.command_palette.query.pop();
             app.modals.command_palette.selected_idx = 0;
         }
         KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {

@@ -4,8 +4,12 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 pub fn handle_search_mode(app: &mut App, key: KeyEvent) {
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
-            KeyCode::Char('w') | KeyCode::Char('h') | KeyCode::Backspace => {
+            KeyCode::Char('w') | KeyCode::Backspace => {
                 app.delete_word_left();
+                return;
+            }
+            KeyCode::Char('u') => {
+                app.modals.search_modal.input.clear();
                 return;
             }
             _ => {}
