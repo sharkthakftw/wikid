@@ -1,5 +1,5 @@
-use std::io::IsTerminal;
 use crate::api::article_url;
+use std::io::IsTerminal;
 
 pub fn is_stdout_terminal() -> bool {
     std::io::stdout().is_terminal()

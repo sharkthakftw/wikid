@@ -91,7 +91,6 @@ pub fn handle_palette_mode(app: &mut App, key: KeyEvent) {
                 query.pop();
             }
             app.modals.command_palette.selected_idx = 0;
-            return;
         }
         KeyCode::Backspace => {
             app.modals.command_palette.query.pop();

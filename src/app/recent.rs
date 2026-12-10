@@ -186,7 +186,7 @@ impl App {
     pub fn recent_display_limit(&self) -> usize {
         self.get_continue_reading_with_timestamps()
             .len()
-            .min(self.user_data.config.general.show_recent as usize)
+            .min(self.user_data.config.general.show_recent)
     }
 
     pub fn current_continue_reading_hints(&self) -> Vec<(String, Option<SemanticHint>)> {

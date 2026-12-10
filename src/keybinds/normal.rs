@@ -119,11 +119,11 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                     if c.is_ascii_digit() && c != '0' && key.modifiers.is_empty() {
                         let idx = (c as usize) - ('1' as usize);
                         let recents = app.get_continue_reading_articles();
-                        if idx < app.recent_display_limit() {
-                            if let Some(title) = recents.get(idx) {
-                                app.open_article(title);
-                                return;
-                            }
+                        if idx < app.recent_display_limit()
+                            && let Some(title) = recents.get(idx)
+                        {
+                            app.open_article(title);
+                            return;
                         }
                     }
                 }

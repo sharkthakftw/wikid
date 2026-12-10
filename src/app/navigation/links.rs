@@ -291,9 +291,7 @@ impl App {
     pub fn copy_article_link(&mut self) {
         let pane = self.active_pane();
         let target_url = match &pane.content {
-            PaneContent::ArticleText { title, .. } => {
-                crate::api::article_url(title)
-            }
+            PaneContent::ArticleText { title, .. } => crate::api::article_url(title),
             PaneContent::SearchResults { query, .. } => {
                 format!(
                     "https://en.wikipedia.org/wiki/Special:Search?search={}",

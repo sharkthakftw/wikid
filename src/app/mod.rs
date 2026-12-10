@@ -250,10 +250,9 @@ impl App {
 
     pub fn open_qr_modal(&mut self) {
         let (title, url) = match &self.active_pane().content {
-            crate::app::PaneContent::ArticleText { title, .. } => (
-                title.clone(),
-                crate::api::article_url(title),
-            ),
+            crate::app::PaneContent::ArticleText { title, .. } => {
+                (title.clone(), crate::api::article_url(title))
+            }
             crate::app::PaneContent::SearchResults { query, .. } => (
                 format!("search: {}", query),
                 format!(
@@ -264,10 +263,7 @@ impl App {
             _ => {
                 if self.user_data.feed.active {
                     if let Some(item) = self.user_data.feed.current_item() {
-                        (
-                            item.title.clone(),
-                            crate::api::article_url(&item.title),
-                        )
+                        (item.title.clone(), crate::api::article_url(&item.title))
                     } else {
                         self.set_status_message("no article to share");
                         return;

@@ -1,7 +1,7 @@
+use crate::api::article_url;
 use crate::api::search::search_wikipedia;
 use crate::cli::output::{bold, cyan, dim, yellow};
 use serde::Serialize;
-use crate::api::article_url;
 
 #[derive(Debug, Clone)]
 pub struct SearchArgs {
