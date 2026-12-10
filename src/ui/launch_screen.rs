@@ -55,9 +55,9 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
     let pad_str = " ".repeat(left_pad);
 
     let recent_articles = app.get_continue_reading_with_timestamps();
-    let show_recent = !recent_articles.is_empty() && inner_height >= (LOGO.len() + 10);
+    let show_recent = !recent_articles.is_empty() && app.recent_display_limit() > 0 && inner_height >= (LOGO.len() + 10);
     let displayed_count = if show_recent {
-        recent_articles.len().min(7)
+        app.recent_display_limit()
     } else {
         0
     };

@@ -183,9 +183,15 @@ pub struct SemanticHint {
 }
 
 impl App {
+    pub fn recent_display_limit(&self) -> usize {
+        self.get_continue_reading_with_timestamps()
+            .len()
+            .min(self.user_data.config.general.show_recent as usize)
+    }
+
     pub fn current_continue_reading_hints(&self) -> Vec<(String, Option<SemanticHint>)> {
         let recents = self.get_continue_reading_with_timestamps();
-        let displayed_count = recents.len().min(7);
+        let displayed_count = self.recent_display_limit();
         let titles: Vec<String> = recents
             .into_iter()
             .take(displayed_count)

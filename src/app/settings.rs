@@ -7,6 +7,7 @@ pub enum SettingItem {
     AutoRestoreSession,
     ConfirmQuit,
     HintMode,
+    ShowRecent,
     RoundedBorders,
     Icons,
     ScrollIndicator,
@@ -36,6 +37,7 @@ impl SettingItem {
         SettingItem::AutoRestoreSession,
         SettingItem::ConfirmQuit,
         SettingItem::HintMode,
+        SettingItem::ShowRecent,
         SettingItem::RoundedBorders,
         SettingItem::Icons,
         SettingItem::ScrollIndicator,
@@ -64,7 +66,8 @@ impl SettingItem {
             SettingItem::LikedReadonly
             | SettingItem::AutoRestoreSession
             | SettingItem::ConfirmQuit
-            | SettingItem::HintMode => "general",
+            | SettingItem::HintMode
+            | SettingItem::ShowRecent => "general",
             SettingItem::RoundedBorders
             | SettingItem::Icons
             | SettingItem::ScrollIndicator
@@ -94,6 +97,7 @@ impl SettingItem {
             SettingItem::AutoRestoreSession => "auto-restore last session",
             SettingItem::ConfirmQuit => "confirm before quitting",
             SettingItem::HintMode => "continue reading hints",
+            SettingItem::ShowRecent => "recent articles",
             SettingItem::RoundedBorders => "rounded borders",
             SettingItem::Icons => "icons",
             SettingItem::ScrollIndicator => "scroll indicator",
@@ -125,6 +129,9 @@ impl SettingItem {
             SettingItem::ConfirmQuit => "prompt for confirmation when exiting wikid",
             SettingItem::HintMode => {
                 "hint style for continue reading list (semantic, numbered, none)"
+            }
+            SettingItem::ShowRecent => {
+                "number of recently viewed articles on the launch screen"
             }
             SettingItem::RoundedBorders => "use rounded border corners instead of sharp",
             SettingItem::Icons => "display nerd fonts",
@@ -166,6 +173,15 @@ impl App {
             .copied()
         {
             match item {
+                SettingItem::ShowRecent => {
+                    let cur = self.user_data.config.general.show_recent as i32;
+                    let new_val = if delta == 0 {
+                        if cur >= 10 { 1 } else { cur + 1 }
+                    } else {
+                        (cur + delta).clamp(0, 10)
+                    };
+                    self.user_data.config.general.show_recent = new_val as usize;
+                }
                 SettingItem::ScrollLines => {
                     let cur = self.user_data.config.reader.scroll_lines as i32;
                     let new_val = if delta == 0 {
@@ -411,6 +427,9 @@ impl App {
                 }
                 SettingItem::HintMode => {
                     self.user_data.config.general.hint_mode = default_config.general.hint_mode;
+                }
+                SettingItem::ShowRecent => {
+                    self.user_data.config.general.show_recent = default_config.general.show_recent;
                 }
                 SettingItem::RoundedBorders => {
                     self.user_data.config.ui.rounded_borders = default_config.ui.rounded_borders;

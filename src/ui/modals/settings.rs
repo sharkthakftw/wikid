@@ -86,6 +86,13 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                     Style::default().fg(theme::TEAL).bold(),
                 )
             }
+            SettingItem::ShowRecent => {
+                let val = app.user_data.config.general.show_recent;
+                Span::styled(
+                    format!("◄  {:>1}  ►", val),
+                    Style::default().fg(theme::TEAL).bold(),
+                )
+            }
             SettingItem::RoundedBorders => {
                 let val = app.user_data.config.ui.rounded_borders;
                 bool_span(val)

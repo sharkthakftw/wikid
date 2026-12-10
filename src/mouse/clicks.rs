@@ -7,12 +7,12 @@ fn rect_contains(rect: Rect, col: u16, row: u16) -> bool {
     col >= rect.x && col < rect.x + rect.width && row >= rect.y && row < rect.y + rect.height
 }
 
-fn get_recent_article_at_row(rect: Rect, row: u16, recent_articles: &[String]) -> Option<&str> {
+fn get_recent_article_at_row(rect: Rect, row: u16, recent_articles: &[String], limit: usize) -> Option<&str> {
     let inner_height = (rect.height as usize).saturating_sub(2);
-    if recent_articles.is_empty() || inner_height < (crate::ui::launch_screen::LOGO.len() + 8) {
+    if recent_articles.is_empty() || limit == 0 || inner_height < (crate::ui::launch_screen::LOGO.len() + 8) {
         return None;
     }
-    let displayed_count = recent_articles.len().min(7);
+    let displayed_count = limit;
     let total_content_height = crate::ui::launch_screen::LOGO.len() + 4 + displayed_count + 2;
     let v_pad = inner_height.saturating_sub(total_content_height) / 2;
     let start_row = rect.y + 1 + (v_pad as u16) + (crate::ui::launch_screen::LOGO.len() as u16) + 6;
@@ -139,7 +139,7 @@ pub fn handle_middle_click(app: &mut App, col: u16, row: u16, term_width: u16, t
                     }
                     PaneContent::Empty => {
                         let recent_articles = app.get_continue_reading_articles();
-                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles)
+                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles, app.recent_display_limit())
                         {
                             app.open_article_in_background_tab(title);
                         }
@@ -627,7 +627,7 @@ fn handle_workspace_left_click(
                     }
                     PaneContent::Empty => {
                         let recent_articles = app.get_continue_reading_articles();
-                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles)
+                        if let Some(title) = get_recent_article_at_row(rect, row, &recent_articles, app.recent_display_limit())
                         {
                             let title = title.to_string();
                             if alt {

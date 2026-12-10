@@ -136,6 +136,7 @@ liked_readonly = true # when set to false, allow deleting items from the "Liked"
 auto_restore_session = false # when set to true, automatically restore previous session on launch
 confirm_quit = true # enable/disable confirmation prompt on quit
 hint_mode = "semantic" # continue reading hints: "semantic", "numbered", or "none"
+show_recent = 7 # set the number of articles on launch screen
 
 [reader]
 scroll_lines = 1 # number of lines to scroll per j/k press (1-20)

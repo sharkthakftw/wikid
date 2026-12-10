@@ -45,6 +45,7 @@ pub struct GeneralConfig {
     pub auto_restore_session: bool,
     pub confirm_quit: bool,
     pub hint_mode: HintMode,
+    pub show_recent: usize,
 }
 
 impl Default for GeneralConfig {
@@ -54,6 +55,7 @@ impl Default for GeneralConfig {
             auto_restore_session: false,
             confirm_quit: true,
             hint_mode: HintMode::Semantic,
+            show_recent: 7,
         }
     }
 }
