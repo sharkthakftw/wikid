@@ -119,6 +119,24 @@ pub fn handle_saved_lists_viewer_mode(app: &mut App, key: KeyEvent) {
                 app.modals.lists_modal.viewer_focus_right = true;
             }
         }
+        KeyCode::Char('g') => {
+            if app.modals.lists_modal.viewer_focus_right {
+                if current_articles_count > 0 {
+                    app.modals.lists_modal.viewer_article_idx = 0;
+                }
+            } else if lists_count > 0 {
+                app.modals.lists_modal.viewer_list_idx = 0;
+            }
+        }
+        KeyCode::Char('G') => {
+            if app.modals.lists_modal.viewer_focus_right {
+                if current_articles_count > 0 {
+                    app.modals.lists_modal.viewer_article_idx = current_articles_count - 1;
+                }
+            } else if lists_count > 0 {
+                app.modals.lists_modal.viewer_list_idx = lists_count - 1;
+            }
+        }
         KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => {
             if app.modals.lists_modal.viewer_focus_right {
                 if current_articles_count > 0 {
