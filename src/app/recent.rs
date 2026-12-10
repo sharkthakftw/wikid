@@ -2,6 +2,8 @@ use super::App;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+pub const MAX_RECENT_ARTICLES: usize = 10;
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RecentArticleEntry {
     pub title: String,
@@ -81,9 +83,7 @@ impl App {
                 timestamp: now,
             },
         );
-        if self.user_data.recent_articles.len() > 10 {
-            self.user_data.recent_articles.truncate(10);
-        }
+        self.user_data.recent_articles.truncate(MAX_RECENT_ARTICLES);
         self.save_recent_articles();
     }
 
@@ -129,7 +129,7 @@ impl App {
                     && seen.insert(lower)
                 {
                     list.push((a.clone(), None));
-                    if list.len() >= 10 {
+                    if list.len() >= MAX_RECENT_ARTICLES {
                         return list;
                     }
                 }

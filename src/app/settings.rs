@@ -1,4 +1,5 @@
 use crate::app::App;
+use crate::app::recent::MAX_RECENT_ARTICLES;
 use crate::config::Config;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -172,9 +173,13 @@ impl App {
                 SettingItem::ShowRecent => {
                     let cur = self.user_data.config.general.show_recent as i32;
                     let new_val = if delta == 0 {
-                        if cur >= 10 { 1 } else { cur + 1 }
+                        if cur >= MAX_RECENT_ARTICLES as i32 {
+                            1
+                        } else {
+                            cur + 1
+                        }
                     } else {
-                        (cur + delta).clamp(0, 10)
+                        (cur + delta).clamp(0, MAX_RECENT_ARTICLES as i32)
                     };
                     self.user_data.config.general.show_recent = new_val as usize;
                 }
