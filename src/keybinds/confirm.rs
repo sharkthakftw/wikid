@@ -56,7 +56,16 @@ pub fn handle_confirm_mode(app: &mut App, key: KeyEvent) {
                 app.input_mode = InputMode::Normal;
             }
         },
-        KeyCode::Char('n') | KeyCode::Esc => {
+        KeyCode::Char('q')
+            if matches!(
+                app.modals.confirm_action,
+                Some(crate::app::ConfirmAction::Quit)
+            ) =>
+        {
+            app.save_session();
+            app.running = false;
+        }
+        KeyCode::Char('n') | KeyCode::Esc | KeyCode::Char('q') => {
             let action = app.modals.confirm_action.take();
             if matches!(
                 action,
