@@ -8,6 +8,7 @@ impl App {
         self.modals.search_modal.opens_new_tab = true;
         self.modals.search_modal.input.clear();
         self.modals.search_modal.cursor_pos = 0;
+        self.modals.search_modal.history_idx = None;
     }
 
     pub fn edit_search_mode(&mut self) {
@@ -210,6 +211,9 @@ impl App {
 
     pub fn submit_search(&mut self) {
         let query = self.modals.search_modal.input.trim().to_string();
+        if !query.is_empty() && self.modals.search_modal.history.last() != Some(&query) {
+            self.modals.search_modal.history.push(query.clone());
+        }
         let open_new_tab = self.modals.search_modal.opens_new_tab;
         self.exit_search_mode();
 
@@ -237,6 +241,37 @@ impl App {
                 timeout,
             });
         }
+    }
+
+    pub fn search_history_prev(&mut self) {
+        let modal = &mut self.modals.search_modal;
+        if modal.history.is_empty() {
+            return;
+        }
+        let idx = match modal.history_idx {
+            None => modal.history.len() - 1,
+            Some(0) => 0,
+            Some(i) => i - 1,
+        };
+        modal.history_idx = Some(idx);
+        modal.input = modal.history[idx].clone();
+        self.move_search_cursor_end();
+    }
+
+    pub fn search_history_next(&mut self) {
+        let modal = &mut self.modals.search_modal;
+        match modal.history_idx {
+            None => return,
+            Some(i) if i + 1 < modal.history.len() => {
+                modal.history_idx = Some(i + 1);
+                modal.input = modal.history[i + 1].clone();
+            }
+            Some(_) => {
+                modal.history_idx = None;
+                modal.input.clear();
+            }
+        }
+        self.move_search_cursor_end();
     }
 
     pub(crate) fn search_result_line_range(

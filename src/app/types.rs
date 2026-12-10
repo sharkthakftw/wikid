@@ -88,6 +88,8 @@ pub struct SearchModalState {
     pub input: String,
     pub cursor_pos: usize,
     pub opens_new_tab: bool,
+    pub history: Vec<String>,
+    pub history_idx: Option<usize>,
 }
 
 #[derive(Clone, Debug, Default)]

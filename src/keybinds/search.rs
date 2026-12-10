@@ -32,6 +32,12 @@ pub fn handle_search_mode(app: &mut App, key: KeyEvent) {
         KeyCode::Right => {
             app.move_search_cursor_right();
         }
+        KeyCode::Up => {
+            app.search_history_prev();
+        }
+        KeyCode::Down => {
+            app.search_history_next();
+        }
         KeyCode::Home => {
             app.move_search_cursor_home();
         }
