@@ -2,6 +2,7 @@ use super::scrollbar::render_scroll_indicator;
 use crate::api::SearchResultItem;
 use crate::app::pane::Pane;
 use crate::theme;
+use crate::ui::pane_view::PaneContent;
 use ratatui::{
     Frame,
     layout::{Alignment, Rect},
@@ -101,6 +102,10 @@ pub fn render_search_pane(
 ) {
     if items.is_empty() {
         let vertical_offset = (rect.height.saturating_sub(2) / 2) as usize;
+        let query = match &pane.content {
+            PaneContent::SearchResults { query, .. } => query.as_str(),
+            _ => "",
+        };
         let mut lines = Vec::new();
         for _ in 0..vertical_offset {
             lines.push(Line::from(""));
@@ -114,7 +119,7 @@ pub fn render_search_pane(
             Style::default().fg(theme::RED).bold()
         };
         lines.push(Line::from(Span::styled(
-            "no search results found",
+            format!("no search results found for \"{}\"", query),
             no_res_style,
         )));
         let no_res_p = Paragraph::new(lines)
