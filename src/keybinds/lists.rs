@@ -59,11 +59,11 @@ pub fn handle_save_to_list_mode(app: &mut App, key: KeyEvent) {
 pub fn handle_create_new_list_mode(app: &mut App, key: KeyEvent) {
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
-            KeyCode::Char('w') | KeyCode::Char('h') | KeyCode::Backspace => {
+            KeyCode::Char('w') | KeyCode::Backspace => {
                 app.delete_word_left();
                 return;
             }
-            _ => {}
+            _ => return,
         }
     }
     match key.code {
@@ -265,11 +265,11 @@ pub fn handle_saved_lists_viewer_mode(app: &mut App, key: KeyEvent) {
 pub fn handle_rename_list_mode(app: &mut App, key: KeyEvent) {
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
-            KeyCode::Char('w') | KeyCode::Char('h') | KeyCode::Backspace => {
+            KeyCode::Char('w') | KeyCode::Backspace => {
                 app.delete_word_left();
                 return;
             }
-            _ => {}
+            _ => return,
         }
     }
     match key.code {
