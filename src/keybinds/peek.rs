@@ -22,6 +22,13 @@ pub fn handle_link_peek_mode(app: &mut App, key: KeyEvent, term_height: u16) {
             app.close_link_peek();
             app.select_prev_item(term_height);
         }
+        KeyCode::Char('y') => {
+            let title = app.modals.link_peek.as_ref().map(|p| p.title.clone());
+            if let Some(title) = title {
+                app.copy_with_status("link", &crate::api::article_url(&title));
+            }
+            app.close_link_peek();
+        }
         _ => {
             app.close_link_peek();
         }
