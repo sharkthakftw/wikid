@@ -10,7 +10,7 @@ pub use scrollbar::{active_pane_rect, handle_scrollbar_down, handle_scrollbar_dr
 pub use selection::{handle_selection_down, handle_selection_drag, handle_selection_up};
 pub use types::ScrollDragTarget;
 
-use crate::app::App;
+use crate::app::{App, InputMode};
 use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 
 pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, term_height: u16) {
@@ -29,6 +29,11 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
                 let _ =
                     handle_selection_down(app, mouse.column, mouse.row, term_width, term_height);
                 handle_left_click(app, mouse.column, mouse.row, term_width, term_height, alt);
+            }
+        }
+        MouseEventKind::Down(MouseButton::Right) => {
+            if app.input_mode == InputMode::Normal && !app.user_data.feed.active {
+                app.history_back();
             }
         }
         MouseEventKind::Down(MouseButton::Middle) => {
