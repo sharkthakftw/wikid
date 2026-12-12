@@ -174,6 +174,13 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                     Style::default().fg(theme::TEAL).bold(),
                 )
             }
+            SettingItem::SeekSecs => {
+                let val = app.user_data.config.audio.seek_secs;
+                Span::styled(
+                    format!("◄  {:>2} seconds  ►", val),
+                    Style::default().fg(theme::TEAL).bold(),
+                )
+            }
             SettingItem::SearchLimit => {
                 let val = app.user_data.config.search.limit;
                 Span::styled(

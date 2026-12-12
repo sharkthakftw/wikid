@@ -119,7 +119,7 @@ make install
 | **categories** | `c` | view categories of current article |
 | **daily feeds (home)** | `f` / `n` / `d` / `t` | open featured article (`f`), news (`n`), on this day (`d`), trending (`t`) |
 | **spoken audio** | `a` / `A` | play/pause / stop spoken audio |
-| **seek audio** | `<` / `>` | scrub audio backward / forward 10s |
+| **seek audio** | `<` / `>` | scrub audio backward / forward |
 | **command palette** | `:` / `ctrl-p` | open sioyek-style command palette modal |
 | **restore session** | `S` | restore previous session (from home tab) |
 | **settings modal** | `,` | open interactive settings modal |
@@ -150,6 +150,9 @@ show_images = true # enable/disable inline article images
 image_protocol = "auto" # graphics protocol: "auto", "kitty", "halfblocks", "off"
 halfblock_filter = "catmullrom" # resampling filter: "nearest", "triangle", "catmullrom", "gaussian", "lanczos3"
 max_image_height = 25 # maximum terminal rows allocated per image
+
+[audio]
+seek_secs = 10 # number of seconds to seek playing audio per `</>` press
 
 [ui]
 rounded_borders = false # enable/disable rounded borders

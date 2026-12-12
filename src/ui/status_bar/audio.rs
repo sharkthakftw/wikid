@@ -53,11 +53,11 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     let min_bar_width = label.chars().count() + 8;
 
     let hint = if is_buffering {
-        "[buffering... · A stop]"
+        "[buffering... · A stop]".to_string()
     } else if is_playing {
-        "[< / > seek · a pause · A stop]"
+        format!("[< / > seek ±{}s · a pause · A stop]", app.user_data.config.audio.seek_secs)
     } else {
-        "[< / > seek · a resume · A stop]"
+        format!("[< / > seek ±{}s · a resume · A stop]", app.user_data.config.audio.seek_secs)
     };
 
     let raw_title = app.audio_player.current_title.as_deref().unwrap_or("");

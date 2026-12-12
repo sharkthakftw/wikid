@@ -24,6 +24,7 @@ pub enum SettingItem {
     ShowImages,
     ImageProtocol,
     HalfblockFilter,
+    SeekSecs,
     SearchLimit,
     NetworkTimeout,
     OfflineCache,
@@ -54,6 +55,7 @@ impl SettingItem {
         SettingItem::ShowImages,
         SettingItem::ImageProtocol,
         SettingItem::HalfblockFilter,
+        SettingItem::SeekSecs,
         SettingItem::SearchLimit,
         SettingItem::NetworkTimeout,
         SettingItem::OfflineCache,
@@ -84,6 +86,7 @@ impl SettingItem {
             | SettingItem::ShowImages
             | SettingItem::ImageProtocol
             | SettingItem::HalfblockFilter => "reader",
+            SettingItem::SeekSecs => "audio",
             SettingItem::SearchLimit => "search",
             SettingItem::NetworkTimeout
             | SettingItem::OfflineCache
@@ -114,6 +117,7 @@ impl SettingItem {
             SettingItem::ShowImages => "render images",
             SettingItem::ImageProtocol => "graphics protocol",
             SettingItem::HalfblockFilter => "halfblock filter",
+            SettingItem::SeekSecs => "seek seconds",
             SettingItem::SearchLimit => "search results limit",
             SettingItem::NetworkTimeout => "request timeout",
             SettingItem::OfflineCache => "offline article cache",
@@ -151,6 +155,7 @@ impl SettingItem {
             SettingItem::HalfblockFilter => {
                 "halfblock image resampling filter (nearest, triangle, catmullrom, gaussian, lanczos3)"
             }
+            SettingItem::SeekSecs => "number of seconds to seek playing audio",
             SettingItem::SearchLimit => "maximum number of search results to fetch (5-50)",
             SettingItem::NetworkTimeout => "network request timeout in seconds (2-60s)",
             SettingItem::OfflineCache => {
@@ -170,19 +175,6 @@ impl App {
             .copied()
         {
             match item {
-                SettingItem::ShowRecent => {
-                    let cur = self.user_data.config.general.show_recent as i32;
-                    let new_val = if delta == 0 {
-                        if cur >= MAX_RECENT_ARTICLES as i32 {
-                            1
-                        } else {
-                            cur + 1
-                        }
-                    } else {
-                        (cur + delta).clamp(0, MAX_RECENT_ARTICLES as i32)
-                    };
-                    self.user_data.config.general.show_recent = new_val as usize;
-                }
                 SettingItem::ScrollLines => {
                     let cur = self.user_data.config.reader.scroll_lines as i32;
                     let new_val = if delta == 0 {
@@ -229,6 +221,19 @@ impl App {
                                 }
                             }
                         };
+                }
+                SettingItem::ShowRecent => {
+                    let cur = self.user_data.config.general.show_recent as i32;
+                    let new_val = if delta == 0 {
+                        if cur >= MAX_RECENT_ARTICLES as i32 {
+                            1
+                        } else {
+                            cur + 1
+                        }
+                    } else {
+                        (cur + delta).clamp(0, MAX_RECENT_ARTICLES as i32)
+                    };
+                    self.user_data.config.general.show_recent = new_val as usize;
                 }
                 SettingItem::RoundedBorders => {
                     self.user_data.config.ui.rounded_borders =
@@ -346,6 +351,16 @@ impl App {
                             pane.halfblock_cache.clear();
                         }
                     }
+                }
+                SettingItem::SeekSecs => {
+                    let cur = self.user_data.config.audio.seek_secs as i32;
+                    let step = 5;
+                    let new_val = if delta == 0 {
+                        if cur >= 60 { 5 } else { cur + step }
+                    } else {
+                        (cur + delta * step).clamp(5, 60)
+                    };
+                    self.user_data.config.audio.seek_secs = new_val as u64;
                 }
                 SettingItem::SearchLimit => {
                     let cur = self.user_data.config.search.limit as i32;
@@ -483,6 +498,9 @@ impl App {
                             pane.halfblock_cache.clear();
                         }
                     }
+                }
+                SettingItem::SeekSecs => {
+                    self.user_data.config.audio.seek_secs = default_config.audio.seek_secs;
                 }
                 SettingItem::SearchLimit => {
                     self.user_data.config.search.limit = default_config.search.limit;

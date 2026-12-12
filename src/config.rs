@@ -7,6 +7,7 @@ use std::path::PathBuf;
 pub struct Config {
     pub general: GeneralConfig,
     pub reader: ReaderConfig,
+    pub audio: AudioConfig,
     pub ui: UiConfig,
     pub search: SearchConfig,
     pub network: NetworkConfig,
@@ -140,6 +141,18 @@ impl Default for ReaderConfig {
             halfblock_filter: HalfblockFilter::Catmullrom,
             max_image_height: 25,
         }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AudioConfig {
+    pub seek_secs: u64,
+}
+
+impl Default for AudioConfig {
+    fn default() -> Self {
+        Self { seek_secs: 10 }
     }
 }
 

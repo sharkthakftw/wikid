@@ -42,6 +42,10 @@ impl App {
         }
     }
 
+    pub fn seek_step(&self) -> i64 {
+        self.user_data.config.audio.seek_secs as i64
+    }
+
     pub fn seek_spoken_audio(&mut self, delta_secs: i64) {
         if self.audio_player.is_active() {
             self.audio_player.seek(delta_secs);
