@@ -1,4 +1,5 @@
 use super::App;
+use crate::ipc::WikiTarget;
 
 impl App {
     pub fn open_article(&mut self, title: &str) {
@@ -15,7 +16,21 @@ impl App {
         self.send_fetch_article(pane_id, title.to_string());
     }
 
-    pub fn open_ipc_article(&mut self, title: &str) {
+    pub fn open_ipc_target(&mut self, target: WikiTarget) {
+        self.prepare_ipc_tab();
+        match target {
+            WikiTarget::Article(t) => {
+                self.open_article(&t);
+                self.set_status_message(format!("opened '{}'", t));
+            }
+            WikiTarget::Search(q) => {
+                self.start_search(q.clone());
+                self.set_status_message(format!("searching '{}'", q));
+            }
+        }
+    }
+
+    pub fn prepare_ipc_tab(&mut self) {
         self.input_mode = super::InputMode::Normal;
         self.user_data.feed.active = false;
         self.modals.daily_feed_modal = None;
@@ -24,8 +39,6 @@ impl App {
         {
             self.new_tab();
         }
-        self.open_article(title);
-        self.set_status_message(format!("opened '{}'", title));
     }
 
     pub fn open_article_in_background_tab(&mut self, title: &str) {

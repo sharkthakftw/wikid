@@ -224,23 +224,27 @@ impl App {
                     self.new_tab();
                 }
             }
-            let request_id = self.next_request_id();
-            let active_pane = self.active_pane_mut();
-            let pane_id = active_pane.id;
-            active_pane.current_request_id = request_id;
-            active_pane.is_loading = true;
-            active_pane.loading_title = Some(format!("search: {}", query.to_lowercase()));
-            active_pane.selected_idx = 0;
-            let limit = self.user_data.config.search.limit;
-            let timeout = self.user_data.config.network.timeout;
-            self.network.send(NetworkCommand::Search {
-                request_id,
-                pane_id,
-                query,
-                limit,
-                timeout,
-            });
+            self.start_search(query);
         }
+    }
+
+    pub fn start_search(&mut self, query: String) {
+        let request_id = self.next_request_id();
+        let active_pane = self.active_pane_mut();
+        let pane_id = active_pane.id;
+        active_pane.current_request_id = request_id;
+        active_pane.is_loading = true;
+        active_pane.loading_title = Some(format!("search: {}", query.to_lowercase()));
+        active_pane.selected_idx = 0;
+        let limit = self.user_data.config.search.limit;
+        let timeout = self.user_data.config.network.timeout;
+        self.network.send(NetworkCommand::Search {
+            request_id,
+            pane_id,
+            query,
+            limit,
+            timeout,
+        });
     }
 
     pub fn search_history_prev(&mut self) {

@@ -1,7 +1,30 @@
 use std::path::PathBuf;
 use std::sync::mpsc;
 
-pub fn parse_wiki_target(input: &str) -> Option<String> {
+#[derive(Debug, Clone, PartialEq)]
+pub enum WikiTarget {
+    Article(String),
+    Search(String),
+}
+
+impl WikiTarget {
+    // what goes over the socket
+    pub fn to_wire(&self) -> String {
+        match self {
+            WikiTarget::Article(t) => t.clone(),
+            WikiTarget::Search(q) => format!("search\t{}", q),
+        }
+    }
+
+    pub fn from_wire(line: &str) -> WikiTarget {
+        match line.strip_prefix("search\t") {
+            Some(q) => WikiTarget::Search(q.to_string()),
+            None => WikiTarget::Article(line.to_string()),
+        }
+    }
+}
+
+pub fn parse_wiki_target(input: &str) -> Option<WikiTarget> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
         return None;
@@ -19,20 +42,33 @@ pub fn parse_wiki_target(input: &str) -> Option<String> {
 
     if let Some(idx) = without_scheme.find("wikipedia.org/wiki/") {
         let rest = &without_scheme[idx + "wikipedia.org/wiki/".len()..];
-        let raw = rest.split(['#', '?']).next().unwrap_or(rest);
-        let decoded = crate::parser::utils::url_decode(raw).replace('_', " ");
-        let cleaned = decoded.trim().to_string();
-        return (!cleaned.is_empty()).then_some(cleaned);
+        let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+        let raw = path.split('#').next().unwrap_or(path);
+        let title = crate::parser::utils::url_decode(raw)
+            .replace('_', " ")
+            .trim()
+            .to_string();
+
+        if title.eq_ignore_ascii_case("Special:Search") {
+            return search_param(query);
+        }
+        if title.to_ascii_lowercase().starts_with("special:") {
+            return None;
+        }
+        return (!title.is_empty()).then_some(WikiTarget::Article(title));
     }
 
     if let Some(idx) = without_scheme.find("wikipedia.org/w/index.php") {
         let query = &without_scheme[idx + "wikipedia.org/w/index.php".len()..];
+        if let Some(t) = search_param(query.trim_start_matches('?')) {
+            return Some(t);
+        }
         if let Some(t_idx) = query.find("title=") {
             let rest = &query[t_idx + "title=".len()..];
             let raw = rest.split(['&', '#']).next().unwrap_or(rest);
             let decoded = crate::parser::utils::url_decode(raw).replace('_', " ");
             let cleaned = decoded.trim().to_string();
-            return (!cleaned.is_empty()).then_some(cleaned);
+            return (!cleaned.is_empty()).then_some(WikiTarget::Article(cleaned));
         }
         return None;
     }
@@ -43,7 +79,17 @@ pub fn parse_wiki_target(input: &str) -> Option<String> {
 
     let decoded = crate::parser::utils::url_decode(without_scheme).replace('_', " ");
     let cleaned = decoded.trim().to_string();
-    (!cleaned.is_empty()).then_some(cleaned)
+    (!cleaned.is_empty()).then_some(WikiTarget::Article(cleaned))
+}
+
+fn search_param(query: &str) -> Option<WikiTarget> {
+    let query = query.split('#').next().unwrap_or(query);
+    let value = query
+        .split('&')
+        .find_map(|pair| pair.strip_prefix("search="))?;
+    let q = crate::parser::utils::url_decode(&value.replace('+', " ")).replace('_', " ");
+    let q = q.trim().to_string();
+    (!q.is_empty()).then_some(WikiTarget::Search(q))
 }
 
 pub fn socket_path() -> PathBuf {

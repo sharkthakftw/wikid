@@ -15,6 +15,7 @@ use std::{
 
 use wikid::api::{self, NetworkCommand, NetworkEvent};
 use wikid::app::App;
+use wikid::ipc::WikiTarget;
 use wikid::keybinds;
 use wikid::mouse;
 use wikid::ui;
@@ -61,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     if let Some(ref target) = open_target
-        && wikid::ipc::try_send(target)
+        && wikid::ipc::try_send(&target.to_wire())
     {
         return Ok(());
     }
@@ -98,7 +99,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut app = App::new(cmd_tx.clone());
     if let Some(target) = open_target {
-        app.open_article(&target);
+        match target {
+            WikiTarget::Article(t) => app.open_article(&t),
+            WikiTarget::Search(q) => app.start_search(q),
+        }
     } else if open_random {
         app.fetch_random_article();
     }
@@ -149,8 +153,8 @@ fn run_app(
         }
 
         if let Some(rx) = ipc_rx {
-            while let Ok(title) = rx.try_recv() {
-                app.open_ipc_article(&title);
+            while let Ok(line) = rx.try_recv() {
+                app.open_ipc_target(WikiTarget::from_wire(&line));
             }
         }
 
