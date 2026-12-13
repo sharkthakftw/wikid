@@ -86,7 +86,8 @@ make install
 | **jump back / forward** | `ctrl-o` / `ctrl-i` | navigate backward / forward across intra-article jump history |
 | **save to list** | `m` | save active article or item into custom list |
 | **view saved lists** | `M` | open custom lists & articles viewer |
-| **open recent article** | `1`–`7` | open recent article from launch dashboard |
+| **copy list as markdown** | `y` (in lists viewer) | copy the selected list as markdown (or the article's url) |
+| **open recent article** | `1`–`9` | open recent article from launch dashboard (up to `general.show_recent`) |
 | **search wikipedia** | `ctrl-s` | open search modal (opens in new tab) |
 | **open search result** | `0`–`9` | open numbered search result directly |
 | **edit search** | `i` | edit current search query in active tab |
@@ -187,6 +188,7 @@ wikid can also be run headlessly from the command line without opening the tui:
 | `wikid category <title>` | fetch article categories (`-j, --json`) |
 | `wikid random` | fetch and print random article summary (`-f, --full`, `-j, --json`) |
 | `wikid completions <shell>` | generate shell completions (`fish`) |
+| `wikid lists [name]` | print saved lists, or one list's articles (`-m, --markdown`, `-j, --json`) |
 | `wikid path` | print config path |
 | `wikid help` | print help information |
 | `wikid version` | print version |

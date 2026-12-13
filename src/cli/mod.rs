@@ -1,5 +1,6 @@
 pub mod category;
 pub mod completions;
+pub mod lists;
 pub mod output;
 pub mod random;
 pub mod search;
@@ -7,6 +8,7 @@ pub mod summary;
 
 use crate::config::Config;
 use category::CategoryArgs;
+use lists::ListsArgs;
 use random::RandomArgs;
 use search::SearchArgs;
 use summary::SummaryArgs;
@@ -16,6 +18,7 @@ pub enum CliCommand {
     Random(RandomArgs),
     Summary(SummaryArgs),
     Category(CategoryArgs),
+    Lists(ListsArgs),
     Completions(String),
     Help,
     Version,
@@ -136,6 +139,23 @@ pub fn parse_args(args: &[String]) -> Option<CliCommand> {
                 json,
             }))
         }
+        "lists" => {
+            let mut name_words = Vec::new();
+            let mut markdown = false;
+            let mut json = false;
+            for a in &args[1..] {
+                match a.as_str() {
+                    "--markdown" | "-m" => markdown = true,
+                    "--json" | "-j" => json = true,
+                    other => name_words.push(other.to_string()),
+                }
+            }
+            Some(CliCommand::Lists(ListsArgs {
+                name: (!name_words.is_empty()).then(|| name_words.join(" ")),
+                markdown,
+                json,
+            }))
+        }
         _ => None,
     }
 }
@@ -146,6 +166,7 @@ pub fn run(cmd: CliCommand) -> Result<(), Box<dyn std::error::Error>> {
         CliCommand::Random(args) => random::run_random(&args),
         CliCommand::Summary(args) => summary::run_summary(&args),
         CliCommand::Category(args) => category::run_category(&args),
+        CliCommand::Lists(args) => lists::run_lists(&args),
         CliCommand::Completions(shell) => completions::run_completions(&shell),
         CliCommand::Help => {
             print_help();
@@ -180,6 +201,7 @@ fn print_help() {
     println!("    summary <title>     fetch and print an article summary");
     println!("    category <title>    fetch article categories");
     println!("    random              fetch and print a random article summary");
+    println!("    lists [name]        print saved lists, or the articles in one list");
     println!("    completions <shell> generate shell completions (fish)");
     println!("    help                print help information");
     println!("    version             print version");
@@ -198,4 +220,8 @@ fn print_help() {
     println!("RANDOM OPTIONS:");
     println!("    -f, --full          fetch and print the full article");
     println!("    -j, --json          output results as json");
+    println!();
+    println!("LISTS OPTIONS:");
+    println!("    -m, --markdown      print the list as markdown");
+    println!("    -j, --json          output as json");
 }

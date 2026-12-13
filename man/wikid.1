@@ -14,6 +14,11 @@ wikid \- feature-rich terminal Wikipedia client
 .RI [ \-j " | " \-\-json ]
 .I title
 .br
+.B wikid lists
+.RI [ \-j " | " \-\-json ]
+.RI [ \-m " | " \-\-markdown ]
+.RI [ list ]
+.br
 .B wikid category
 .RI [ \-j " | " \-\-json ]
 .I title
@@ -79,6 +84,20 @@ Pass
 or
 .B \-\-json
 for JSON output.
+.TP
+.BI "lists [" "\-j" "] [" "\-m" "] [" list "]"
+Print the names of the saved lists or, when
+.I list
+is given, the articles in that list.
+Pass
+.B \-j
+or
+.B \-\-json
+for JSON output, or
+.B \-m
+or
+.B \-\-markdown
+to print the list as markdown.
 .TP
 .BI "category [" "\-j" "] " title
 Fetch and print the categories for the Wikipedia article titled

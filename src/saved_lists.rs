@@ -60,6 +60,14 @@ impl SavedListsStore {
         }
     }
 
+    pub fn try_load() -> Option<Self> {
+        let content = fs::read_to_string(Self::file_path()).ok()?;
+        let mut store = serde_json::from_str::<SavedListsStore>(&content).ok()?;
+        store.ensure_list("liked", "Liked");
+        store.rebuild_cache();
+        Some(store)
+    }
+
     pub fn load() -> Self {
         let path = Self::file_path();
         let loaded = fs::read_to_string(&path)
