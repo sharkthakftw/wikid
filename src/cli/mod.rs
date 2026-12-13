@@ -5,6 +5,7 @@ pub mod random;
 pub mod search;
 pub mod summary;
 
+use crate::config::Config;
 use category::CategoryArgs;
 use random::RandomArgs;
 use search::SearchArgs;
@@ -18,6 +19,7 @@ pub enum CliCommand {
     Completions(String),
     Help,
     Version,
+    Path,
 }
 
 pub fn client() -> (ureq::Agent, crate::config::Config) {
@@ -39,6 +41,7 @@ pub fn parse_args(args: &[String]) -> Option<CliCommand> {
     match first {
         "help" | "--help" | "-h" => Some(CliCommand::Help),
         "version" | "--version" | "-v" => Some(CliCommand::Version),
+        "path" => Some(CliCommand::Path),
         "completions" => {
             let shell = args.get(1).map(|s| s.as_str()).unwrap_or("fish");
             Some(CliCommand::Completions(shell.to_string()))
@@ -152,6 +155,10 @@ pub fn run(cmd: CliCommand) -> Result<(), Box<dyn std::error::Error>> {
             println!("wikid {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
+        CliCommand::Path => {
+            println!("config path: {}", Config::config_path().display());
+            Ok(())
+        }
     }
 }
 
@@ -176,6 +183,7 @@ fn print_help() {
     println!("    completions <shell> generate shell completions (fish)");
     println!("    help                print help information");
     println!("    version             print version");
+    println!("    path                print config path");
     println!();
     println!("SEARCH OPTIONS:");
     println!("    -l, --limit <n>     maximum number of results (default: 10)");

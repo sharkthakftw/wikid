@@ -187,6 +187,7 @@ wikid can also be run headlessly from the command line without opening the tui:
 | `wikid category <title>` | fetch article categories (`-j, --json`) |
 | `wikid random` | fetch and print random article summary (`-f, --full`, `-j, --json`) |
 | `wikid completions <shell>` | generate shell completions (`fish`) |
+| `wikid path` | print config path |
 | `wikid help` | print help information |
 | `wikid version` | print version |
 

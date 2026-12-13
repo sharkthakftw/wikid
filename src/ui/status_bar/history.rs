@@ -43,9 +43,7 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
         spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
         spans.push(Span::styled(
             truncate_trail_title(title, side_max),
-            Style::default()
-                .fg(theme::GREY)
-                .add_modifier(Modifier::ITALIC),
+            Style::default().fg(theme::GREY),
         ));
     }
 

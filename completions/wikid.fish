@@ -10,6 +10,7 @@ complete -c wikid -n "__fish_use_subcommand" -a category -d "fetch article categ
 complete -c wikid -n "__fish_use_subcommand" -a random -d "fetch and print a random article summary"
 complete -c wikid -n "__fish_use_subcommand" -a help -d "print help information"
 complete -c wikid -n "__fish_use_subcommand" -a version -d "print version"
+complete -c wikid -n "__fish_use_subcommand" -a path -d "print config path"
 complete -c wikid -n "__fish_use_subcommand" -a completions -d "generate shell completions"
 
 complete -c wikid -n "__fish_seen_subcommand_from search" -s l -l limit -d "maximum number of results" -r

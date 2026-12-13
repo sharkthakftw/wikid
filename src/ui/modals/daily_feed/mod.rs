@@ -23,6 +23,8 @@ use ratatui::{
     widgets::Paragraph,
 };
 
+const MOST_READ: usize = 25;
+
 pub fn compute_daily_feed_modal_area(container_rect: Rect, kind: DailyFeedKind) -> Rect {
     match kind {
         DailyFeedKind::MostRead => centered_rect(50, 57, container_rect),
@@ -132,7 +134,7 @@ pub fn get_feed_entries(app: &App, kind: DailyFeedKind) -> Vec<FeedEntry> {
         DailyFeedKind::MostRead => {
             let mut entries = Vec::new();
             if let Some(payload) = &feed.mostread {
-                for (idx, item) in payload.articles.iter().take(25).enumerate() {
+                for (idx, item) in payload.articles.iter().take(MOST_READ).enumerate() {
                     let rank_str = format!("{}. ", idx + 1);
                     let views_str = item.views.map(crate::api::stats::format_metric);
                     let display = format!("{}{}", rank_str, item.display_title());
