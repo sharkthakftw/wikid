@@ -1,6 +1,6 @@
 # Maintainer: sharkthakftw <sharkthakftw@gmail.com>
 pkgname=wikid
-pkgver=3.2.5
+pkgver=3.3.0
 pkgrel=1
 pkgdesc="feature-rich terminal wikipedia client"
 arch=('x86_64' 'aarch64')
@@ -15,7 +15,7 @@ optdepends=(
 makedepends=('cargo')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('e2af9688e336a800753c0301370e743df7724ac5f321079541cec7b8a55f0111')
+sha256sums=('1c2b17306dd133e7d3d25d27b84b3dfc01ebbf33880e6d8fd4b70432334d5b32')
 
 build() {
   cd "$pkgname-$pkgver"
