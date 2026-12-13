@@ -18,6 +18,20 @@ pub struct SavedListsStore {
     pub cached_saved_set: HashSet<String>,
 }
 
+impl SavedList {
+    pub fn to_markdown(&self) -> String {
+        let mut out = format!("# {}\n\n", self.name);
+        for title in &self.articles {
+            let url = crate::api::article_url(title)
+                .replace('(', "%28")
+                .replace(')', "%29");
+            let label = title.replace('[', "\\[").replace(']', "\\]");
+            out.push_str(&format!("- [{}]({})\n", label, url));
+        }
+        out
+    }
+}
+
 impl Default for SavedListsStore {
     fn default() -> Self {
         Self {

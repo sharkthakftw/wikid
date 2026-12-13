@@ -92,7 +92,7 @@ pub fn get_center_spans(
             )]
         }
         InputMode::SavedListsViewer => vec![Span::styled(
-            "h/l pane · j/k navigate · enter open · n new · r rename · d delete · esc close",
+            "h/l pane · j/k navigate · enter open · y copy · n new · r rename · d delete · esc close",
             Style::default()
                 .fg(theme::VIOLET)
                 .add_modifier(Modifier::BOLD),

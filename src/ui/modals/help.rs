@@ -210,6 +210,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             )]),
             Line::from("   m                   save article to custom list"),
             Line::from("   M                   open saved lists viewer"),
+            Line::from("   y                   copy article link or list as markdown"),
         ];
 
         let longest = left_lines.len().max(right_lines.len());

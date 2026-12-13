@@ -255,6 +255,31 @@ pub fn handle_saved_lists_viewer_mode(app: &mut App, key: KeyEvent) {
             app.modals.lists_modal.create_return_mode = InputMode::SavedListsViewer;
             app.input_mode = InputMode::CreateNewList;
         }
+        KeyCode::Char('y') => {
+            let idx = app.modals.lists_modal.viewer_list_idx;
+            if app.modals.lists_modal.viewer_focus_right {
+                let title = app
+                    .user_data
+                    .saved_lists
+                    .lists
+                    .get(idx)
+                    .and_then(|l| l.articles.get(app.modals.lists_modal.viewer_article_idx))
+                    .cloned();
+                if let Some(title) = title {
+                    app.copy_with_status("link", &crate::api::article_url(&title));
+                }
+            } else if let Some(list) = app.user_data.saved_lists.lists.get(idx) {
+                let count = list.articles.len();
+                let markdown = list.to_markdown();
+                if count == 0 {
+                    app.set_status_message("list is empty");
+                } else if crate::clipboard::copy_to_clipboard(&markdown) {
+                    app.set_status_message(format!("copied {} articles as markdown", count));
+                } else {
+                    app.set_status_message("failed to copy (no clipboard backend found)");
+                }
+            }
+        }
         KeyCode::Char('M') | KeyCode::Esc | KeyCode::Char('q') => {
             app.input_mode = InputMode::Normal;
         }
