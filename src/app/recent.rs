@@ -52,14 +52,14 @@ impl App {
             .collect()
     }
 
-    pub fn save_recent_articles(&self) {
+    pub fn save_recent_articles(&self) -> Result<(), Box<dyn std::error::Error>> {
         let path = Self::recent_articles_file_path();
         if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
+            std::fs::create_dir_all(parent)?;
         }
-        if let Ok(json) = serde_json::to_string_pretty(&self.user_data.recent_articles) {
-            let _ = std::fs::write(path, json);
-        }
+        let json = serde_json::to_string_pretty(&self.user_data.recent_articles)?;
+        std::fs::write(path, json)?;
+        Ok(())
     }
 
     pub fn record_recent_article(&mut self, title: &str) {
@@ -84,7 +84,9 @@ impl App {
             },
         );
         self.user_data.recent_articles.truncate(MAX_RECENT_ARTICLES);
-        self.save_recent_articles();
+        if let Err(e) = self.save_recent_articles() {
+            self.set_status_message(format!("couldn't save recent articles: {}", e));
+        }
     }
 
     pub fn get_continue_reading_articles(&self) -> Vec<String> {
