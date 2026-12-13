@@ -11,7 +11,7 @@ pub use selection::{handle_selection_down, handle_selection_drag, handle_selecti
 pub use types::ScrollDragTarget;
 
 use crate::app::{App, InputMode};
-use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, term_height: u16) {
     match mouse.kind {
@@ -33,7 +33,11 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
         }
         MouseEventKind::Down(MouseButton::Right) => {
             if app.input_mode == InputMode::Normal && !app.user_data.feed.active {
-                app.history_back();
+                if mouse.modifiers.contains(KeyModifiers::ALT) {
+                    app.history_forward();
+                } else {
+                    app.history_back();
+                }
             }
         }
         MouseEventKind::Down(MouseButton::Middle) => {
