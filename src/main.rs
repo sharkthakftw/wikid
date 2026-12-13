@@ -19,6 +19,9 @@ use wikid::keybinds;
 use wikid::mouse;
 use wikid::ui;
 
+// keep in sync with print_help(), README, man page and completions
+const KNOWN_FLAGS: [&str; 3] = ["-r", "--random", "--ipc"];
+
 fn restore_terminal() {
     let _ = wikid::graphics::kitty::clear_all_kitty_images(&mut io::stdout());
     let _ = disable_raw_mode();
@@ -34,6 +37,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if let Some(cmd) = wikid::cli::parse_args(&args) {
         return wikid::cli::run(cmd);
+    }
+    if let Some(bad) = args
+        .iter()
+        .find(|a| a.starts_with('-') && !KNOWN_FLAGS.contains(&a.as_str()))
+    {
+        eprintln!("wikid: unknown option '{}'", bad);
+        eprintln!("try 'wikid help' for usage");
+        std::process::exit(2);
     }
 
     let open_random = args.iter().any(|a| a == "-r" || a == "--random");
