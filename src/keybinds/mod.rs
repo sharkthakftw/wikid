@@ -14,7 +14,21 @@ pub mod settings;
 pub mod sleep_timer;
 
 use crate::app::{App, InputMode};
-use crossterm::event::KeyEvent;
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+fn edit_prompt(app: &mut App, key: KeyEvent) {
+    match (key.modifiers.contains(KeyModifiers::CONTROL), key.code) {
+        (true, KeyCode::Char('w') | KeyCode::Backspace) => app.delete_word_left(),
+        (false, KeyCode::Char(c)) => app.type_search_char(c),
+        (false, KeyCode::Backspace) => app.backspace_search_char(),
+        (false, KeyCode::Delete) => app.delete_search_char(),
+        (false, KeyCode::Left) => app.move_search_cursor_left(),
+        (false, KeyCode::Right) => app.move_search_cursor_right(),
+        (false, KeyCode::Home) => app.move_search_cursor_home(),
+        (false, KeyCode::End) => app.move_search_cursor_end(),
+        _ => {}
+    }
+}
 
 pub fn handle_key_event(app: &mut App, key: KeyEvent, term_width: u16, term_height: u16) {
     match &app.input_mode {

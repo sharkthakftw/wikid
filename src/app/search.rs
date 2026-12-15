@@ -6,8 +6,7 @@ impl App {
     pub fn enter_search_mode(&mut self) {
         self.input_mode = crate::app::InputMode::Search;
         self.modals.search_modal.opens_new_tab = true;
-        self.modals.search_modal.input.clear();
-        self.modals.search_modal.cursor_pos = 0;
+        self.modals.search_modal.clear_input();
         self.modals.search_modal.history_idx = None;
     }
 
@@ -28,8 +27,7 @@ impl App {
 
     pub fn exit_search_mode(&mut self) {
         self.input_mode = crate::app::InputMode::Normal;
-        self.modals.search_modal.input.clear();
-        self.modals.search_modal.cursor_pos = 0;
+        self.modals.search_modal.clear_input();
     }
 
     pub fn fetch_random_article(&mut self) {
@@ -59,14 +57,18 @@ impl App {
         self.send_fetch_random_article(pane_id);
     }
 
-    pub fn type_search_char(&mut self, c: char) {
-        if matches!(
+    fn is_editing_prompt(&self) -> bool {
+        matches!(
             self.input_mode,
             crate::app::InputMode::Search
                 | crate::app::InputMode::RenameList
                 | crate::app::InputMode::CreateNewList
                 | crate::app::InputMode::SleepTimerPrompt
-        ) {
+        )
+    }
+
+    pub fn type_search_char(&mut self, c: char) {
+        if self.is_editing_prompt() {
             if let Some((byte_idx, _)) = self
                 .modals
                 .search_modal
@@ -83,14 +85,7 @@ impl App {
     }
 
     pub fn backspace_search_char(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) && self.modals.search_modal.cursor_pos > 0
-        {
+        if self.is_editing_prompt() && self.modals.search_modal.cursor_pos > 0 {
             let target_char = self.modals.search_modal.cursor_pos - 1;
             if let Some((byte_idx, _)) = self
                 .modals
@@ -108,14 +103,7 @@ impl App {
     }
 
     pub fn delete_word_left(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) && self.modals.search_modal.cursor_pos > 0
-        {
+        if self.is_editing_prompt() && self.modals.search_modal.cursor_pos > 0 {
             let char_indices: Vec<(usize, char)> =
                 self.modals.search_modal.input.char_indices().collect();
             let end_char = self.modals.search_modal.cursor_pos.min(char_indices.len());
@@ -140,44 +128,27 @@ impl App {
     }
 
     pub fn delete_search_char(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) && let Some((byte_idx, _)) = self
-            .modals
-            .search_modal
-            .input
-            .char_indices()
-            .nth(self.modals.search_modal.cursor_pos)
+        if self.is_editing_prompt()
+            && let Some((byte_idx, _)) = self
+                .modals
+                .search_modal
+                .input
+                .char_indices()
+                .nth(self.modals.search_modal.cursor_pos)
         {
             self.modals.search_modal.input.remove(byte_idx);
         }
     }
 
     pub fn move_search_cursor_left(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) {
+        if self.is_editing_prompt() {
             self.modals.search_modal.cursor_pos =
                 self.modals.search_modal.cursor_pos.saturating_sub(1);
         }
     }
 
     pub fn move_search_cursor_right(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) {
+        if self.is_editing_prompt() {
             let char_count = self.modals.search_modal.input.chars().count();
             if self.modals.search_modal.cursor_pos < char_count {
                 self.modals.search_modal.cursor_pos += 1;
@@ -186,25 +157,13 @@ impl App {
     }
 
     pub fn move_search_cursor_home(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) {
+        if self.is_editing_prompt() {
             self.modals.search_modal.cursor_pos = 0;
         }
     }
 
     pub fn move_search_cursor_end(&mut self) {
-        if matches!(
-            self.input_mode,
-            crate::app::InputMode::Search
-                | crate::app::InputMode::RenameList
-                | crate::app::InputMode::CreateNewList
-                | crate::app::InputMode::SleepTimerPrompt
-        ) {
+        if self.is_editing_prompt() {
             self.modals.search_modal.cursor_pos = self.modals.search_modal.input.chars().count();
         }
     }

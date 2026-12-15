@@ -49,8 +49,7 @@ impl App {
             }
             self.set_status_message(format!("created list '{}'", name));
         }
-        self.modals.search_modal.input.clear();
-        self.modals.search_modal.cursor_pos = 0;
+        self.modals.search_modal.clear_input();
         self.input_mode = self.modals.lists_modal.create_return_mode.clone();
     }
 

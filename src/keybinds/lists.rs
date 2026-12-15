@@ -37,15 +37,13 @@ pub fn handle_save_to_list_mode(app: &mut App, key: KeyEvent) {
                 app.mark_active_article_read();
                 app.record_article_saved(&target_title, added);
             } else {
-                app.modals.search_modal.input.clear();
-                app.modals.search_modal.cursor_pos = 0;
+                app.modals.search_modal.clear_input();
                 app.modals.lists_modal.create_return_mode = InputMode::SaveToList;
                 app.input_mode = InputMode::CreateNewList;
             }
         }
         KeyCode::Char('n') => {
-            app.modals.search_modal.input.clear();
-            app.modals.search_modal.cursor_pos = 0;
+            app.modals.search_modal.clear_input();
             app.modals.lists_modal.create_return_mode = InputMode::SaveToList;
             app.input_mode = InputMode::CreateNewList;
         }
@@ -57,46 +55,13 @@ pub fn handle_save_to_list_mode(app: &mut App, key: KeyEvent) {
 }
 
 pub fn handle_create_new_list_mode(app: &mut App, key: KeyEvent) {
-    if key.modifiers.contains(KeyModifiers::CONTROL) {
-        match key.code {
-            KeyCode::Char('w') | KeyCode::Backspace => {
-                app.delete_word_left();
-                return;
-            }
-            _ => return,
-        }
-    }
-    match key.code {
-        KeyCode::Char(c) => {
-            app.type_search_char(c);
-        }
-        KeyCode::Backspace => {
-            app.backspace_search_char();
-        }
-        KeyCode::Delete => {
-            app.delete_search_char();
-        }
-        KeyCode::Left => {
-            app.move_search_cursor_left();
-        }
-        KeyCode::Right => {
-            app.move_search_cursor_right();
-        }
-        KeyCode::Home => {
-            app.move_search_cursor_home();
-        }
-        KeyCode::End => {
-            app.move_search_cursor_end();
-        }
-        KeyCode::Enter => {
-            app.submit_create_new_list();
-        }
-        KeyCode::Esc => {
-            app.modals.search_modal.input.clear();
-            app.modals.search_modal.cursor_pos = 0;
+    match (key.modifiers.contains(KeyModifiers::CONTROL), key.code) {
+        (false, KeyCode::Enter) => app.submit_create_new_list(),
+        (false, KeyCode::Esc) => {
+            app.modals.search_modal.clear_input();
             app.input_mode = app.modals.lists_modal.create_return_mode.clone();
         }
-        _ => {}
+        _ => super::edit_prompt(app, key),
     }
 }
 
@@ -250,8 +215,7 @@ pub fn handle_saved_lists_viewer_mode(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Char('n') => {
             app.modals.lists_modal.target_title.clear();
-            app.modals.search_modal.input.clear();
-            app.modals.search_modal.cursor_pos = 0;
+            app.modals.search_modal.clear_input();
             app.modals.lists_modal.create_return_mode = InputMode::SavedListsViewer;
             app.input_mode = InputMode::CreateNewList;
         }
@@ -288,54 +252,20 @@ pub fn handle_saved_lists_viewer_mode(app: &mut App, key: KeyEvent) {
 }
 
 pub fn handle_rename_list_mode(app: &mut App, key: KeyEvent) {
-    if key.modifiers.contains(KeyModifiers::CONTROL) {
-        match key.code {
-            KeyCode::Char('w') | KeyCode::Backspace => {
-                app.delete_word_left();
-                return;
-            }
-            _ => return,
-        }
-    }
-    match key.code {
-        KeyCode::Char(c) => {
-            app.type_search_char(c);
-        }
-        KeyCode::Backspace => {
-            app.backspace_search_char();
-        }
-        KeyCode::Delete => {
-            app.delete_search_char();
-        }
-        KeyCode::Left => {
-            app.move_search_cursor_left();
-        }
-        KeyCode::Right => {
-            app.move_search_cursor_right();
-        }
-        KeyCode::Home => {
-            app.move_search_cursor_home();
-        }
-        KeyCode::End => {
-            app.move_search_cursor_end();
-        }
-        KeyCode::Enter => {
-            let new_name = app.modals.search_modal.input.trim().to_string();
-            if !new_name.is_empty() {
-                let list_id = app.modals.lists_modal.rename_list_id.clone();
-                if app.user_data.saved_lists.rename_list(&list_id, &new_name) {
-                    app.set_status_message(format!("renamed list to '{}'", new_name));
+    match (key.modifiers.contains(KeyModifiers::CONTROL), key.code) {
+        (false, KeyCode::Enter | KeyCode::Esc) => {
+            if key.code == KeyCode::Enter {
+                let new_name = app.modals.search_modal.input.trim().to_string();
+                if !new_name.is_empty() {
+                    let list_id = app.modals.lists_modal.rename_list_id.clone();
+                    if app.user_data.saved_lists.rename_list(&list_id, &new_name) {
+                        app.set_status_message(format!("renamed list to '{}'", new_name));
+                    }
                 }
             }
-            app.modals.search_modal.input.clear();
-            app.modals.search_modal.cursor_pos = 0;
+            app.modals.search_modal.clear_input();
             app.input_mode = InputMode::SavedListsViewer;
         }
-        KeyCode::Esc => {
-            app.modals.search_modal.input.clear();
-            app.modals.search_modal.cursor_pos = 0;
-            app.input_mode = InputMode::SavedListsViewer;
-        }
-        _ => {}
+        _ => super::edit_prompt(app, key),
     }
 }

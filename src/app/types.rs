@@ -92,6 +92,13 @@ pub struct SearchModalState {
     pub history_idx: Option<usize>,
 }
 
+impl SearchModalState {
+    pub(crate) fn clear_input(&mut self) {
+        self.input.clear();
+        self.cursor_pos = 0;
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct SettingsModalState {
     pub cursor_idx: usize,
