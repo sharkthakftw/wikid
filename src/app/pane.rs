@@ -96,6 +96,7 @@ pub struct Pane {
     pub history_forward: Vec<String>,
     pub intra_jump_back: Vec<usize>,
     pub intra_jump_forward: Vec<usize>,
+    pub marks: std::collections::HashMap<char, usize>,
     pub current_request_id: u64,
     pub opened_at: Option<std::time::Instant>,
     pub has_marked_read: bool,
@@ -169,6 +170,7 @@ impl Pane {
             history_forward: Vec::new(),
             intra_jump_back: Vec::new(),
             intra_jump_forward: Vec::new(),
+            marks: std::collections::HashMap::new(),
             current_request_id: 0,
             opened_at: None,
             has_marked_read: false,
@@ -182,6 +184,7 @@ impl Pane {
         self.selection = PaneSelectionState::default();
         self.intra_jump_back.clear();
         self.intra_jump_forward.clear();
+        self.marks.clear();
         self.scroll_offset = 0;
         self.show_toc = false;
         self.selected_toc_idx = None;

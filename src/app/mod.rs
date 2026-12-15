@@ -43,12 +43,19 @@ pub struct ModalStateRegistry {
     pub help_scroll_max: std::cell::Cell<usize>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PendingMark {
+    Set,
+    Jump,
+}
+
 pub struct Workspace {
     pub tabs: Vec<Tab>,
     pub active_tab_idx: usize,
     pub prev_tab_idx: Option<usize>,
     pub closed_tabs_stack: ClosedTabsHistory,
     pub waiting_for_split_cmd: bool,
+    pub pending_mark: Option<PendingMark>,
     pub zen_mode: bool,
     pub tab_bar_cache: Option<crate::ui::tab_bar::TabBarCache>,
     pub scroll_drag: Option<crate::mouse::ScrollDragTarget>,
@@ -124,6 +131,7 @@ impl App {
                 prev_tab_idx: None,
                 closed_tabs_stack: ClosedTabsHistory::default(),
                 waiting_for_split_cmd: false,
+                pending_mark: None,
                 zen_mode: false,
                 tab_bar_cache: None,
                 scroll_drag: None,

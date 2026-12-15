@@ -65,6 +65,31 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             }
             _ => {}
         }
+    } else if let Some(pending) = app.workspace.pending_mark.take() {
+        if let KeyCode::Char(c) = key.code
+            && c.is_ascii_lowercase()
+        {
+            match pending {
+                crate::app::PendingMark::Set => {
+                    let scroll = app.active_pane().scroll_offset;
+                    app.active_pane_mut().marks.insert(c, scroll);
+                    app.set_status_message(format!("mark '{}' set at line {}", c, scroll + 1));
+                }
+                crate::app::PendingMark::Jump => {
+                    if let Some(&target) = app.active_pane().marks.get(&c) {
+                        let cur = app.active_pane().scroll_offset;
+                        let pane = app.active_pane_mut();
+                        pane.intra_jump_back.push(cur);
+                        pane.intra_jump_forward.clear();
+                        pane.scroll_offset = target;
+                        app.clamp_link_selection_to_viewport(term_height);
+                        app.set_status_message(format!("jumped to mark '{}'", c));
+                    } else {
+                        app.set_status_message(format!("mark '{}' not set", c));
+                    }
+                }
+            }
+        }
     } else if app.workspace.waiting_for_split_cmd {
         app.workspace.waiting_for_split_cmd = false;
         match key.code {
@@ -248,6 +273,12 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             }
             KeyCode::Char('c') if key.modifiers.is_empty() => {
                 app.toggle_categories_modal();
+            }
+            KeyCode::Char('m') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                app.workspace.pending_mark = Some(crate::app::PendingMark::Set);
+            }
+            KeyCode::Char('\'') => {
+                app.workspace.pending_mark = Some(crate::app::PendingMark::Jump);
             }
             KeyCode::Char('m') => {
                 app.open_save_to_list_modal();
