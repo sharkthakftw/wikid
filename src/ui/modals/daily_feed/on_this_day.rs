@@ -1,11 +1,11 @@
 use super::html::{parse_onthisday_event, wrap_story_spans};
-use super::types::{OnThisDayTab, SpanStyle};
+use super::types::OnThisDayTab;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Modifier, Style, Stylize},
+    style::{Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
 };
@@ -294,53 +294,12 @@ pub fn render_on_this_day_modal(
                     spans.push(Span::raw(" ".repeat(pad_len)));
                 }
 
-                for (text, style) in line_words {
-                    let span_style = match style {
-                        SpanStyle::Normal => {
-                            if is_selected {
-                                Style::default().fg(theme::FG).bold()
-                            } else {
-                                Style::default().fg(theme::FG)
-                            }
-                        }
-                        SpanStyle::Bold => Style::default().fg(theme::FG).bold(),
-                        SpanStyle::Italic => Style::default().fg(theme::GREY).italic(),
-                        SpanStyle::Link {
-                            link_idx: l_idx, ..
-                        } => {
-                            if is_selected && *l_idx == active_link_idx {
-                                Style::default()
-                                    .fg(theme::VIOLET)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else if app.user_data.config.reader.underline_links {
-                                Style::default()
-                                    .fg(theme::BLUE)
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else {
-                                Style::default().fg(theme::BLUE)
-                            }
-                        }
-                        SpanStyle::BoldLink {
-                            link_idx: l_idx, ..
-                        } => {
-                            if is_selected && *l_idx == active_link_idx {
-                                Style::default()
-                                    .fg(theme::VIOLET)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else if app.user_data.config.reader.underline_links {
-                                Style::default()
-                                    .fg(theme::BLUE)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else {
-                                Style::default().fg(theme::BLUE).bold()
-                            }
-                        }
-                    };
-                    spans.push(Span::styled(text.clone(), span_style));
-                }
+                spans.extend(super::story_spans(
+                    line_words,
+                    is_selected,
+                    active_link_idx,
+                    app.user_data.config.reader.underline_links,
+                ));
                 lines.push(Line::from(spans));
             }
             lines.push(Line::from(""));

@@ -1,11 +1,10 @@
 use super::html::{parse_story_html, wrap_story_spans};
-use super::types::SpanStyle;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Modifier, Style, Stylize},
+    style::{Style, Stylize},
     text::{Line, Span},
     widgets::{Block, Paragraph},
 };
@@ -108,53 +107,12 @@ pub fn render_news_modal(
                 };
 
                 let mut spans = vec![Span::styled(prefix, prefix_style)];
-                for (text, style) in line_words {
-                    let span_style = match style {
-                        SpanStyle::Normal => {
-                            if is_selected {
-                                Style::default().fg(theme::FG).bold()
-                            } else {
-                                Style::default().fg(theme::FG)
-                            }
-                        }
-                        SpanStyle::Bold => Style::default().fg(theme::FG).bold(),
-                        SpanStyle::Italic => Style::default().fg(theme::GREY).italic(),
-                        SpanStyle::Link {
-                            link_idx: l_idx, ..
-                        } => {
-                            if is_selected && *l_idx == active_link_idx {
-                                Style::default()
-                                    .fg(theme::VIOLET)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else if app.user_data.config.reader.underline_links {
-                                Style::default()
-                                    .fg(theme::BLUE)
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else {
-                                Style::default().fg(theme::BLUE)
-                            }
-                        }
-                        SpanStyle::BoldLink {
-                            link_idx: l_idx, ..
-                        } => {
-                            if is_selected && *l_idx == active_link_idx {
-                                Style::default()
-                                    .fg(theme::VIOLET)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else if app.user_data.config.reader.underline_links {
-                                Style::default()
-                                    .fg(theme::BLUE)
-                                    .bold()
-                                    .add_modifier(Modifier::UNDERLINED)
-                            } else {
-                                Style::default().fg(theme::BLUE).bold()
-                            }
-                        }
-                    };
-                    spans.push(Span::styled(text.clone(), span_style));
-                }
+                spans.extend(super::story_spans(
+                    line_words,
+                    is_selected,
+                    active_link_idx,
+                    app.user_data.config.reader.underline_links,
+                ));
                 lines.push(Line::from(spans));
             }
             lines.push(Line::from(""));
@@ -197,36 +155,20 @@ pub fn render_news_modal(
 
                 let cur_l_idx = link_counter;
                 link_counter += 1;
-                let main_style = if is_selected && cur_l_idx == active_link_idx {
-                    Style::default()
-                        .fg(theme::VIOLET)
-                        .bold()
-                        .add_modifier(Modifier::UNDERLINED)
-                } else if app.user_data.config.reader.underline_links {
-                    Style::default()
-                        .fg(theme::BLUE)
-                        .add_modifier(Modifier::UNDERLINED)
-                } else {
-                    Style::default().fg(theme::BLUE)
-                };
+                let main_style = super::link_style(
+                    is_selected && cur_l_idx == active_link_idx,
+                    app.user_data.config.reader.underline_links,
+                );
                 spans.push(Span::styled(og.display.clone(), main_style));
 
                 for (_sub_target, sub_display) in &og.sub_events {
                     let sub_l_idx = link_counter;
                     link_counter += 1;
                     spans.push(Span::styled(" (", Style::default().fg(theme::GREY)));
-                    let sub_style = if is_selected && sub_l_idx == active_link_idx {
-                        Style::default()
-                            .fg(theme::VIOLET)
-                            .bold()
-                            .add_modifier(Modifier::UNDERLINED)
-                    } else if app.user_data.config.reader.underline_links {
-                        Style::default()
-                            .fg(theme::BLUE)
-                            .add_modifier(Modifier::UNDERLINED)
-                    } else {
-                        Style::default().fg(theme::BLUE)
-                    };
+                    let sub_style = super::link_style(
+                        is_selected && sub_l_idx == active_link_idx,
+                        app.user_data.config.reader.underline_links,
+                    );
                     spans.push(Span::styled(sub_display.clone(), sub_style));
                     spans.push(Span::styled(")", Style::default().fg(theme::GREY)));
                 }
@@ -258,18 +200,10 @@ pub fn render_news_modal(
                 if d_idx > 0 {
                     spans.push(Span::styled(" · ", Style::default().fg(theme::GREY)));
                 }
-                let death_style = if is_selected && d_idx == active_link_idx {
-                    Style::default()
-                        .fg(theme::VIOLET)
-                        .bold()
-                        .add_modifier(Modifier::UNDERLINED)
-                } else if app.user_data.config.reader.underline_links {
-                    Style::default()
-                        .fg(theme::BLUE)
-                        .add_modifier(Modifier::UNDERLINED)
-                } else {
-                    Style::default().fg(theme::BLUE)
-                };
+                let death_style = super::link_style(
+                    is_selected && d_idx == active_link_idx,
+                    app.user_data.config.reader.underline_links,
+                );
                 spans.push(Span::styled(death.name.clone(), death_style));
             }
             lines.push(Line::from(spans));

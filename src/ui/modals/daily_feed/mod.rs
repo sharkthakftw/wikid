@@ -25,6 +25,38 @@ use ratatui::{
 
 const MOST_READ: usize = 25;
 
+fn link_style(active: bool, underline_links: bool) -> Style {
+    if active {
+        Style::default().fg(theme::VIOLET).bold().underlined()
+    } else if underline_links {
+        Style::default().fg(theme::BLUE).underlined()
+    } else {
+        Style::default().fg(theme::BLUE)
+    }
+}
+
+fn story_spans(
+    words: &[(String, SpanStyle)],
+    selected: bool,
+    active_link_idx: usize,
+    underline_links: bool,
+) -> impl Iterator<Item = Span<'static>> {
+    words.iter().map(move |(text, style)| {
+        let style = match style {
+            SpanStyle::Normal if !selected => Style::default().fg(theme::FG),
+            SpanStyle::Normal | SpanStyle::Bold => Style::default().fg(theme::FG).bold(),
+            SpanStyle::Italic => Style::default().fg(theme::GREY).italic(),
+            SpanStyle::Link { link_idx, .. } => {
+                link_style(selected && *link_idx == active_link_idx, underline_links)
+            }
+            SpanStyle::BoldLink { link_idx, .. } => {
+                link_style(selected && *link_idx == active_link_idx, underline_links).bold()
+            }
+        };
+        Span::styled(text.clone(), style)
+    })
+}
+
 pub fn compute_daily_feed_modal_area(container_rect: Rect, kind: DailyFeedKind) -> Rect {
     match kind {
         DailyFeedKind::MostRead => centered_rect(50, 57, container_rect),
