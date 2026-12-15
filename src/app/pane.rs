@@ -235,20 +235,16 @@ impl Pane {
         if let PaneContent::ArticleText { parsed_doc, .. } = &self.content {
             for (line_idx, line) in parsed_doc.lines.iter().enumerate() {
                 if let Some(full_lower) = parsed_doc.plain_text_lower.get(line_idx) {
+                    let mut span_idx = 0;
+                    let mut span_end = line.spans.first().map_or(0, |span| span.content.len());
                     for (match_pos, _) in full_lower.match_indices(&query) {
-                        let mut current_offset = 0;
-                        let mut start_span_idx = 0;
-                        for (idx, span) in line.spans.iter().enumerate() {
-                            let span_len = span.content.len();
-                            if current_offset + span_len > match_pos {
-                                start_span_idx = idx;
-                                break;
-                            }
-                            current_offset += span_len;
+                        while span_idx + 1 < line.spans.len() && span_end <= match_pos {
+                            span_idx += 1;
+                            span_end += line.spans[span_idx].content.len();
                         }
                         self.search.matches.push(LocalMatch {
                             line_idx,
-                            span_idx: start_span_idx,
+                            span_idx,
                             char_offset: match_pos,
                         });
                     }
