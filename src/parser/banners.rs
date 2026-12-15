@@ -174,23 +174,28 @@ pub(crate) fn render_ambox_banner(
     let header_chars = header_str.chars().count();
     let fill_top = box_width.saturating_sub(2 + header_chars);
 
+    let border_style = ratatui::style::Style::default().fg(color);
+    let text_style = ratatui::style::Style::default().fg(theme::FG);
     doc.lines.push(Line::from(vec![
         Span::raw(left_padding.clone()),
-        Span::styled("┌", ratatui::style::Style::default().fg(color)),
-        Span::styled(
-            header_str,
-            ratatui::style::Style::default()
-                .fg(color)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(
-            "─".repeat(fill_top),
-            ratatui::style::Style::default().fg(color),
-        ),
-        Span::styled("┐", ratatui::style::Style::default().fg(color)),
+        Span::styled("┌", border_style),
+        Span::styled(header_str, border_style.add_modifier(Modifier::BOLD)),
+        Span::styled("─".repeat(fill_top), border_style),
+        Span::styled("┐", border_style),
     ]));
 
     let inner_width = box_width.saturating_sub(4).max(10);
+    let banner_line = |text: String| {
+        let padding = inner_width.saturating_sub(text.chars().count());
+        Line::from(vec![
+            Span::raw(left_padding.clone()),
+            Span::styled("│ ", border_style),
+            Span::styled(text, text_style.add_modifier(Modifier::ITALIC)),
+            Span::styled(" ".repeat(padding), text_style),
+            Span::styled(" │", border_style),
+        ])
+    };
+
     let mut current_line = String::new();
     for word in final_message.split_whitespace() {
         if current_line.is_empty() {
@@ -199,54 +204,19 @@ pub(crate) fn render_ambox_banner(
             current_line.push(' ');
             current_line.push_str(word);
         } else {
-            let msg_len = current_line.chars().count();
-            let padding = inner_width.saturating_sub(msg_len);
-            doc.lines.push(Line::from(vec![
-                Span::raw(left_padding.clone()),
-                Span::styled("│ ", ratatui::style::Style::default().fg(color)),
-                Span::styled(
-                    current_line,
-                    ratatui::style::Style::default()
-                        .fg(theme::FG)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-                Span::styled(
-                    " ".repeat(padding),
-                    ratatui::style::Style::default().fg(theme::FG),
-                ),
-                Span::styled(" │", ratatui::style::Style::default().fg(color)),
-            ]));
+            doc.lines.push(banner_line(current_line));
             current_line = word.to_string();
         }
     }
     if !current_line.is_empty() {
-        let msg_len = current_line.chars().count();
-        let padding = inner_width.saturating_sub(msg_len);
-        doc.lines.push(Line::from(vec![
-            Span::raw(left_padding.clone()),
-            Span::styled("│ ", ratatui::style::Style::default().fg(color)),
-            Span::styled(
-                current_line,
-                ratatui::style::Style::default()
-                    .fg(theme::FG)
-                    .add_modifier(Modifier::ITALIC),
-            ),
-            Span::styled(
-                " ".repeat(padding),
-                ratatui::style::Style::default().fg(theme::FG),
-            ),
-            Span::styled(" │", ratatui::style::Style::default().fg(color)),
-        ]));
+        doc.lines.push(banner_line(current_line));
     }
 
     doc.lines.push(Line::from(vec![
         Span::raw(left_padding),
-        Span::styled("└", ratatui::style::Style::default().fg(color)),
-        Span::styled(
-            "─".repeat(box_width.saturating_sub(2)),
-            ratatui::style::Style::default().fg(color),
-        ),
-        Span::styled("┘", ratatui::style::Style::default().fg(color)),
+        Span::styled("└", border_style),
+        Span::styled("─".repeat(box_width.saturating_sub(2)), border_style),
+        Span::styled("┘", border_style),
     ]));
     doc.lines.push(Line::from(""));
 }
