@@ -170,55 +170,21 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                 }
             }
         }
-        KeyCode::Enter => {
-            let target =
-                if state.kind == DailyFeedKind::News || state.kind == DailyFeedKind::OnThisDay {
-                    let links = get_modal_row_links(app, state.kind, state.cursor_idx);
-                    links
-                        .get(state.link_idx)
-                        .cloned()
-                        .or_else(|| links.first().cloned())
-                } else {
-                    entries
-                        .get(state.cursor_idx)
-                        .map(|e| e.target_article.clone())
-                };
+        KeyCode::Enter | KeyCode::Char('t') => {
+            let links = get_modal_row_links(app, state.kind, state.cursor_idx);
+            let target = links
+                .get(state.link_idx)
+                .or_else(|| links.first())
+                .or_else(|| entries.get(state.cursor_idx).map(|e| &e.target_article));
 
-            if let Some(target) = target.or_else(|| {
-                entries
-                    .get(state.cursor_idx)
-                    .map(|e| e.target_article.clone())
-            }) && !target.is_empty()
-            {
+            if let Some(target) = target.filter(|title| !title.is_empty()) {
                 app.close_daily_feed_modal();
-                app.open_article(&target);
-            }
-        }
-        KeyCode::Char('t') => {
-            let target =
-                if state.kind == DailyFeedKind::News || state.kind == DailyFeedKind::OnThisDay {
-                    let links = get_modal_row_links(app, state.kind, state.cursor_idx);
-                    links
-                        .get(state.link_idx)
-                        .cloned()
-                        .or_else(|| links.first().cloned())
-                } else {
-                    entries
-                        .get(state.cursor_idx)
-                        .map(|e| e.target_article.clone())
-                };
-
-            if let Some(target) = target.or_else(|| {
-                entries
-                    .get(state.cursor_idx)
-                    .map(|e| e.target_article.clone())
-            }) && !target.is_empty()
-            {
-                app.close_daily_feed_modal();
-                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) {
+                if key.code == KeyCode::Char('t')
+                    && !matches!(app.active_pane().content, crate::app::PaneContent::Empty)
+                {
                     app.new_tab();
                 }
-                app.open_article(&target);
+                app.open_article(target);
             }
         }
         KeyCode::Char(c) if state.kind == DailyFeedKind::OnThisDay => {
