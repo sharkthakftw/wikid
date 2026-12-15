@@ -66,8 +66,7 @@ pub fn parse_wikipedia_html(
                 &mut current_block_tokens,
                 &mut doc,
                 None,
-                false,
-                false,
+                node::TextTransform::Normal,
                 0,
             );
         }

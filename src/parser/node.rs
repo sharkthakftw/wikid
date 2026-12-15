@@ -33,6 +33,13 @@ fn is_ignored_tag(tag_name: &str) -> bool {
     )
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum TextTransform {
+    Normal,
+    Superscript,
+    Subscript,
+}
+
 #[allow(clippy::too_many_arguments)]
 fn process_raw_text(
     bytes: &tl::Bytes,
@@ -40,20 +47,17 @@ fn process_raw_text(
     parent_style: Style,
     parent_link: Option<String>,
     current_tokens: &mut Vec<StyledToken>,
-    is_sup: bool,
-    is_sub: bool,
+    transform: TextTransform,
 ) {
     if ctx.skipping_external_section || ctx.skipping_references_section {
         return;
     }
     let raw_text = bytes.as_utf8_str();
     let decoded_text = decode_html_entities(&raw_text);
-    let transformed = if is_sup {
-        to_superscript_str(&decoded_text)
-    } else if is_sub {
-        to_subscript_str(&decoded_text)
-    } else {
-        decoded_text.into_owned()
+    let transformed = match transform {
+        TextTransform::Normal => decoded_text.into_owned(),
+        TextTransform::Superscript => to_superscript_str(&decoded_text),
+        TextTransform::Subscript => to_subscript_str(&decoded_text),
     };
     let cleaned_text = transformed.replace(['\n', '\r', '\t'], " ");
     if !cleaned_text.trim().is_empty() {
@@ -440,8 +444,7 @@ fn process_tag_node<'a>(
     current_tokens: &mut Vec<StyledToken>,
     doc: &mut ParsedDocument,
     list_item_idx: Option<usize>,
-    is_sup: bool,
-    is_sub: bool,
+    transform: TextTransform,
     depth: usize,
 ) {
     let tag_name_cow = tag.name().as_utf8_str();
@@ -527,8 +530,13 @@ fn process_tag_node<'a>(
 
     let is_ordered_list = tag_name == "ol";
     let mut item_counter = 1;
-    let current_is_sup = is_sup || tag_name == "sup";
-    let current_is_sub = is_sub || tag_name == "sub";
+    let current_transform = match transform {
+        TextTransform::Superscript => TextTransform::Superscript,
+        TextTransform::Subscript => TextTransform::Subscript,
+        TextTransform::Normal if tag_name == "sup" => TextTransform::Superscript,
+        TextTransform::Normal if tag_name == "sub" => TextTransform::Subscript,
+        TextTransform::Normal => TextTransform::Normal,
+    };
 
     for child_handle in tag.children().top().iter() {
         if let Some(child_node) = child_handle.get(ctx.parser) {
@@ -556,8 +564,7 @@ fn process_tag_node<'a>(
                 current_tokens,
                 doc,
                 child_list_idx,
-                current_is_sup,
-                current_is_sub,
+                current_transform,
                 depth + 1,
             );
         }
@@ -576,7 +583,7 @@ fn process_tag_node<'a>(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn process_node<'a>(
+pub(super) fn process_node<'a>(
     node: &'a tl::Node<'a>,
     ctx: &mut ParserContext<'a>,
     parent_style: Style,
@@ -584,8 +591,7 @@ pub(crate) fn process_node<'a>(
     current_tokens: &mut Vec<StyledToken>,
     doc: &mut ParsedDocument,
     list_item_idx: Option<usize>,
-    is_sup: bool,
-    is_sub: bool,
+    transform: TextTransform,
     depth: usize,
 ) {
     if depth > MAX_DOM_DEPTH {
@@ -599,8 +605,7 @@ pub(crate) fn process_node<'a>(
                 parent_style,
                 parent_link,
                 current_tokens,
-                is_sup,
-                is_sub,
+                transform,
             );
         }
         tl::Node::Tag(tag) => {
@@ -612,8 +617,7 @@ pub(crate) fn process_node<'a>(
                 current_tokens,
                 doc,
                 list_item_idx,
-                is_sup,
-                is_sub,
+                transform,
                 depth,
             );
         }
