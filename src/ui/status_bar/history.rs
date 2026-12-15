@@ -3,19 +3,42 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
 pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> Vec<Span<'static>> {
+    let Some(cur_title) = pane.title_ref() else {
+        return Vec::new();
+    };
+
     let mut spans = Vec::new();
     let back_len = pane.history_back.len();
     let start_idx = back_len.saturating_sub(2);
     let back_items = &pane.history_back[start_idx..];
+    let forward_count = pane.history_forward.len().min(2);
     let fwd_items = pane.history_forward.iter().rev().take(2);
 
-    let total_items = 1 + back_items.len() + fwd_items.len();
-    let overhead = total_items * 3
-        + if start_idx > 0 { 4 } else { 0 }
-        + if pane.history_forward.len() > 2 { 4 } else { 0 };
+    let total_items = 1 + back_items.len() + forward_count;
+    let overhead = (back_items.len() + forward_count) * ratatui::text::Span::raw(" › ").width()
+        + if start_idx > 0 {
+            ratatui::text::Span::raw("… › ").width()
+        } else {
+            0
+        }
+        + if pane.history_forward.len() > 2 {
+            ratatui::text::Span::raw(" › …").width()
+        } else {
+            0
+        };
     let budget = available_width.saturating_sub(overhead);
-    let side_max = (budget / total_items.max(1)).clamp(6, 35);
-    let cur_max = (side_max + side_max / 3).clamp(8, 45);
+    if budget < total_items {
+        return vec![Span::styled(
+            truncate_trail_title(cur_title, available_width),
+            Style::default()
+                .fg(theme::LIME)
+                .add_modifier(Modifier::BOLD),
+        )];
+    }
+    let side_max = (budget / total_items).min(35);
+    let current_item_count = 1;
+    let side_item_count = total_items - current_item_count;
+    let cur_max = (budget - side_max * side_item_count).min(45);
 
     if start_idx > 0 {
         spans.push(Span::styled("…", Style::default().fg(theme::GREY)));
@@ -30,14 +53,12 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
         spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
     }
 
-    if let Some(cur_title) = pane.title_ref() {
-        spans.push(Span::styled(
-            truncate_trail_title(cur_title, cur_max),
-            Style::default()
-                .fg(theme::LIME)
-                .add_modifier(Modifier::BOLD),
-        ));
-    }
+    spans.push(Span::styled(
+        truncate_trail_title(cur_title, cur_max),
+        Style::default()
+            .fg(theme::LIME)
+            .add_modifier(Modifier::BOLD),
+    ));
 
     for title in fwd_items {
         spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
