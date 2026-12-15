@@ -1,7 +1,7 @@
 use crate::app::{App, InputMode};
 use crate::ui::modals::{
-    DailyFeedKind, OnThisDayTab, get_feed_entries, get_ongoing_links, get_recent_deaths_links,
-    parse_onthisday_event, parse_story_html,
+    DailyFeedKind, OnThisDayTab, get_ongoing_links, get_recent_deaths_links, parse_onthisday_event,
+    parse_story_html,
 };
 use crossterm::event::{KeyCode, KeyEvent};
 
@@ -58,14 +58,18 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
         return;
     };
 
-    let entries = get_feed_entries(app, state.kind);
-    let total = entries.len();
+    let entry_count = || {
+        app.daily_feed
+            .as_ref()
+            .map_or(0, |feed| state.entry_count(feed))
+    };
 
     match key.code {
         KeyCode::Esc | KeyCode::Char('q') => {
             app.close_daily_feed_modal();
         }
         KeyCode::Char('j') | KeyCode::Down => {
+            let total = entry_count();
             if total > 0 {
                 let kind = state.kind;
                 if let Some(modal) = &mut app.modals.daily_feed_modal
@@ -91,7 +95,7 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Char('k') | KeyCode::Up => {
-            if total > 0 {
+            if entry_count() > 0 {
                 let kind = state.kind;
                 if let Some(modal) = &mut app.modals.daily_feed_modal
                     && modal.cursor_idx > 0
@@ -121,6 +125,7 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Char('G') | KeyCode::End => {
+            let total = entry_count();
             if total > 0 {
                 let kind = state.kind;
                 if let Some(modal) = &mut app.modals.daily_feed_modal {
@@ -169,10 +174,16 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Enter | KeyCode::Char('t') => {
             let links = get_modal_row_links(app, state.kind, state.cursor_idx);
-            let target = links
-                .get(state.link_idx)
-                .or_else(|| links.first())
-                .or_else(|| entries.get(state.cursor_idx).map(|e| &e.target_article));
+            let link_idx = if state.link_idx < links.len() {
+                state.link_idx
+            } else {
+                0
+            };
+            let target = links.into_iter().nth(link_idx).or_else(|| {
+                state
+                    .selected_target(app.daily_feed.as_ref()?)
+                    .map(str::to_owned)
+            });
 
             if let Some(target) = target.filter(|title| !title.is_empty()) {
                 app.close_daily_feed_modal();
@@ -181,7 +192,7 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                 {
                     app.new_tab();
                 }
-                app.open_article(target);
+                app.open_article(&target);
             }
         }
         KeyCode::Char(c) if state.kind == DailyFeedKind::OnThisDay => {

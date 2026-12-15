@@ -30,6 +30,8 @@ pub struct CachedWrappedItem {
 
 #[derive(Clone, Debug, Default)]
 pub struct DailyFeedCache {
+    pub most_read_entries: Option<Vec<FeedEntry>>,
+
     pub news_parsed: Vec<ParsedStory>,
     pub news_width: usize,
     pub news_wrapped: Vec<CachedWrappedItem>,
@@ -80,6 +82,7 @@ impl Default for DailyFeedModalState {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct FeedEntry {
     pub title: String,
     pub target_article: String,

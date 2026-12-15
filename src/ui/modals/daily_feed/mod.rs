@@ -12,6 +12,7 @@ pub use types::{
     ParsedStory, SpanStyle, StyledChunk,
 };
 
+use crate::api::daily_feed::{DailyFeed, MostReadArticle};
 use crate::app::App;
 use crate::theme;
 use crate::ui::modals::utils::{centered_rect, render_modal_frame_at};
@@ -62,6 +63,47 @@ pub fn compute_daily_feed_modal_area(container_rect: Rect, kind: DailyFeedKind) 
         DailyFeedKind::MostRead => centered_rect(50, 57, container_rect),
         DailyFeedKind::OnThisDay => centered_rect(75, 69, container_rect),
         DailyFeedKind::News => centered_rect(75, 65, container_rect),
+    }
+}
+
+fn most_read_articles(feed: &DailyFeed) -> &[MostReadArticle] {
+    let Some(payload) = &feed.mostread else {
+        return &[];
+    };
+    &payload.articles[..payload.articles.len().min(MOST_READ)]
+}
+
+fn news_targets(feed: &DailyFeed) -> impl Iterator<Item = &str> {
+    feed.news
+        .iter()
+        .filter_map(|item| item.links.first().map(|link| link.title.as_str()))
+        .chain(feed.ongoing.first().map(|item| item.target.as_str()))
+        .chain(feed.recent_deaths.first().map(|item| item.target.as_str()))
+}
+
+impl DailyFeedModalState {
+    pub(crate) fn entry_count(&self, feed: &DailyFeed) -> usize {
+        match self.kind {
+            DailyFeedKind::News => news_targets(feed).count(),
+            DailyFeedKind::OnThisDay => self.otd_tab.events(feed).len(),
+            DailyFeedKind::MostRead => most_read_articles(feed).len(),
+        }
+    }
+
+    pub(crate) fn selected_target<'a>(&self, feed: &'a DailyFeed) -> Option<&'a str> {
+        match self.kind {
+            DailyFeedKind::News => news_targets(feed).nth(self.cursor_idx),
+            DailyFeedKind::OnThisDay => self
+                .otd_tab
+                .events(feed)
+                .get(self.cursor_idx)?
+                .pages
+                .first()
+                .map(|page| page.title.as_str()),
+            DailyFeedKind::MostRead => most_read_articles(feed)
+                .get(self.cursor_idx)
+                .map(|item| item.title.as_str()),
+        }
     }
 }
 
@@ -148,17 +190,15 @@ pub fn get_feed_entries(app: &App, kind: DailyFeedKind) -> Vec<FeedEntry> {
         }
         DailyFeedKind::MostRead => {
             let mut entries = Vec::new();
-            if let Some(payload) = &feed.mostread {
-                for (idx, item) in payload.articles.iter().take(MOST_READ).enumerate() {
-                    let rank_str = format!("{}. ", idx + 1);
-                    let views_str = item.views.map(crate::api::stats::format_metric);
-                    let display = format!("{}{}", rank_str, item.display_title());
-                    entries.push(FeedEntry {
-                        title: display,
-                        target_article: item.title.clone(),
-                        suffix: views_str.map(|v| format!("  {} views", v)),
-                    });
-                }
+            for (idx, item) in most_read_articles(feed).iter().enumerate() {
+                let rank_str = format!("{}. ", idx + 1);
+                let views_str = item.views.map(crate::api::stats::format_metric);
+                let display = format!("{}{}", rank_str, item.display_title());
+                entries.push(FeedEntry {
+                    title: display,
+                    target_article: item.title.clone(),
+                    suffix: views_str.map(|v| format!("  {} views", v)),
+                });
             }
             entries
         }
@@ -209,7 +249,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
         app.user_data.config.ui.rounded_borders,
     );
 
-    if app.daily_feed.is_none() {
+    let Some(feed) = app.daily_feed.as_ref() else {
         let vertical_offset = (modal_area.height.saturating_sub(2) / 2) as usize;
         let mut lines = Vec::new();
         for _ in 0..vertical_offset {
@@ -231,10 +271,9 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
             .alignment(Alignment::Center);
         f.render_widget(loading_p, modal_area);
         return;
-    }
+    };
 
-    let entries = get_feed_entries(app, state.kind);
-    let total = entries.len();
+    let total = state.entry_count(feed);
     let selected_idx = state.cursor_idx.min(total.saturating_sub(1));
 
     match state.kind {
@@ -260,10 +299,14 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
             );
         }
         DailyFeedKind::MostRead => {
+            let mut cache = state.cache.borrow_mut();
+            let entries = cache
+                .most_read_entries
+                .get_or_insert_with(|| get_feed_entries(app, state.kind));
             most_read::render_most_read_modal(
                 f,
                 app,
-                &entries,
+                entries,
                 modal_area,
                 modal_block,
                 selected_idx,
@@ -293,14 +336,14 @@ pub fn get_daily_feed_item_at(
 
     match modal.kind {
         DailyFeedKind::MostRead => {
-            let entries = get_feed_entries(app, DailyFeedKind::MostRead);
+            let entries = most_read_articles(feed);
             let scroll = modal
                 .scroll
                 .min(entries.len().saturating_sub(inner_h as usize));
             let clicked_idx = (row - inner_y) as usize + scroll;
             entries
                 .get(clicked_idx)
-                .map(|e| (clicked_idx, 0, e.target_article.clone()))
+                .map(|e| (clicked_idx, 0, e.title.clone()))
         }
         DailyFeedKind::News => {
             let cache_ref = modal.cache.borrow();
