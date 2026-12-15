@@ -64,7 +64,8 @@ impl SessionState {
 
     pub fn save_app_session(app: &App) {
         let mut saved_tabs = Vec::new();
-        for tab in &app.workspace.tabs {
+        let mut saved_tab_indices = Vec::new();
+        for (tab_idx, tab) in app.workspace.tabs.iter().enumerate() {
             let mut saved_panes = Vec::new();
             let mut has_content = false;
             for pane in &tab.panes {
@@ -80,6 +81,7 @@ impl SessionState {
             }
             if has_content && !saved_panes.is_empty() {
                 let active_idx = tab.active_pane_idx.min(saved_panes.len() - 1);
+                saved_tab_indices.push(tab_idx);
                 saved_tabs.push(SavedTabState {
                     panes: saved_panes,
                     active_pane_idx: active_idx,
@@ -112,11 +114,16 @@ impl SessionState {
             return;
         }
 
-        let active_tab_idx = if saved_tabs.is_empty() {
-            0
-        } else {
-            app.workspace.active_tab_idx.min(saved_tabs.len() - 1)
-        };
+        let active_tab_idx = saved_tab_indices
+            .iter()
+            .position(|&tab_idx| tab_idx == app.workspace.active_tab_idx)
+            .unwrap_or_else(|| {
+                saved_tab_indices
+                    .iter()
+                    .take_while(|&&tab_idx| tab_idx < app.workspace.active_tab_idx)
+                    .count()
+            })
+            .min(saved_tabs.len().saturating_sub(1));
 
         let session = SessionState {
             version: 1,
