@@ -266,6 +266,10 @@ impl AudioPlayer {
             let _ = child.kill();
             let _ = child.wait();
         }
+        self.reset_playback_state();
+    }
+
+    fn reset_playback_state(&mut self) {
         self.state = PlaybackState::Stopped;
         self.current_title = None;
         self.current_url = None;
@@ -332,18 +336,7 @@ impl AudioPlayer {
             && let Ok(Some(_)) = child.try_wait()
         {
             self.child = None;
-            self.state = PlaybackState::Stopped;
-            self.current_title = None;
-            self.current_url = None;
-            self.elapsed_secs = 0;
-            self.total_duration_secs = None;
-            self.last_tick = None;
-            self.last_save_tick = None;
-            self.probe_rx = None;
-            self.playhead_rx = None;
-            self.is_buffering = false;
-            self.sleep_timer_deadline = None;
-            self.sleep_timer_expired = false;
+            self.reset_playback_state();
         }
     }
 }
