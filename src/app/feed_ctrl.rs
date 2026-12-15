@@ -90,61 +90,37 @@ impl App {
     }
 
     pub fn maybe_mark_article_read(&mut self) {
-        let (should_mark, title, categories) = {
-            let pane = self.active_pane_mut();
-            if pane.has_marked_read {
-                return;
-            }
-            let crate::app::pane::PaneContent::ArticleText {
-                title, parsed_doc, ..
-            } = &pane.content
-            else {
-                return;
-            };
-            let dwelled = pane
-                .opened_at
-                .is_some_and(|t| t.elapsed() >= std::time::Duration::from_secs(8));
-            let scrolled = pane.scroll_offset > 10;
-            if dwelled || scrolled {
-                pane.has_marked_read = true;
-                (true, title.clone(), parsed_doc.categories.clone())
-            } else {
-                (false, String::new(), Vec::new())
-            }
-        };
-        if should_mark {
-            self.user_data.feed.profile.seen_articles.insert(title);
-            self.user_data
-                .feed
-                .profile
-                .record_engagement(&categories, 15);
-            self.user_data.feed.profile.save();
+        let pane = self.active_pane_mut();
+        if pane.has_marked_read {
+            return;
+        }
+        let dwelled = pane
+            .opened_at
+            .is_some_and(|t| t.elapsed() >= std::time::Duration::from_secs(8));
+        if dwelled || pane.scroll_offset > 10 {
+            self.mark_active_article_read();
         }
     }
 
     pub fn mark_active_article_read(&mut self) {
-        let (should_mark, title, categories) = {
-            let pane = self.active_pane_mut();
-            if pane.has_marked_read {
-                return;
-            }
-            let crate::app::pane::PaneContent::ArticleText {
-                title, parsed_doc, ..
-            } = &pane.content
-            else {
-                return;
-            };
-            pane.has_marked_read = true;
-            (true, title.clone(), parsed_doc.categories.clone())
-        };
-        if should_mark {
-            self.user_data.feed.profile.seen_articles.insert(title);
-            self.user_data
-                .feed
-                .profile
-                .record_engagement(&categories, 15);
-            self.user_data.feed.profile.save();
+        let pane = self.active_pane_mut();
+        if pane.has_marked_read {
+            return;
         }
+        let crate::app::pane::PaneContent::ArticleText {
+            title, parsed_doc, ..
+        } = &pane.content
+        else {
+            return;
+        };
+        pane.has_marked_read = true;
+        let title = title.clone();
+        let categories = parsed_doc.categories.clone();
+
+        let profile = &mut self.user_data.feed.profile;
+        profile.seen_articles.insert(title);
+        profile.record_engagement(&categories, 15);
+        profile.save();
     }
 
     pub fn record_article_saved(&mut self, target_title: &str, added: bool) {
