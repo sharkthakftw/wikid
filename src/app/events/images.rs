@@ -47,6 +47,7 @@ impl App {
         rows: usize,
         lines: Vec<ratatui::text::Line<'static>>,
     ) {
+        let lines = std::sync::Arc::new(lines);
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
                 pane.pending_image_decodes

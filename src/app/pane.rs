@@ -2,6 +2,8 @@ use crate::api::SearchResultItem;
 pub use crate::parser::ArticleRenderOptions;
 use crate::parser::ParsedDocument;
 
+type HalfblockLines = std::sync::Arc<Vec<ratatui::text::Line<'static>>>;
+
 #[derive(Clone, Debug)]
 pub enum PaneContent {
     Empty,
@@ -77,8 +79,7 @@ pub struct Pane {
     pub selected_toc_idx: Option<usize>,
     pub toc_focused: bool,
     pub loaded_images: std::collections::HashMap<String, std::path::PathBuf>,
-    pub halfblock_cache:
-        std::collections::HashMap<String, Vec<(usize, usize, Vec<ratatui::text::Line<'static>>)>>,
+    pub halfblock_cache: std::collections::HashMap<String, Vec<(usize, usize, HalfblockLines)>>,
     pub pending_image_decodes: std::collections::HashSet<(String, usize, usize)>,
 
     pub history_back: Vec<String>,
@@ -116,7 +117,7 @@ impl Pane {
         url: String,
         cols: usize,
         rows: usize,
-        lines: Vec<ratatui::text::Line<'static>>,
+        lines: HalfblockLines,
     ) {
         let entries = self.halfblock_cache.entry(url).or_default();
         if let Some(existing) = entries
