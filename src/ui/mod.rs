@@ -126,7 +126,8 @@ pub fn draw(f: &mut Frame, app: &mut App) {
             .tabs
             .iter()
             .any(|t| t.panes.iter().any(|p| p.show_toc))
-        || app.modals.daily_feed_modal.is_some();
+        || app.modals.daily_feed_modal.is_some()
+        || app.workspace.pending_mark == Some(crate::app::PendingMark::Jump);
 
     if is_modal_open {
         app.graphics.pending_image_renders.clear();
@@ -146,5 +147,9 @@ pub fn draw(f: &mut Frame, app: &mut App) {
 
     if app.input_mode == InputMode::LinkPeek {
         modals::render_link_peek(f, app, size);
+    }
+
+    if app.workspace.pending_mark == Some(crate::app::PendingMark::Jump) {
+        modals::render_marks_modal(f, app, size);
     }
 }

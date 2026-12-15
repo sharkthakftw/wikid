@@ -3,6 +3,7 @@ pub mod daily_feed;
 pub mod help;
 pub mod image;
 pub mod lists;
+pub mod marks;
 pub mod onboarding;
 pub mod palette;
 pub mod peek;
@@ -27,6 +28,7 @@ pub use lists::{
     compute_confirm_modal_area, compute_save_to_list_modal_area, compute_saved_lists_viewer_areas,
     render_confirm_modal, render_save_to_list_modal, render_saved_lists_viewer_modal,
 };
+pub use marks::{compute_marks_modal_area, render_marks_modal};
 pub use onboarding::{compute_onboarding_modal_area, render_category_onboarding_modal};
 pub use palette::{compute_palette_modal_area, render_palette_modal};
 pub use peek::{compute_link_peek_area, render_link_peek};
