@@ -40,7 +40,9 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent, term_width: u16, term_heig
         InputMode::Confirm => confirm::handle_confirm_mode(app, key),
         InputMode::Settings => settings::handle_settings_mode(app, key),
         InputMode::Categories => categories::handle_categories_mode(app, key),
-        InputMode::DailyFeedModal => daily_feed::handle_daily_feed_mode(app, key),
+        InputMode::DailyFeedModal => {
+            daily_feed::handle_daily_feed_mode(app, key, term_width, term_height)
+        }
         InputMode::CommandPalette => palette::handle_palette_mode(app, key),
         InputMode::QrModal => qr::handle_qr_mode(app, key),
         InputMode::ImageModal => image::handle_image_modal_mode(app, key),

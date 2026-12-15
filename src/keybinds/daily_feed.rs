@@ -52,7 +52,38 @@ fn get_modal_row_links(app: &App, kind: DailyFeedKind, cursor_idx: usize) -> Vec
     }
 }
 
-pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
+fn keep_most_read_selection_visible(app: &mut App, term_width: u16, term_height: u16) {
+    let size = ratatui::layout::Rect::new(0, 0, term_width, term_height);
+    let Some(modal) = &mut app.modals.daily_feed_modal else {
+        return;
+    };
+    let viewport_height = crate::ui::modals::compute_daily_feed_modal_area(size, modal.kind)
+        .height
+        .saturating_sub(2) as usize;
+    if viewport_height == 0 {
+        return;
+    }
+    let total = app
+        .daily_feed
+        .as_ref()
+        .map_or(0, |feed| modal.entry_count(feed));
+    if total == 0 {
+        modal.scroll = 0;
+        return;
+    }
+
+    let selected = modal.cursor_idx.min(total - 1);
+    let max_scroll = total.saturating_sub(viewport_height);
+    modal.scroll = modal.scroll.min(max_scroll);
+    if selected < modal.scroll {
+        modal.scroll = selected;
+    } else if selected >= modal.scroll + viewport_height {
+        modal.scroll = (selected + 1).saturating_sub(viewport_height);
+    }
+    modal.scroll = modal.scroll.min(max_scroll);
+}
+
+pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent, term_width: u16, term_height: u16) {
     let Some(state) = &app.modals.daily_feed_modal else {
         app.input_mode = InputMode::Normal;
         return;
@@ -78,19 +109,23 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                     modal.cursor_idx += 1;
                     modal.link_idx = 0;
                 }
-                let target_line = crate::ui::modals::get_modal_item_line_offset(
-                    app,
-                    kind,
-                    app.modals
-                        .daily_feed_modal
-                        .as_ref()
-                        .map(|m| m.cursor_idx)
-                        .unwrap_or(0),
-                );
-                if let Some(modal) = &mut app.modals.daily_feed_modal
-                    && target_line >= modal.scroll + 12
-                {
-                    modal.scroll = target_line.saturating_sub(8);
+                if kind == DailyFeedKind::MostRead {
+                    keep_most_read_selection_visible(app, term_width, term_height);
+                } else {
+                    let target_line = crate::ui::modals::get_modal_item_line_offset(
+                        app,
+                        kind,
+                        app.modals
+                            .daily_feed_modal
+                            .as_ref()
+                            .map(|m| m.cursor_idx)
+                            .unwrap_or(0),
+                    );
+                    if let Some(modal) = &mut app.modals.daily_feed_modal
+                        && target_line >= modal.scroll + 12
+                    {
+                        modal.scroll = target_line.saturating_sub(8);
+                    }
                 }
             }
         }
@@ -103,19 +138,23 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                     modal.cursor_idx -= 1;
                     modal.link_idx = 0;
                 }
-                let target_line = crate::ui::modals::get_modal_item_line_offset(
-                    app,
-                    kind,
-                    app.modals
-                        .daily_feed_modal
-                        .as_ref()
-                        .map(|m| m.cursor_idx)
-                        .unwrap_or(0),
-                );
-                if let Some(modal) = &mut app.modals.daily_feed_modal
-                    && target_line < modal.scroll
-                {
-                    modal.scroll = target_line;
+                if kind == DailyFeedKind::MostRead {
+                    keep_most_read_selection_visible(app, term_width, term_height);
+                } else {
+                    let target_line = crate::ui::modals::get_modal_item_line_offset(
+                        app,
+                        kind,
+                        app.modals
+                            .daily_feed_modal
+                            .as_ref()
+                            .map(|m| m.cursor_idx)
+                            .unwrap_or(0),
+                    );
+                    if let Some(modal) = &mut app.modals.daily_feed_modal
+                        && target_line < modal.scroll
+                    {
+                        modal.scroll = target_line;
+                    }
                 }
             }
         }
@@ -132,17 +171,21 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                     modal.cursor_idx = total.saturating_sub(1);
                     modal.link_idx = 0;
                 }
-                let target_line = crate::ui::modals::get_modal_item_line_offset(
-                    app,
-                    kind,
-                    app.modals
-                        .daily_feed_modal
-                        .as_ref()
-                        .map(|m| m.cursor_idx)
-                        .unwrap_or(0),
-                );
-                if let Some(modal) = &mut app.modals.daily_feed_modal {
-                    modal.scroll = target_line.saturating_sub(6);
+                if kind == DailyFeedKind::MostRead {
+                    keep_most_read_selection_visible(app, term_width, term_height);
+                } else {
+                    let target_line = crate::ui::modals::get_modal_item_line_offset(
+                        app,
+                        kind,
+                        app.modals
+                            .daily_feed_modal
+                            .as_ref()
+                            .map(|m| m.cursor_idx)
+                            .unwrap_or(0),
+                    );
+                    if let Some(modal) = &mut app.modals.daily_feed_modal {
+                        modal.scroll = target_line.saturating_sub(6);
+                    }
                 }
             }
         }
