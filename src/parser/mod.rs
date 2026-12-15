@@ -77,8 +77,13 @@ pub fn parse_wikipedia_html(
         wrap_and_append_block(&current_block_tokens, &mut doc, effective_width);
     }
 
-    doc.links
-        .sort_by_key(|l| l.span_indices.first().copied().unwrap_or((0, 0)));
+    debug_assert!(
+        doc.links.windows(2).all(|links| {
+            links[0].span_indices.first().copied().unwrap_or((0, 0))
+                <= links[1].span_indices.first().copied().unwrap_or((0, 0))
+        }),
+        "parser must append links in document order"
+    );
     doc.validate_invariants();
 
     doc
