@@ -12,7 +12,9 @@ pub mod types;
 pub mod utils;
 
 pub use banners::{ArticleBanner, BannerType};
-pub use types::{AudioTrack, Heading, ImageBlock, Link, ParsedDocument, SpokenAudio};
+pub use types::{
+    ArticleRenderOptions, AudioTrack, Heading, ImageBlock, Link, ParsedDocument, SpokenAudio,
+};
 pub use utils::url_decode;
 
 use blocks::wrap_and_append_block;

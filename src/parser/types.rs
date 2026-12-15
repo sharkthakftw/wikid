@@ -3,6 +3,48 @@ use ratatui::text::Line;
 
 use std::collections::HashMap;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ArticleRenderOptions {
+    pub width: usize,
+    pub show_footnotes: bool,
+    pub show_external_links: bool,
+    pub heading_marker: bool,
+    pub code_line_numbers: bool,
+    pub show_icons: bool,
+    pub show_images: bool,
+    pub max_image_height: usize,
+}
+
+impl ArticleRenderOptions {
+    pub(crate) fn from_config(config: &crate::config::Config, width: usize) -> Self {
+        let reader = &config.reader;
+        Self {
+            width,
+            show_footnotes: reader.show_footnotes,
+            show_external_links: reader.show_external_links,
+            heading_marker: reader.heading_marker,
+            code_line_numbers: reader.code_line_numbers,
+            show_icons: config.ui.icons,
+            show_images: reader.show_images,
+            max_image_height: reader.max_image_height,
+        }
+    }
+
+    pub(crate) fn parse(self, html: &str) -> ParsedDocument {
+        super::parse_wikipedia_html(
+            html,
+            self.width,
+            self.show_footnotes,
+            self.show_external_links,
+            self.heading_marker,
+            self.code_line_numbers,
+            self.show_icons,
+            self.show_images,
+            self.max_image_height,
+        )
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Heading {
     pub title: String,

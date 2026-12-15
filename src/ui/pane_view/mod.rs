@@ -8,6 +8,7 @@ pub use search::{
 };
 
 use crate::app::{App, PaneContent};
+use crate::parser::ArticleRenderOptions;
 use crate::theme;
 use ratatui::{
     Frame,
@@ -57,16 +58,7 @@ fn render_pane_at(
         rect.width.saturating_sub(4) as usize
     };
 
-    let render_opts = crate::app::pane::ArticleRenderOptions {
-        width: content_width,
-        show_footnotes: app.user_data.config.reader.show_footnotes,
-        show_external_links: app.user_data.config.reader.show_external_links,
-        heading_marker: app.user_data.config.reader.heading_marker,
-        code_line_numbers: app.user_data.config.reader.code_line_numbers,
-        show_icons: app.user_data.config.ui.icons,
-        show_images: app.user_data.config.reader.show_images,
-        max_image_height: app.user_data.config.reader.max_image_height,
-    };
+    let render_opts = ArticleRenderOptions::from_config(&app.user_data.config, content_width);
     let is_image_modal = app.input_mode == crate::app::InputMode::ImageModal;
     let should_dim = should_dim_pane(app, tab_idx, is_active);
 

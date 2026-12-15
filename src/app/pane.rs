@@ -1,17 +1,6 @@
 use crate::api::SearchResultItem;
-use crate::parser::{ParsedDocument, parse_wikipedia_html};
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ArticleRenderOptions {
-    pub width: usize,
-    pub show_footnotes: bool,
-    pub show_external_links: bool,
-    pub heading_marker: bool,
-    pub code_line_numbers: bool,
-    pub show_icons: bool,
-    pub show_images: bool,
-    pub max_image_height: usize,
-}
+pub use crate::parser::ArticleRenderOptions;
+use crate::parser::ParsedDocument;
 
 #[derive(Clone, Debug)]
 pub enum PaneContent {
@@ -217,17 +206,7 @@ impl Pane {
             if *last_render_options == opts {
                 return;
             }
-            **parsed_doc = parse_wikipedia_html(
-                raw_html,
-                opts.width,
-                opts.show_footnotes,
-                opts.show_external_links,
-                opts.heading_marker,
-                opts.code_line_numbers,
-                opts.show_icons,
-                opts.show_images,
-                opts.max_image_height,
-            );
+            **parsed_doc = opts.parse(raw_html);
             *last_render_options = opts;
             if let Some(idx) = self.selected_link_idx
                 && idx >= parsed_doc.links.len()

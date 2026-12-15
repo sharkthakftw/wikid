@@ -1,6 +1,7 @@
 use crate::api::random::fetch_random_article;
 use crate::api::summary::fetch_random_summary;
 use crate::cli::output::{bold, is_stdout_terminal, print_summary, render_line};
+use crate::parser::ArticleRenderOptions;
 
 #[derive(Debug, Clone)]
 pub struct RandomArgs {
@@ -27,17 +28,12 @@ pub fn run_random(args: &RandomArgs) -> Result<(), Box<dyn std::error::Error>> {
         } else {
             80
         };
-        let doc = crate::parser::parse_wikipedia_html(
-            &content,
-            width,
-            config.reader.show_footnotes,
-            config.reader.show_external_links,
-            config.reader.heading_marker,
-            config.reader.code_line_numbers,
-            config.ui.icons,
-            false,
-            0,
-        );
+        let doc = ArticleRenderOptions {
+            show_images: false,
+            max_image_height: 0,
+            ..ArticleRenderOptions::from_config(&config, width)
+        }
+        .parse(&content);
 
         if args.json {
             let full_text = doc

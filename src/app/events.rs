@@ -1,7 +1,7 @@
 use crate::api::NetworkEvent;
 use crate::app::App;
 use crate::app::pane::PaneContent;
-use crate::parser::parse_wikipedia_html;
+use crate::parser::ArticleRenderOptions;
 
 impl App {
     pub fn handle_network_event(&mut self, ev: NetworkEvent) {
@@ -48,16 +48,8 @@ impl App {
                             }
                         })
                         .unwrap_or(80);
-                    let render_opts = crate::app::pane::ArticleRenderOptions {
-                        width,
-                        show_footnotes: self.user_data.config.reader.show_footnotes,
-                        show_external_links: self.user_data.config.reader.show_external_links,
-                        heading_marker: self.user_data.config.reader.heading_marker,
-                        code_line_numbers: self.user_data.config.reader.code_line_numbers,
-                        show_icons: self.user_data.config.ui.icons,
-                        show_images: self.user_data.config.reader.show_images,
-                        max_image_height: self.user_data.config.reader.max_image_height,
-                    };
+                    let render_opts =
+                        ArticleRenderOptions::from_config(&self.user_data.config, width);
                     let resolved_proto = crate::graphics::resolve_protocol(
                         self.user_data.config.reader.image_protocol,
                     );
@@ -75,17 +67,7 @@ impl App {
                         pane.is_loading = false;
                         pane.loading_title = None;
                         pane.toc_focused = false;
-                        let parsed_doc = parse_wikipedia_html(
-                            &content,
-                            render_opts.width,
-                            render_opts.show_footnotes,
-                            render_opts.show_external_links,
-                            render_opts.heading_marker,
-                            render_opts.code_line_numbers,
-                            render_opts.show_icons,
-                            render_opts.show_images,
-                            render_opts.max_image_height,
-                        );
+                        let parsed_doc = render_opts.parse(&content);
                         pane.scroll_offset = pane
                             .scroll_offset
                             .min(parsed_doc.lines.len().saturating_sub(1));
