@@ -54,6 +54,7 @@ impl App {
                     let resolved_proto = crate::graphics::resolve_protocol(
                         self.user_data.config.reader.image_protocol,
                     );
+                    let filter = self.user_data.config.reader.halfblock_filter;
                     let mut to_decode = Vec::new();
                     let mut to_predecode_kitty = Vec::new();
                     let mut to_fetch = Vec::new();
@@ -97,11 +98,12 @@ impl App {
                                 crate::graphics::cache::get_cached_image_path(&img_url)
                             {
                                 if resolved_proto.is_halfblocks() {
-                                    if !pane.contains_halfblock(&img_url, cols, rows)
+                                    if !pane.contains_halfblock(&img_url, cols, rows, filter)
                                         && pane.pending_image_decodes.insert((
                                             img_url.clone(),
                                             cols,
                                             rows,
+                                            filter,
                                         ))
                                     {
                                         to_decode.push((img_url, path, cols, rows));
@@ -133,10 +135,16 @@ impl App {
                 url,
                 cols,
                 rows,
+                filter,
                 lines,
-            } => self.handle_halfblock_image_decoded(url, cols, rows, lines),
-            NetworkEvent::HalfblockImageDecodeFailed { url, cols, rows } => {
-                self.handle_halfblock_image_decode_failed(&url, cols, rows);
+            } => self.handle_halfblock_image_decoded(url, cols, rows, filter, lines),
+            NetworkEvent::HalfblockImageDecodeFailed {
+                url,
+                cols,
+                rows,
+                filter,
+            } => {
+                self.handle_halfblock_image_decode_failed(&url, cols, rows, filter);
             }
             NetworkEvent::Error {
                 request_id,

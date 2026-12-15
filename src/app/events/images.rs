@@ -5,6 +5,7 @@ impl App {
     pub(super) fn handle_image_loaded(&mut self, url: String, path: std::path::PathBuf) {
         let resolved_proto =
             crate::graphics::resolve_protocol(self.user_data.config.reader.image_protocol);
+        let filter = self.user_data.config.reader.halfblock_filter;
         if resolved_proto.is_kitty() {
             self.send_predecode_kitty_image(path.clone());
         }
@@ -17,11 +18,17 @@ impl App {
                 {
                     for img in &parsed_doc.images {
                         if img.url == url
-                            && !pane.contains_halfblock(&url, img.width_cols, img.height_lines)
+                            && !pane.contains_halfblock(
+                                &url,
+                                img.width_cols,
+                                img.height_lines,
+                                filter,
+                            )
                             && pane.pending_image_decodes.insert((
                                 url.clone(),
                                 img.width_cols,
                                 img.height_lines,
+                                filter,
                             ))
                         {
                             to_decode.push((
@@ -45,17 +52,18 @@ impl App {
         url: String,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
         lines: Vec<ratatui::text::Line<'static>>,
     ) {
         let lines = std::sync::Arc::new(lines);
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
                 pane.pending_image_decodes
-                    .remove(&(url.clone(), cols, rows));
+                    .remove(&(url.clone(), cols, rows, filter));
                 if pane.halfblock_cache.len() >= 50 {
                     pane.halfblock_cache.clear();
                 }
-                pane.insert_halfblock(url.clone(), cols, rows, lines.clone());
+                pane.insert_halfblock(url.clone(), cols, rows, filter, lines.clone());
             }
         }
     }
@@ -65,11 +73,12 @@ impl App {
         url: &str,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
     ) {
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
                 pane.pending_image_decodes
-                    .remove(&(url.to_owned(), cols, rows));
+                    .remove(&(url.to_owned(), cols, rows, filter));
             }
         }
     }

@@ -157,12 +157,14 @@ pub enum NetworkEvent {
         url: String,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
         lines: Vec<ratatui::text::Line<'static>>,
     },
     HalfblockImageDecodeFailed {
         url: String,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
     },
     CategoryMembersLoaded {
         category: String,

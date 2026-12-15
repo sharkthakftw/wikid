@@ -64,11 +64,12 @@ pub fn render_article_pane(
             {
                 let cols = img.width_cols;
                 let rows = img.height_lines;
-                if !pane.contains_halfblock(&img.url, cols, rows)
+                let filter = app.user_data.config.reader.halfblock_filter;
+                if !pane.contains_halfblock(&img.url, cols, rows, filter)
                     && let Some(path) = path
                     && pane
                         .pending_image_decodes
-                        .insert((img.url.clone(), cols, rows))
+                        .insert((img.url.clone(), cols, rows, filter))
                 {
                     to_request.push((img.url.clone(), path.clone(), cols, rows));
                 }
@@ -153,8 +154,12 @@ pub fn render_article_pane(
                 let rel_row = line_idx - img.line_idx;
                 let cols = img.width_cols;
                 let rows = img.height_lines;
-                if let Some(hb_lines) = pane.get_halfblock(&img.url, cols, rows)
-                    && let Some(hb_line) = hb_lines.get(rel_row)
+                if let Some(hb_lines) = pane.get_halfblock(
+                    &img.url,
+                    cols,
+                    rows,
+                    app.user_data.config.reader.halfblock_filter,
+                ) && let Some(hb_line) = hb_lines.get(rel_row)
                 {
                     image_override = Some(hb_line.clone());
                 }

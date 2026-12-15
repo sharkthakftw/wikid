@@ -83,6 +83,7 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
                                 url,
                                 cols,
                                 rows,
+                                filter,
                                 lines,
                             });
                         }
@@ -91,6 +92,7 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
                                 url,
                                 cols,
                                 rows,
+                                filter,
                             });
                         }
                     },

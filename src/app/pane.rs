@@ -101,8 +101,12 @@ pub struct Pane {
     pub selected_toc_idx: Option<usize>,
     pub toc_focused: bool,
     pub loaded_images: std::collections::HashMap<String, std::path::PathBuf>,
-    pub halfblock_cache: std::collections::HashMap<String, Vec<(usize, usize, HalfblockLines)>>,
-    pub pending_image_decodes: std::collections::HashSet<(String, usize, usize)>,
+    pub halfblock_cache: std::collections::HashMap<
+        String,
+        Vec<(usize, usize, crate::config::HalfblockFilter, HalfblockLines)>,
+    >,
+    pub pending_image_decodes:
+        std::collections::HashSet<(String, usize, usize, crate::config::HalfblockFilter)>,
 
     pub history_back: Vec<String>,
     pub history_forward: Vec<String>,
@@ -120,18 +124,23 @@ impl Pane {
         url: &str,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
     ) -> Option<&[ratatui::text::Line<'static>]> {
         self.halfblock_cache
             .get(url)?
             .iter()
-            .find(|(c, r, _)| *c == cols && *r == rows)
-            .map(|(_, _, lines)| lines.as_slice())
+            .find(|(c, r, f, _)| *c == cols && *r == rows && *f == filter)
+            .map(|(_, _, _, lines)| lines.as_slice())
     }
 
-    pub fn contains_halfblock(&self, url: &str, cols: usize, rows: usize) -> bool {
-        self.halfblock_cache
-            .get(url)
-            .is_some_and(|entries| entries.iter().any(|(c, r, _)| *c == cols && *r == rows))
+    pub fn contains_halfblock(
+        &self,
+        url: &str,
+        cols: usize,
+        rows: usize,
+        filter: crate::config::HalfblockFilter,
+    ) -> bool {
+        self.get_halfblock(url, cols, rows, filter).is_some()
     }
 
     pub fn insert_halfblock(
@@ -139,22 +148,29 @@ impl Pane {
         url: String,
         cols: usize,
         rows: usize,
+        filter: crate::config::HalfblockFilter,
         lines: HalfblockLines,
     ) {
         let entries = self.halfblock_cache.entry(url).or_default();
         if let Some(existing) = entries
             .iter_mut()
-            .find(|(c, r, _)| *c == cols && *r == rows)
+            .find(|(c, r, f, _)| *c == cols && *r == rows && *f == filter)
         {
-            existing.2 = lines;
+            existing.3 = lines;
         } else {
-            entries.push((cols, rows, lines));
+            entries.push((cols, rows, filter, lines));
         }
     }
 
-    pub fn is_pending_decode(&self, url: &str, cols: usize, rows: usize) -> bool {
+    pub fn is_pending_decode(
+        &self,
+        url: &str,
+        cols: usize,
+        rows: usize,
+        filter: crate::config::HalfblockFilter,
+    ) -> bool {
         self.pending_image_decodes
-            .contains(&(url.to_owned(), cols, rows))
+            .contains(&(url.to_owned(), cols, rows, filter))
     }
 
     pub fn new(id: usize) -> Self {
