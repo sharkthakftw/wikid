@@ -42,24 +42,7 @@ fn get_modal_row_links(app: &App, kind: DailyFeedKind, cursor_idx: usize) -> Vec
                 .as_ref()
                 .map(|m| m.otd_tab)
                 .unwrap_or_default();
-            let events_slice: &[crate::api::daily_feed::OnThisDayEvent] =
-                if let Some(arch) = &feed.onthisday_all {
-                    match otd_tab {
-                        OnThisDayTab::Events => {
-                            if !arch.events.is_empty() {
-                                &arch.events
-                            } else {
-                                &feed.onthisday
-                            }
-                        }
-                        OnThisDayTab::Births => &arch.births,
-                        OnThisDayTab::Deaths => &arch.deaths,
-                        OnThisDayTab::Holidays => &arch.holidays,
-                    }
-                } else {
-                    &feed.onthisday
-                };
-            if let Some(event) = events_slice.get(cursor_idx) {
+            if let Some(event) = otd_tab.events(feed).get(cursor_idx) {
                 let (_, links) = parse_onthisday_event(&event.text, &event.pages);
                 return links;
             }

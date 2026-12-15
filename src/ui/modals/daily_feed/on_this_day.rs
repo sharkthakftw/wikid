@@ -1,5 +1,6 @@
 use super::html::{parse_onthisday_event, wrap_story_spans};
 use super::types::OnThisDayTab;
+use crate::api::daily_feed::{DailyFeed, OnThisDayEvent};
 use crate::app::App;
 use crate::theme;
 use ratatui::{
@@ -34,6 +35,35 @@ pub fn today_date_str() -> String {
     format!("{} {}", month_str, d)
 }
 
+impl OnThisDayTab {
+    pub(crate) fn events(self, feed: &DailyFeed) -> &[OnThisDayEvent] {
+        let Some(archive) = &feed.onthisday_all else {
+            return &feed.onthisday;
+        };
+        match self {
+            Self::Events if archive.events.is_empty() => &feed.onthisday,
+            Self::Events => &archive.events,
+            Self::Births => &archive.births,
+            Self::Deaths => &archive.deaths,
+            Self::Holidays => &archive.holidays,
+        }
+    }
+}
+
+fn tab_labels(feed: &DailyFeed) -> [(OnThisDayTab, &'static str, &'static str, usize); 4] {
+    let archive = feed.onthisday_all.as_ref();
+    let events = OnThisDayTab::Events.events(feed).len();
+    let births = archive.map_or(0, |a| a.births.len());
+    let deaths = archive.map_or(0, |a| a.deaths.len());
+    let holidays = archive.map_or(0, |a| a.holidays.len());
+    [
+        (OnThisDayTab::Events, "1", "Events", events),
+        (OnThisDayTab::Births, "2", "Births", births),
+        (OnThisDayTab::Deaths, "3", "Deaths", deaths),
+        (OnThisDayTab::Holidays, "4", "Holidays", holidays),
+    ]
+}
+
 pub fn render_on_this_day_modal(
     f: &mut Frame,
     app: &App,
@@ -48,23 +78,7 @@ pub fn render_on_this_day_modal(
         None => return,
     };
 
-    let archive = feed.onthisday_all.as_ref();
-    let events_slice: &[crate::api::daily_feed::OnThisDayEvent] = if let Some(arch) = archive {
-        match otd_tab {
-            OnThisDayTab::Events => {
-                if !arch.events.is_empty() {
-                    &arch.events
-                } else {
-                    &feed.onthisday
-                }
-            }
-            OnThisDayTab::Births => &arch.births,
-            OnThisDayTab::Deaths => &arch.deaths,
-            OnThisDayTab::Holidays => &arch.holidays,
-        }
-    } else {
-        &feed.onthisday
-    };
+    let events_slice = otd_tab.events(feed);
 
     let avail_w = (modal_area.width as usize).saturating_sub(4);
 
@@ -199,28 +213,7 @@ pub fn render_on_this_day_modal(
     let mut lines = Vec::new();
     let avail_w = (modal_area.width as usize).saturating_sub(4);
 
-    let (ev_count, b_count, d_count, h_count) = if let Some(arch) = archive {
-        (
-            if !arch.events.is_empty() {
-                arch.events.len()
-            } else {
-                feed.onthisday.len()
-            },
-            arch.births.len(),
-            arch.deaths.len(),
-            arch.holidays.len(),
-        )
-    } else {
-        (feed.onthisday.len(), 0, 0, 0)
-    };
-
-    let tabs = [
-        (OnThisDayTab::Events, "1", "Events", ev_count),
-        (OnThisDayTab::Births, "2", "Births", b_count),
-        (OnThisDayTab::Deaths, "3", "Deaths", d_count),
-        (OnThisDayTab::Holidays, "4", "Holidays", h_count),
-    ];
-
+    let tabs = tab_labels(feed);
     let mut tab_spans = vec![Span::raw("  ")];
     for (i, (t, num, label, count)) in tabs.iter().enumerate() {
         if i > 0 {
@@ -326,37 +319,14 @@ pub fn get_otd_tab_at(
     modal_area: Rect,
     col: u16,
     row: u16,
-    feed: Option<&crate::api::DailyFeed>,
+    feed: Option<&DailyFeed>,
 ) -> Option<OnThisDayTab> {
     let tab_row = modal_area.y + 1;
     if row != tab_row {
         return None;
     }
 
-    let feed = feed?;
-    let archive = feed.onthisday_all.as_ref();
-    let (ev_count, b_count, d_count, h_count) = if let Some(arch) = archive {
-        (
-            if !arch.events.is_empty() {
-                arch.events.len()
-            } else {
-                feed.onthisday.len()
-            },
-            arch.births.len(),
-            arch.deaths.len(),
-            arch.holidays.len(),
-        )
-    } else {
-        (feed.onthisday.len(), 0, 0, 0)
-    };
-
-    let tabs = [
-        (OnThisDayTab::Events, "1", "Events", ev_count),
-        (OnThisDayTab::Births, "2", "Births", b_count),
-        (OnThisDayTab::Deaths, "3", "Deaths", d_count),
-        (OnThisDayTab::Holidays, "4", "Holidays", h_count),
-    ];
-
+    let tabs = tab_labels(feed?);
     let mut current_x = modal_area.x + 1 + 2;
     for (i, (tab_type, num, label, count)) in tabs.into_iter().enumerate() {
         if i > 0 {

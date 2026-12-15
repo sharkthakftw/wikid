@@ -123,26 +123,9 @@ pub fn get_feed_entries(app: &App, kind: DailyFeedKind) -> Vec<FeedEntry> {
                 .as_ref()
                 .map(|m| m.otd_tab)
                 .unwrap_or_default();
-            let events_slice: &[crate::api::daily_feed::OnThisDayEvent] =
-                if let Some(archive) = &feed.onthisday_all {
-                    match otd_tab {
-                        OnThisDayTab::Events => {
-                            if !archive.events.is_empty() {
-                                &archive.events
-                            } else {
-                                &feed.onthisday
-                            }
-                        }
-                        OnThisDayTab::Births => &archive.births,
-                        OnThisDayTab::Deaths => &archive.deaths,
-                        OnThisDayTab::Holidays => &archive.holidays,
-                    }
-                } else {
-                    &feed.onthisday
-                };
 
             let mut entries = Vec::new();
-            for event in events_slice {
+            for event in otd_tab.events(feed) {
                 let target = event
                     .pages
                     .first()
