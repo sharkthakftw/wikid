@@ -60,10 +60,13 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
                 let preview = if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
                     parsed_doc
                         .lines
-                        .get(line_idx)
-                        .map(|l| {
+                        .iter()
+                        .skip(line_idx)
+                        .find_map(|l| {
                             let raw: String = l.spans.iter().map(|s| s.content.as_ref()).collect();
-                            crate::ui::truncate_with_ellipsis(raw.trim(), avail, "…")
+                            let trimmed = raw.trim();
+                            (!trimmed.is_empty())
+                                .then(|| crate::ui::truncate_with_ellipsis(trimmed, avail, "…"))
                         })
                         .unwrap_or_default()
                 } else {
