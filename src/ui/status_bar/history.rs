@@ -7,7 +7,7 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
     let back_len = pane.history_back.len();
     let start_idx = back_len.saturating_sub(2);
     let back_items = &pane.history_back[start_idx..];
-    let fwd_items: Vec<_> = pane.history_forward.iter().take(2).collect();
+    let fwd_items = pane.history_forward.iter().rev().take(2);
 
     let total_items = 1 + back_items.len() + fwd_items.len();
     let overhead = total_items * 3
