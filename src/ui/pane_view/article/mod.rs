@@ -85,20 +85,29 @@ pub fn render_article_pane(
     };
 
     let (has_underline, first_link_idx) = if app.user_data.config.reader.underline_links {
-        let first_idx = parsed_doc.links.partition_point(|link| {
-            link.span_indices
-                .last()
-                .map(|&(l, _)| l < view_start)
-                .unwrap_or(true)
-        });
+        let first_idx = parsed_doc
+            .links
+            .iter()
+            .position(|link| {
+                link.span_indices
+                    .last()
+                    .is_some_and(|&(last_line, _)| last_line >= view_start)
+            })
+            .unwrap_or(parsed_doc.links.len());
         let has = parsed_doc.links[first_idx..]
             .iter()
-            .take_while(|l| {
-                l.span_indices
+            .take_while(|link| {
+                link.span_indices
                     .first()
                     .is_some_and(|&(first_line, _)| first_line < view_end)
             })
-            .any(|l| !l.is_citation());
+            .any(|link| {
+                !link.is_citation()
+                    && link
+                        .span_indices
+                        .last()
+                        .is_some_and(|&(last_line, _)| last_line >= view_start)
+            });
         (has, first_idx)
     } else {
         (false, 0)
