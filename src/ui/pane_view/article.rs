@@ -40,26 +40,35 @@ pub fn render_article_pane(
         0..0
     };
 
+    let image_paths: Vec<_> = parsed_doc.images[image_range.clone()]
+        .iter()
+        .map(|img| {
+            pane.loaded_images
+                .get(&img.url)
+                .cloned()
+                .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url))
+        })
+        .collect();
+
     let resolved_proto =
         crate::graphics::resolve_protocol(app.user_data.config.reader.image_protocol);
     if resolved_proto.is_halfblocks() && !image_range.is_empty() {
         let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
         if let crate::app::PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
             let mut to_request = Vec::new();
-            for img in &parsed_doc.images[image_range.clone()] {
+            for (img, path) in parsed_doc.images[image_range.clone()]
+                .iter()
+                .zip(&image_paths)
+            {
                 let cols = img.width_cols;
                 let rows = img.height_lines;
                 if !pane.contains_halfblock(&img.url, cols, rows)
                     && pane
                         .pending_image_decodes
                         .insert((img.url.clone(), cols, rows))
-                    && let Some(path) = pane
-                        .loaded_images
-                        .get(&img.url)
-                        .cloned()
-                        .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url))
+                    && let Some(path) = path
                 {
-                    to_request.push((img.url.clone(), path, cols, rows));
+                    to_request.push((img.url.clone(), path.clone(), cols, rows));
                 }
             }
             for (url, path, cols, rows) in to_request {
@@ -117,21 +126,19 @@ pub fn render_article_pane(
         .and_then(|idx| matches.get(idx));
 
     let visible_images = &parsed_doc.images[image_range];
-    let mut remaining_images = visible_images;
+    let mut remaining_images = visible_images.iter().zip(&image_paths).peekable();
     for (local_idx, orig_line) in parsed_doc.lines[view_start..view_end].iter().enumerate() {
         let line_idx = view_start + local_idx;
 
         let mut image_override = None;
-        while let Some((img, rest)) = remaining_images.split_first() {
+        while let Some(&(img, path)) = remaining_images.peek() {
             if line_idx < img.line_idx {
                 break;
             }
             if line_idx >= img.line_idx + img.height_lines {
-                remaining_images = rest;
+                remaining_images.next();
                 continue;
             }
-            let has_img = pane.loaded_images.contains_key(&img.url)
-                || crate::graphics::cache::get_cached_image_path(&img.url).is_some();
             if resolved_proto.is_halfblocks() {
                 let rel_row = line_idx - img.line_idx;
                 let cols = img.width_cols;
@@ -141,7 +148,7 @@ pub fn render_article_pane(
                 {
                     image_override = Some(hb_line.clone());
                 }
-            } else if resolved_proto.is_kitty() && has_img {
+            } else if resolved_proto.is_kitty() && path.is_some() {
                 image_override = Some(Line::from(""));
             }
             break;
@@ -315,13 +322,7 @@ pub fn render_article_pane(
         }
     }
 
-    for img in visible_images {
-        let img_path = pane
-            .loaded_images
-            .get(&img.url)
-            .cloned()
-            .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url));
-
+    for (img, img_path) in visible_images.iter().zip(image_paths) {
         if let Some(path) = img_path {
             if resolved_proto.is_kitty()
                 && let Some(bounds) = calculate_visible_image_bounds(
