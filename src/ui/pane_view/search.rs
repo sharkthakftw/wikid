@@ -11,24 +11,33 @@ use ratatui::{
     widgets::{Block, Paragraph},
 };
 
+fn wrapped_words(text: &str, max_width: usize) -> impl Iterator<Item = (&str, bool)> {
+    let mut current_width = None;
+    text.split_whitespace().map(move |word| {
+        let word_width = unicode_width::UnicodeWidthStr::width(word);
+        let starts_line = current_width.is_none_or(|width| width + 1 + word_width > max_width);
+        current_width = Some(if starts_line {
+            word_width
+        } else {
+            current_width.unwrap() + 1 + word_width
+        });
+        (word, starts_line)
+    })
+}
+
 pub fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
     let mut lines = Vec::new();
     let mut current_line = String::new();
-    let mut current_width = 0;
 
-    for word in text.split_whitespace() {
-        let word_width = unicode_width::UnicodeWidthStr::width(word);
-        if current_line.is_empty() {
-            current_line.push_str(word);
-            current_width = word_width;
-        } else if current_width + 1 + word_width <= max_width {
+    for (word, starts_line) in wrapped_words(text, max_width) {
+        if starts_line {
+            if !current_line.is_empty() {
+                lines.push(current_line);
+            }
+            current_line = word.to_string();
+        } else {
             current_line.push(' ');
             current_line.push_str(word);
-            current_width += 1 + word_width;
-        } else {
-            lines.push(current_line);
-            current_line = word.to_string();
-            current_width = word_width;
         }
     }
     if !current_line.is_empty() {
@@ -38,11 +47,9 @@ pub fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
 }
 
 pub fn count_wrapped_lines(text: &str, max_width: usize) -> usize {
-    if text.trim().is_empty() {
-        0
-    } else {
-        wrap_text(text, max_width).len()
-    }
+    wrapped_words(text, max_width)
+        .filter(|(_, starts_line)| *starts_line)
+        .count()
 }
 
 pub fn compute_search_result_lines_count(
