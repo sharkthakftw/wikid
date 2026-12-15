@@ -217,14 +217,17 @@ fn char_eq_norm(a: char, b: char) -> bool {
     a_norm.eq_ignore_ascii_case(&b_norm) || a_norm.to_lowercase().eq(b_norm.to_lowercase())
 }
 
-fn find_case_insensitive_matches(text: &str, term: &str) -> Vec<(usize, usize)> {
+fn find_case_insensitive_matches(
+    text: &str,
+    text_chars: &[(usize, char)],
+    term: &str,
+) -> Vec<(usize, usize)> {
     let mut matches = Vec::new();
     let term_chars: Vec<char> = term.chars().collect();
     if term_chars.is_empty() {
         return matches;
     }
 
-    let text_chars: Vec<(usize, char)> = text.char_indices().collect();
     if text_chars.len() < term_chars.len() {
         return matches;
     }
@@ -356,17 +359,24 @@ pub fn parse_onthisday_event(
 
     match_targets.sort_by_key(|a| std::cmp::Reverse(a.0.chars().count()));
     let clean_text = normalize_search_str(text);
+    let text_chars: Vec<(usize, char)> = clean_text.char_indices().collect();
 
     let mut ranges: Vec<(usize, usize, String)> = Vec::new();
+    let mut occupied = std::collections::BTreeMap::new();
     for (term, canonical) in &match_targets {
-        for (actual_start, actual_end) in find_case_insensitive_matches(&clean_text, term) {
-            let overlaps = ranges.iter().any(|(s, e, _)| {
-                (actual_start >= *s && actual_start < *e)
-                    || (actual_end > *s && actual_end <= *e)
-                    || (actual_start <= *s && actual_end >= *e)
-            });
-
-            if !overlaps {
+        for (actual_start, actual_end) in
+            find_case_insensitive_matches(&clean_text, &text_chars, term)
+        {
+            let overlaps_previous = occupied
+                .range(..=actual_start)
+                .next_back()
+                .is_some_and(|(_, end)| *end > actual_start);
+            let overlaps_next = occupied
+                .range(actual_start..)
+                .next()
+                .is_some_and(|(start, _)| *start < actual_end);
+            if !overlaps_previous && !overlaps_next {
+                occupied.insert(actual_start, actual_end);
                 ranges.push((actual_start, actual_end, canonical.clone()));
             }
         }
