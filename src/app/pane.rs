@@ -217,8 +217,12 @@ impl Pane {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub fn ensure_parsed_width(&mut self, opts: ArticleRenderOptions) {
-        if let PaneContent::ArticleText {
+    pub fn ensure_parsed_width(
+        &mut self,
+        opts: ArticleRenderOptions,
+    ) -> Option<(String, std::collections::HashMap<char, usize>)> {
+        let remapped_marks = if let PaneContent::ArticleText {
+            title,
             raw_html,
             parsed_doc,
             last_render_options,
@@ -226,9 +230,33 @@ impl Pane {
         } = &mut self.content
         {
             if *last_render_options == opts {
-                return;
+                return None;
             }
-            **parsed_doc = opts.parse(raw_html);
+            let old_line_ends = line_end_offsets(parsed_doc);
+            let new_doc = opts.parse(raw_html);
+            let new_line_ends = line_end_offsets(&new_doc);
+            let remap_line = |line_idx: usize| {
+                let offset = line_idx
+                    .checked_sub(1)
+                    .and_then(|idx| old_line_ends.get(idx))
+                    .copied()
+                    .unwrap_or(0);
+                new_line_ends
+                    .partition_point(|end| *end <= offset)
+                    .min(new_doc.lines.len().saturating_sub(1))
+            };
+            self.scroll_offset = remap_line(self.scroll_offset);
+            for line in self.marks.values_mut() {
+                *line = remap_line(*line);
+            }
+            for line in self
+                .intra_jump_back
+                .iter_mut()
+                .chain(self.intra_jump_forward.iter_mut())
+            {
+                *line = remap_line(*line);
+            }
+            **parsed_doc = new_doc;
             *last_render_options = opts;
             if let Some(idx) = self.selected_link_idx
                 && idx >= parsed_doc.links.len()
@@ -239,8 +267,14 @@ impl Pane {
                     Some(parsed_doc.links.len() - 1)
                 };
             }
+            Some((title.clone(), self.marks.clone()))
+        } else {
+            None
+        };
+        if remapped_marks.is_some() {
             self.recompute_local_matches();
         }
+        remapped_marks
     }
 
     pub fn recompute_local_matches(&mut self) {
@@ -339,4 +373,19 @@ impl Pane {
             _ => 0,
         }
     }
+}
+
+fn line_end_offsets(doc: &ParsedDocument) -> Vec<usize> {
+    let mut offset = 0;
+    doc.lines
+        .iter()
+        .map(|line| {
+            offset += line
+                .spans
+                .iter()
+                .map(|span| span.content.len())
+                .sum::<usize>();
+            offset
+        })
+        .collect()
 }

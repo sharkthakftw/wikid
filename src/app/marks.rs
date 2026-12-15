@@ -14,11 +14,17 @@ impl App {
     }
 
     pub fn save_marks(&self) {
+        Self::save_marks_store(&self.user_data.marks_store);
+    }
+
+    pub(crate) fn save_marks_store(
+        marks_store: &std::collections::HashMap<String, std::collections::HashMap<char, usize>>,
+    ) {
         let path = Self::marks_file_path();
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        if let Ok(json) = serde_json::to_string_pretty(&self.user_data.marks_store) {
+        if let Ok(json) = serde_json::to_string_pretty(marks_store) {
             let _ = std::fs::write(path, json);
         }
     }

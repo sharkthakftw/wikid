@@ -71,7 +71,14 @@ fn render_pane_at(
 
     let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
     pane.viewport_width = content_width;
-    pane.ensure_parsed_width(render_opts);
+    if let Some((title, marks)) = pane.ensure_parsed_width(render_opts) {
+        if marks.is_empty() {
+            app.user_data.marks_store.remove(&title);
+        } else {
+            app.user_data.marks_store.insert(title, marks);
+        }
+        crate::app::App::save_marks_store(&app.user_data.marks_store);
+    }
     pane.viewport_height = if app.workspace.zen_mode {
         rect.height as usize
     } else {
