@@ -25,6 +25,7 @@ pub struct LocalMatch {
     pub line_idx: usize,
     pub span_idx: usize,
     pub char_offset: usize,
+    pub end_offset: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +47,27 @@ impl TextSelection {
         let (start, end) = self.normalized();
         line_idx >= start.0 && line_idx <= end.0
     }
+}
+
+fn lowercase_original_offsets(text: &str) -> (Vec<usize>, Vec<usize>) {
+    let mut start_offsets = Vec::with_capacity(text.len() + 1);
+    let mut end_offsets = Vec::with_capacity(text.len() + 1);
+    start_offsets.push(0);
+    end_offsets.push(0);
+    for (original_start, character) in text.char_indices() {
+        let original_end = original_start + character.len_utf8();
+        let lowercase_len = character.to_lowercase().map(char::len_utf8).sum::<usize>();
+        for lower_offset in 1..=lowercase_len {
+            if lower_offset == lowercase_len {
+                start_offsets.push(original_end);
+                end_offsets.push(original_end);
+            } else {
+                start_offsets.push(original_start);
+                end_offsets.push(original_end);
+            }
+        }
+    }
+    (start_offsets, end_offsets)
 }
 
 #[derive(Clone, Debug, Default)]
@@ -236,17 +258,30 @@ impl Pane {
         if let PaneContent::ArticleText { parsed_doc, .. } = &self.content {
             for (line_idx, line) in parsed_doc.lines.iter().enumerate() {
                 if let Some(full_lower) = parsed_doc.plain_text_lower.get(line_idx) {
+                    let original_text = line
+                        .spans
+                        .iter()
+                        .map(|span| span.content.as_ref())
+                        .collect::<String>();
+                    let (start_offsets, end_offsets) = lowercase_original_offsets(&original_text);
                     let mut span_idx = 0;
                     let mut span_end = line.spans.first().map_or(0, |span| span.content.len());
-                    for (match_pos, _) in full_lower.match_indices(&query) {
-                        while span_idx + 1 < line.spans.len() && span_end <= match_pos {
+                    for (match_pos, matched_text) in full_lower.match_indices(&query) {
+                        let original_match_pos =
+                            start_offsets.get(match_pos).copied().unwrap_or(match_pos);
+                        let original_match_end = end_offsets
+                            .get(match_pos + matched_text.len())
+                            .copied()
+                            .unwrap_or(original_match_pos + matched_text.len());
+                        while span_idx + 1 < line.spans.len() && span_end <= original_match_pos {
                             span_idx += 1;
                             span_end += line.spans[span_idx].content.len();
                         }
                         self.search.matches.push(LocalMatch {
                             line_idx,
                             span_idx,
-                            char_offset: match_pos,
+                            char_offset: original_match_pos,
+                            end_offset: original_match_end,
                         });
                     }
                 }

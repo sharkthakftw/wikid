@@ -130,7 +130,6 @@ pub fn render_article_pane(
     let mut rendered_lines: Vec<Line<'_>> = Vec::with_capacity(view_len);
 
     let mut link_ptr = first_link_idx;
-    let query_len = pane.search.query.to_lowercase().len();
     let selected_match = pane
         .search
         .selected_match_idx
@@ -267,7 +266,7 @@ pub fn render_article_pane(
                     theme::BEIGE
                 };
                 let match_style = Style::default().bg(bg_color).fg(theme::BG).bold();
-                line_matches.push((m.char_offset, m.char_offset + query_len, match_style));
+                line_matches.push((m.char_offset, m.end_offset, match_style));
                 match_ptr += 1;
             }
 
