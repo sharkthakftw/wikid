@@ -293,6 +293,30 @@ pub fn render_article_pane(
     let paragraph = Paragraph::new(rendered_lines).block(block);
     f.render_widget(paragraph, rect);
 
+    if !pane.marks.is_empty() && inner_rect.height > 0 {
+        let gutter_x = if app.workspace.zen_mode {
+            inner_rect.x.saturating_sub(1)
+        } else {
+            rect.x
+        };
+        if !app.workspace.zen_mode || inner_rect.x > 0 {
+            let mut entries: Vec<(char, usize)> = pane.marks.iter().map(|(&k, &v)| (k, v)).collect();
+            entries.sort_by_key(|&(k, _)| k);
+            for (mark_char, mark_line) in entries {
+                if mark_line >= view_start && mark_line < view_end {
+                    let y = inner_rect.y + (mark_line - view_start) as u16;
+                    if y < inner_rect.y + inner_rect.height {
+                        f.buffer_mut()
+                            .get_mut(gutter_x, y)
+                            .set_char(mark_char)
+                            .set_fg(theme::YELLOW)
+                            .set_bg(theme::BG);
+                    }
+                }
+            }
+        }
+    }
+
     if app.user_data.config.reader.show_images {
         for img in &parsed_doc.images {
             let img_top = img.line_idx;
