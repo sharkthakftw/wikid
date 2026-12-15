@@ -65,10 +65,10 @@ pub fn render_article_pane(
                 let cols = img.width_cols;
                 let rows = img.height_lines;
                 if !pane.contains_halfblock(&img.url, cols, rows)
+                    && let Some(path) = path
                     && pane
                         .pending_image_decodes
                         .insert((img.url.clone(), cols, rows))
-                    && let Some(path) = path
                 {
                     to_request.push((img.url.clone(), path.clone(), cols, rows));
                 }

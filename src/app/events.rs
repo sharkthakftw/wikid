@@ -135,6 +135,9 @@ impl App {
                 rows,
                 lines,
             } => self.handle_halfblock_image_decoded(url, cols, rows, lines),
+            NetworkEvent::HalfblockImageDecodeFailed { url, cols, rows } => {
+                self.handle_halfblock_image_decode_failed(&url, cols, rows);
+            }
             NetworkEvent::Error {
                 request_id,
                 pane_id,

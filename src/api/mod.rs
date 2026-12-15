@@ -159,6 +159,11 @@ pub enum NetworkEvent {
         rows: usize,
         lines: Vec<ratatui::text::Line<'static>>,
     },
+    HalfblockImageDecodeFailed {
+        url: String,
+        cols: usize,
+        rows: usize,
+    },
     CategoryMembersLoaded {
         category: String,
         members: Vec<String>,

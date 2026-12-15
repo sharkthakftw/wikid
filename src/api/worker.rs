@@ -73,13 +73,12 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
                         cols,
                         rows,
                         filter,
-                    } => {
-                        if let Ok(bytes) = std::fs::read(&path)
-                            && let Some(lines) =
-                                crate::graphics::halfblocks::render_halfblock_image_from_bytes(
-                                    &bytes, cols, rows, filter,
-                                )
-                        {
+                    } => match std::fs::read(&path).ok().and_then(|bytes| {
+                        crate::graphics::halfblocks::render_halfblock_image_from_bytes(
+                            &bytes, cols, rows, filter,
+                        )
+                    }) {
+                        Some(lines) => {
                             let _ = ev_tx.send(NetworkEvent::HalfblockImageDecoded {
                                 url,
                                 cols,
@@ -87,7 +86,14 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
                                 lines,
                             });
                         }
-                    }
+                        None => {
+                            let _ = ev_tx.send(NetworkEvent::HalfblockImageDecodeFailed {
+                                url,
+                                cols,
+                                rows,
+                            });
+                        }
+                    },
                     ImageTask::PredecodeKitty { path } => {
                         crate::graphics::kitty::predecode_kitty_image(&path);
                     }

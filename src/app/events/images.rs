@@ -59,4 +59,18 @@ impl App {
             }
         }
     }
+
+    pub(super) fn handle_halfblock_image_decode_failed(
+        &mut self,
+        url: &str,
+        cols: usize,
+        rows: usize,
+    ) {
+        for tab in &mut self.workspace.tabs {
+            for pane in &mut tab.panes {
+                pane.pending_image_decodes
+                    .remove(&(url.to_owned(), cols, rows));
+            }
+        }
+    }
 }
