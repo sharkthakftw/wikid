@@ -268,11 +268,7 @@ pub fn render_article_pane(
         rendered_lines.push(line);
     }
 
-    let should_dim = (app.user_data.config.ui.dim_inactive_panes
-        && !is_active
-        && app.workspace.tabs[tab_idx].panes.len() > 1)
-        || app.input_mode == crate::app::InputMode::ImageModal;
-    if should_dim {
+    if super::should_dim_pane(app, tab_idx, is_active) {
         for line in &mut rendered_lines {
             for span in &mut line.spans {
                 span.style = span.style.add_modifier(Modifier::DIM);

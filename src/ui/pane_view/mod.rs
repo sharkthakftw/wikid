@@ -36,6 +36,13 @@ pub fn render_panes(f: &mut Frame, app: &mut App, main_area: Rect) {
     }
 }
 
+fn should_dim_pane(app: &App, tab_idx: usize, is_active: bool) -> bool {
+    app.input_mode == crate::app::InputMode::ImageModal
+        || (app.user_data.config.ui.dim_inactive_panes
+            && !is_active
+            && app.workspace.tabs[tab_idx].panes.len() > 1)
+}
+
 fn render_pane_at(
     f: &mut Frame,
     app: &mut App,
@@ -61,10 +68,7 @@ fn render_pane_at(
         max_image_height: app.user_data.config.reader.max_image_height,
     };
     let is_image_modal = app.input_mode == crate::app::InputMode::ImageModal;
-    let has_multiple_panes = app.workspace.tabs[tab_idx].panes.len() > 1;
-    let should_dim =
-        (app.user_data.config.ui.dim_inactive_panes && !is_active && has_multiple_panes)
-            || is_image_modal;
+    let should_dim = should_dim_pane(app, tab_idx, is_active);
 
     let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
     pane.viewport_width = content_width;
@@ -109,12 +113,6 @@ fn render_pane_at(
 
     let border_type = app.user_data.config.ui.border_type();
 
-    let title_style = if should_dim {
-        Style::default().fg(theme::DARK_GREY).dim()
-    } else {
-        Style::default().fg(border_color)
-    };
-
     let border_style = if should_dim {
         Style::default().fg(theme::DARK_GREY).dim()
     } else {
@@ -127,7 +125,7 @@ fn render_pane_at(
         Block::bordered()
             .border_type(border_type)
             .border_style(border_style)
-            .title(Line::from(Span::styled(title, title_style)))
+            .title(Line::from(Span::styled(title, border_style)))
             .padding(Padding::horizontal(1))
     };
 
