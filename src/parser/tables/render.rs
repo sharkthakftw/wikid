@@ -33,6 +33,14 @@ pub fn render_grid(
                     let total_slots: usize =
                         (0..*rowspan).filter_map(|dr| row_heights.get(r + dr)).sum();
                     let top_pad = total_slots.saturating_sub(all_lines.len()) / 2;
+                    let mut links_by_line = vec![Vec::new(); all_lines.len()];
+                    for (link_idx, (_, _, coords)) in all_links.iter().enumerate() {
+                        for &(source_line, source_span) in coords {
+                            if let Some(line_links) = links_by_line.get_mut(source_line) {
+                                line_links.push((link_idx, source_span));
+                            }
+                        }
+                    }
                     let mut cursor = 0;
                     let mut slot = 0;
 
@@ -48,15 +56,13 @@ pub fn render_grid(
                         for local_line in 0..row_heights[curr_r] {
                             if slot >= top_pad && cursor < all_lines.len() {
                                 chunk.push(all_lines[cursor].clone());
-                                for (target, text, coords) in all_links {
-                                    let matched: Vec<_> = coords
-                                        .iter()
-                                        .filter(|(src_l, _)| *src_l == cursor)
-                                        .map(|(_, src_s)| (local_line, *src_s))
-                                        .collect();
-                                    if !matched.is_empty() {
-                                        chunk_links.push((target.clone(), text.clone(), matched));
-                                    }
+                                for &(link_idx, source_span) in &links_by_line[cursor] {
+                                    let (target, text, _) = &all_links[link_idx];
+                                    chunk_links.push((
+                                        target.clone(),
+                                        text.clone(),
+                                        vec![(local_line, source_span)],
+                                    ));
                                 }
                                 cursor += 1;
                             } else {
