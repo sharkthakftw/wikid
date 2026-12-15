@@ -55,6 +55,27 @@ pub fn invalidate_kitty_cache() {
     *pre_guard = None;
 }
 
+fn decode_kitty_image(path: &Path) -> Option<PredecodedKittyData> {
+    let image_bytes = std::fs::read(path).ok()?;
+    let img = image::load_from_memory(&image_bytes).ok()?;
+    let mut rgba = img.into_rgba8();
+    for pixel in rgba.pixels_mut() {
+        let a = pixel[3] as u32;
+        if a < 255 {
+            let inv_a = 255 - a;
+            pixel[0] = ((pixel[0] as u32 * a + 255 * inv_a) / 255) as u8;
+            pixel[1] = ((pixel[1] as u32 * a + 255 * inv_a) / 255) as u8;
+            pixel[2] = ((pixel[2] as u32 * a + 255 * inv_a) / 255) as u8;
+            pixel[3] = 255;
+        }
+    }
+    Some(PredecodedKittyData {
+        width: rgba.width(),
+        height: rgba.height(),
+        b64: base64_encode(&rgba),
+    })
+}
+
 pub fn predecode_kitty_image(path: &Path) {
     {
         let mut pre_guard = KITTY_PREDECODED_CACHE.lock().unwrap();
@@ -63,33 +84,10 @@ pub fn predecode_kitty_image(path: &Path) {
             return;
         }
     }
-    let Ok(image_bytes) = std::fs::read(path) else {
-        return;
-    };
-    if let Ok(img) = image::load_from_memory(&image_bytes) {
-        let (w, h) = (img.width(), img.height());
-        let mut rgba = img.to_rgba8();
-        for pixel in rgba.pixels_mut() {
-            let a = pixel[3] as u32;
-            if a < 255 {
-                let inv_a = 255 - a;
-                pixel[0] = ((pixel[0] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[1] = ((pixel[1] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[2] = ((pixel[2] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[3] = 255;
-            }
-        }
-        let b64 = base64_encode(&rgba);
+    if let Some(data) = decode_kitty_image(path) {
         let mut pre_guard = KITTY_PREDECODED_CACHE.lock().unwrap();
         let pre_cache = pre_guard.get_or_insert_with(HashMap::new);
-        pre_cache.insert(
-            path.to_path_buf(),
-            PredecodedKittyData {
-                width: w,
-                height: h,
-                b64,
-            },
-        );
+        pre_cache.insert(path.to_path_buf(), data);
     }
 }
 
@@ -127,42 +125,20 @@ pub fn render_kitty_image_from_path<W: Write>(
         pre_cache.remove(args.path)
     };
 
-    let (w, h, b64) = if let Some(pre) = predecoded {
-        (pre.width, pre.height, pre.b64)
-    } else {
-        let Ok(image_bytes) = std::fs::read(args.path) else {
-            return Ok(());
-        };
-        let Ok(img) = image::load_from_memory(&image_bytes) else {
-            return Ok(());
-        };
-        let (w, h) = (img.width(), img.height());
-        let mut rgba = img.to_rgba8();
-        for pixel in rgba.pixels_mut() {
-            let a = pixel[3] as u32;
-            if a < 255 {
-                let inv_a = 255 - a;
-                pixel[0] = ((pixel[0] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[1] = ((pixel[1] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[2] = ((pixel[2] as u32 * a + 255 * inv_a) / 255) as u8;
-                pixel[3] = 255;
-            }
-        }
-        let b64 = base64_encode(&rgba);
-        (w, h, b64)
+    let Some(PredecodedKittyData { width, height, b64 }) =
+        predecoded.or_else(|| decode_kitty_image(args.path))
+    else {
+        return Ok(());
     };
 
     let mut id_guard = KITTY_NEXT_ID.lock().unwrap();
     let id = *id_guard;
     *id_guard += 1;
 
-    render_kitty_rgba_chunked(writer, id, &b64, w, h)?;
+    render_kitty_rgba_chunked(writer, id, &b64, width, height)?;
     write!(writer, "\x1b[{};{}H", args.screen_y + 1, args.screen_x + 1)?;
-    place_kitty_image(writer, id, &args, h)?;
-    cache.insert(
-        args.path.to_path_buf(),
-        CachedKittyPayload { height: h, id },
-    );
+    place_kitty_image(writer, id, &args, height)?;
+    cache.insert(args.path.to_path_buf(), CachedKittyPayload { height, id });
 
     Ok(())
 }
