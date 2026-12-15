@@ -391,11 +391,7 @@ impl App {
                                 }
                             }
                         };
-                    for tab in &mut self.workspace.tabs {
-                        for pane in &mut tab.panes {
-                            pane.halfblock_cache.clear();
-                        }
-                    }
+                    self.invalidate_halfblock_caches();
                 }
                 SettingItem::SeekSecs => {
                     let cur = self.user_data.config.audio.seek_secs as i32;
@@ -536,12 +532,12 @@ impl App {
                         default_config.reader.image_protocol;
                 }
                 SettingItem::HalfblockFilter => {
+                    let filter_changed = self.user_data.config.reader.halfblock_filter
+                        != default_config.reader.halfblock_filter;
                     self.user_data.config.reader.halfblock_filter =
                         default_config.reader.halfblock_filter;
-                    for tab in &mut self.workspace.tabs {
-                        for pane in &mut tab.panes {
-                            pane.halfblock_cache.clear();
-                        }
+                    if filter_changed {
+                        self.invalidate_halfblock_caches();
                     }
                 }
                 SettingItem::SeekSecs => {

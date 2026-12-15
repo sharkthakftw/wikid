@@ -187,7 +187,19 @@ impl App {
     }
 
     pub fn check_config_sync(&mut self) {
+        let previous_filter = self.user_data.config.reader.halfblock_filter;
         self.user_data.config.check_sync();
+        if previous_filter != self.user_data.config.reader.halfblock_filter {
+            self.invalidate_halfblock_caches();
+        }
+    }
+
+    pub(crate) fn invalidate_halfblock_caches(&mut self) {
+        for tab in &mut self.workspace.tabs {
+            for pane in &mut tab.panes {
+                pane.halfblock_cache.clear();
+            }
+        }
     }
 
     pub fn save_session(&self) {
