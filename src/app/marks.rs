@@ -7,10 +7,7 @@ impl App {
 
     pub fn load_marks() -> std::collections::HashMap<String, std::collections::HashMap<char, usize>>
     {
-        let Ok(content) = std::fs::read_to_string(Self::marks_file_path()) else {
-            return std::collections::HashMap::new();
-        };
-        serde_json::from_str(&content).unwrap_or_default()
+        crate::persistence::read_json(&Self::marks_file_path()).unwrap_or_default()
     }
 
     pub fn save_marks(&self) {
@@ -20,13 +17,7 @@ impl App {
     pub(crate) fn save_marks_store(
         marks_store: &std::collections::HashMap<String, std::collections::HashMap<char, usize>>,
     ) {
-        let path = Self::marks_file_path();
-        if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        if let Ok(json) = serde_json::to_string_pretty(marks_store) {
-            let _ = std::fs::write(path, json);
-        }
+        crate::persistence::write_json(&Self::marks_file_path(), marks_store);
     }
 
     pub fn sync_active_pane_marks(&mut self) {

@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
-use std::fs;
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -61,8 +60,7 @@ impl SavedListsStore {
     }
 
     pub fn try_load() -> Option<Self> {
-        let content = fs::read_to_string(Self::file_path()).ok()?;
-        let mut store = serde_json::from_str::<SavedListsStore>(&content).ok()?;
+        let mut store = crate::persistence::read_json::<SavedListsStore>(&Self::file_path())?;
         store.ensure_list("liked", "Liked");
         store.rebuild_cache();
         Some(store)
@@ -70,9 +68,7 @@ impl SavedListsStore {
 
     pub fn load() -> Self {
         let path = Self::file_path();
-        let loaded = fs::read_to_string(&path)
-            .ok()
-            .and_then(|content| serde_json::from_str::<SavedListsStore>(&content).ok());
+        let loaded = crate::persistence::read_json::<SavedListsStore>(&path);
 
         if let Some(mut store) = loaded {
             store.ensure_list("liked", "Liked");
@@ -86,13 +82,7 @@ impl SavedListsStore {
     }
 
     pub fn save(&self) {
-        let path = Self::file_path();
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        if let Ok(pretty_json) = serde_json::to_string_pretty(self) {
-            let _ = fs::write(path, pretty_json);
-        }
+        crate::persistence::write_json(&Self::file_path(), self);
     }
 
     pub fn create_list(&mut self, name: &str) -> String {

@@ -14,6 +14,7 @@ pub mod mouse;
 pub mod palette;
 pub mod parser;
 pub mod paths;
+mod persistence;
 pub mod saved_lists;
 pub mod session;
 pub mod theme;

@@ -200,7 +200,7 @@ impl Config {
 
     pub fn load() -> Self {
         let path = Self::config_path();
-        if let Ok(content) = fs::read_to_string(&path)
+        if let Some(content) = crate::persistence::read_text(&path)
             && let Ok(config) = toml::from_str::<Config>(&content)
         {
             return config;
@@ -215,7 +215,7 @@ impl Config {
         if current_mtime.is_some() && current_mtime != *last_mtime {
             *last_mtime = current_mtime;
             let path = Self::config_path();
-            if let Ok(content) = fs::read_to_string(&path)
+            if let Some(content) = crate::persistence::read_text(&path)
                 && let Ok(new_config) = toml::from_str::<Config>(&content)
             {
                 *self = new_config;
@@ -227,11 +227,8 @@ impl Config {
 
     pub fn save(&self) {
         let path = Self::config_path();
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
         if let Ok(content) = toml::to_string_pretty(self) {
-            let _ = fs::write(path, content);
+            crate::persistence::write_text(&path, &content);
         }
     }
 }

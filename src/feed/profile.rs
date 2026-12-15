@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
-use std::fs;
 use std::path::PathBuf;
 
 pub use crate::feed::categories::POPULAR_CATEGORIES;
@@ -46,9 +45,7 @@ impl FeedProfile {
 
     pub fn load() -> Self {
         let path = Self::profile_path();
-        let loaded = fs::read_to_string(&path)
-            .ok()
-            .and_then(|content| serde_json::from_str::<FeedProfile>(&content).ok());
+        let loaded = crate::persistence::read_json::<FeedProfile>(&path);
 
         if let Some(mut profile) = loaded {
             let mut normalized = HashMap::with_capacity(profile.category_scores.len());
@@ -64,13 +61,7 @@ impl FeedProfile {
     }
 
     pub fn save(&self) {
-        let path = Self::profile_path();
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        if let Ok(pretty_json) = serde_json::to_string_pretty(self) {
-            let _ = fs::write(path, pretty_json);
-        }
+        crate::persistence::write_json(&Self::profile_path(), self);
     }
 
     pub fn reset(&mut self) {
