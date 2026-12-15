@@ -81,6 +81,16 @@ fn news_targets(feed: &DailyFeed) -> impl Iterator<Item = &str> {
         .chain(feed.recent_deaths.first().map(|item| item.target.as_str()))
 }
 
+fn wrapped_item_offsets(items: &[CachedWrappedItem], first_line: usize) -> (Vec<usize>, usize) {
+    let mut offsets = Vec::with_capacity(items.len());
+    let mut line = first_line;
+    for item in items {
+        offsets.push(line);
+        line += item.wrapped_lines.len() + 1;
+    }
+    (offsets, line)
+}
+
 impl DailyFeedModalState {
     pub(crate) fn entry_count(&self, feed: &DailyFeed) -> usize {
         match self.kind {
@@ -347,13 +357,8 @@ pub fn get_daily_feed_item_at(
         }
         DailyFeedKind::News => {
             let cache_ref = modal.cache.borrow();
-            let mut line_offsets = Vec::new();
-            let mut line_count = 0;
-
-            for item in &cache_ref.news_wrapped {
-                line_offsets.push(line_count);
-                line_count += item.wrapped_lines.len() + 1;
-            }
+            let (mut line_offsets, mut line_count) =
+                wrapped_item_offsets(&cache_ref.news_wrapped, 0);
 
             let separator_start = line_count;
             let has_ongoing_or_deaths = !feed.ongoing.is_empty() || !feed.recent_deaths.is_empty();
@@ -484,13 +489,7 @@ pub fn get_daily_feed_item_at(
         }
         DailyFeedKind::OnThisDay => {
             let cache_ref = modal.cache.borrow();
-            let mut line_offsets = Vec::new();
-            let mut line_count = 3;
-
-            for item in &cache_ref.otd_wrapped {
-                line_offsets.push(line_count);
-                line_count += item.wrapped_lines.len() + 1;
-            }
+            let (line_offsets, line_count) = wrapped_item_offsets(&cache_ref.otd_wrapped, 3);
 
             let otd_inner_h = modal_area.height.saturating_sub(2) as usize;
             let scroll = modal.scroll.min(line_count.saturating_sub(otd_inner_h));
@@ -549,12 +548,8 @@ pub fn get_modal_item_line_offset(app: &App, kind: DailyFeedKind, cursor_idx: us
                 return 0;
             };
             let cache_ref = modal.cache.borrow();
-            let mut line_offsets = Vec::new();
-            let mut line_count = 0;
-            for item in &cache_ref.news_wrapped {
-                line_offsets.push(line_count);
-                line_count += item.wrapped_lines.len() + 1;
-            }
+            let (mut line_offsets, mut line_count) =
+                wrapped_item_offsets(&cache_ref.news_wrapped, 0);
             let feed = app.daily_feed.as_ref();
             let has_og = feed.map(|f| !f.ongoing.is_empty()).unwrap_or(false);
             let has_deaths = feed.map(|f| !f.recent_deaths.is_empty()).unwrap_or(false);
@@ -575,12 +570,7 @@ pub fn get_modal_item_line_offset(app: &App, kind: DailyFeedKind, cursor_idx: us
                 return 0;
             };
             let cache_ref = modal.cache.borrow();
-            let mut line_offsets = Vec::new();
-            let mut line_count = 3;
-            for item in &cache_ref.otd_wrapped {
-                line_offsets.push(line_count);
-                line_count += item.wrapped_lines.len() + 1;
-            }
+            let (line_offsets, _) = wrapped_item_offsets(&cache_ref.otd_wrapped, 3);
             line_offsets.get(cursor_idx).copied().unwrap_or(0)
         }
     }
