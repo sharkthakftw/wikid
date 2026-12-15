@@ -31,28 +31,35 @@ pub fn render_article_pane(
         (pane.viewport_height + 2).min(parsed_doc.lines.len().saturating_sub(view_start));
     let view_end = view_start + view_len;
 
+    let image_range = if app.user_data.config.reader.show_images {
+        let images = &parsed_doc.images;
+        let first = images.partition_point(|img| img.line_idx + img.height_lines <= view_start);
+        let end = images.partition_point(|img| img.line_idx < view_end);
+        first..end
+    } else {
+        0..0
+    };
+
     let resolved_proto =
         crate::graphics::resolve_protocol(app.user_data.config.reader.image_protocol);
-    if resolved_proto.is_halfblocks() && app.user_data.config.reader.show_images {
+    if resolved_proto.is_halfblocks() && !image_range.is_empty() {
         let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
         if let crate::app::PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
             let mut to_request = Vec::new();
-            for img in &parsed_doc.images {
-                if img.line_idx + img.height_lines > view_start && img.line_idx < view_end {
-                    let cols = img.width_cols;
-                    let rows = img.height_lines;
-                    if !pane.contains_halfblock(&img.url, cols, rows)
-                        && pane
-                            .pending_image_decodes
-                            .insert((img.url.clone(), cols, rows))
-                        && let Some(path) = pane
-                            .loaded_images
-                            .get(&img.url)
-                            .cloned()
-                            .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url))
-                    {
-                        to_request.push((img.url.clone(), path, cols, rows));
-                    }
+            for img in &parsed_doc.images[image_range.clone()] {
+                let cols = img.width_cols;
+                let rows = img.height_lines;
+                if !pane.contains_halfblock(&img.url, cols, rows)
+                    && pane
+                        .pending_image_decodes
+                        .insert((img.url.clone(), cols, rows))
+                    && let Some(path) = pane
+                        .loaded_images
+                        .get(&img.url)
+                        .cloned()
+                        .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url))
+                {
+                    to_request.push((img.url.clone(), path, cols, rows));
                 }
             }
             for (url, path, cols, rows) in to_request {
@@ -109,30 +116,35 @@ pub fn render_article_pane(
         .selected_match_idx
         .and_then(|idx| matches.get(idx));
 
+    let visible_images = &parsed_doc.images[image_range];
+    let mut remaining_images = visible_images;
     for (local_idx, orig_line) in parsed_doc.lines[view_start..view_end].iter().enumerate() {
         let line_idx = view_start + local_idx;
 
         let mut image_override = None;
-        if app.user_data.config.reader.show_images {
-            for img in &parsed_doc.images {
-                if line_idx >= img.line_idx && line_idx < img.line_idx + img.height_lines {
-                    let has_img = pane.loaded_images.contains_key(&img.url)
-                        || crate::graphics::cache::get_cached_image_path(&img.url).is_some();
-                    if resolved_proto.is_halfblocks() {
-                        let rel_row = line_idx - img.line_idx;
-                        let cols = img.width_cols;
-                        let rows = img.height_lines;
-                        if let Some(hb_lines) = pane.get_halfblock(&img.url, cols, rows)
-                            && let Some(hb_line) = hb_lines.get(rel_row)
-                        {
-                            image_override = Some(hb_line.clone());
-                        }
-                    } else if resolved_proto.is_kitty() && has_img {
-                        image_override = Some(Line::from(""));
-                    }
-                    break;
-                }
+        while let Some((img, rest)) = remaining_images.split_first() {
+            if line_idx < img.line_idx {
+                break;
             }
+            if line_idx >= img.line_idx + img.height_lines {
+                remaining_images = rest;
+                continue;
+            }
+            let has_img = pane.loaded_images.contains_key(&img.url)
+                || crate::graphics::cache::get_cached_image_path(&img.url).is_some();
+            if resolved_proto.is_halfblocks() {
+                let rel_row = line_idx - img.line_idx;
+                let cols = img.width_cols;
+                let rows = img.height_lines;
+                if let Some(hb_lines) = pane.get_halfblock(&img.url, cols, rows)
+                    && let Some(hb_line) = hb_lines.get(rel_row)
+                {
+                    image_override = Some(hb_line.clone());
+                }
+            } else if resolved_proto.is_kitty() && has_img {
+                image_override = Some(Line::from(""));
+            }
+            break;
         }
 
         if let Some(line) = image_override {
@@ -303,53 +315,46 @@ pub fn render_article_pane(
         }
     }
 
-    if app.user_data.config.reader.show_images {
-        for img in &parsed_doc.images {
-            let img_top = img.line_idx;
-            let img_bot = img.line_idx + img.height_lines;
-            if img_bot > view_start && img_top < view_end {
-                let img_path = pane
-                    .loaded_images
-                    .get(&img.url)
-                    .cloned()
-                    .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url));
+    for img in visible_images {
+        let img_path = pane
+            .loaded_images
+            .get(&img.url)
+            .cloned()
+            .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url));
 
-                if let Some(path) = img_path {
-                    if resolved_proto.is_kitty()
-                        && let Some(bounds) = calculate_visible_image_bounds(
-                            img.line_idx,
-                            img.height_lines,
-                            img.width_cols,
-                            view_start,
-                            inner_rect,
-                        )
-                    {
-                        let overlaps_peek = app.modals.link_peek.as_ref().is_some_and(|peek| {
-                            let peek_area =
-                                crate::ui::modals::compute_link_peek_area(peek, f.size());
-                            !(bounds.screen_x >= peek_area.x + peek_area.width
-                                || bounds.screen_x + bounds.visible_cols <= peek_area.x
-                                || bounds.screen_y >= peek_area.y + peek_area.height
-                                || bounds.screen_y + bounds.visible_rows <= peek_area.y)
+        if let Some(path) = img_path {
+            if resolved_proto.is_kitty()
+                && let Some(bounds) = calculate_visible_image_bounds(
+                    img.line_idx,
+                    img.height_lines,
+                    img.width_cols,
+                    view_start,
+                    inner_rect,
+                )
+            {
+                let overlaps_peek = app.modals.link_peek.as_ref().is_some_and(|peek| {
+                    let peek_area = crate::ui::modals::compute_link_peek_area(peek, f.size());
+                    !(bounds.screen_x >= peek_area.x + peek_area.width
+                        || bounds.screen_x + bounds.visible_cols <= peek_area.x
+                        || bounds.screen_y >= peek_area.y + peek_area.height
+                        || bounds.screen_y + bounds.visible_rows <= peek_area.y)
+                });
+                if !overlaps_peek {
+                    app.graphics
+                        .pending_image_renders
+                        .push(crate::app::ImageRenderTask {
+                            path,
+                            screen_x: bounds.screen_x,
+                            screen_y: bounds.screen_y,
+                            cols: bounds.visible_cols,
+                            rows: bounds.visible_rows,
+                            crop_top_lines: bounds.top_clipped,
+                            crop_bot_lines: bounds.bot_clipped,
                         });
-                        if !overlaps_peek {
-                            app.graphics
-                                .pending_image_renders
-                                .push(crate::app::ImageRenderTask {
-                                    path,
-                                    screen_x: bounds.screen_x,
-                                    screen_y: bounds.screen_y,
-                                    cols: bounds.visible_cols,
-                                    rows: bounds.visible_rows,
-                                    crop_top_lines: bounds.top_clipped,
-                                    crop_bot_lines: bounds.bot_clipped,
-                                });
-                        }
-                    }
-                } else {
-                    app.send_fetch_image(img.url.clone());
                 }
             }
+        } else {
+            app.send_fetch_image(img.url.clone());
         }
     }
 
