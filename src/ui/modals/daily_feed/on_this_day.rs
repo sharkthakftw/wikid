@@ -251,7 +251,6 @@ pub fn render_on_this_day_modal(
     ]));
     lines.push(Line::from(""));
 
-    let mut line_offsets = Vec::new();
     if events_slice.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no entries available in this category.",
@@ -259,7 +258,6 @@ pub fn render_on_this_day_modal(
         )]));
     } else {
         for (idx, item) in cache_ref.otd_wrapped.iter().enumerate() {
-            line_offsets.push(lines.len());
             let is_selected = idx == selected_idx;
             let active_link_idx = if is_selected {
                 link_idx.min(item.links.len().saturating_sub(1))
