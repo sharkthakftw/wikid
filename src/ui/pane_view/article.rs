@@ -42,18 +42,16 @@ pub fn render_article_pane(
                     let cols = img.width_cols;
                     let rows = img.height_lines;
                     if !pane.contains_halfblock(&img.url, cols, rows)
-                        && !pane.is_pending_decode(&img.url, cols, rows)
-                    {
-                        pane.pending_image_decodes
-                            .insert((img.url.clone(), cols, rows));
-                        if let Some(path) = pane
+                        && pane
+                            .pending_image_decodes
+                            .insert((img.url.clone(), cols, rows))
+                        && let Some(path) = pane
                             .loaded_images
                             .get(&img.url)
                             .cloned()
                             .or_else(|| crate::graphics::cache::get_cached_image_path(&img.url))
-                        {
-                            to_request.push((img.url.clone(), path, cols, rows));
-                        }
+                    {
+                        to_request.push((img.url.clone(), path, cols, rows));
                     }
                 }
             }

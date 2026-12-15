@@ -97,13 +97,12 @@ impl App {
                             {
                                 if resolved_proto.is_halfblocks() {
                                     if !pane.contains_halfblock(&img_url, cols, rows)
-                                        && !pane.is_pending_decode(&img_url, cols, rows)
-                                    {
-                                        pane.pending_image_decodes.insert((
+                                        && pane.pending_image_decodes.insert((
                                             img_url.clone(),
                                             cols,
                                             rows,
-                                        ));
+                                        ))
+                                    {
                                         to_decode.push((img_url, path, cols, rows));
                                     }
                                 } else if resolved_proto.is_kitty() {
@@ -146,17 +145,12 @@ impl App {
                                         img.width_cols,
                                         img.height_lines,
                                     )
-                                    && !pane.is_pending_decode(
-                                        &url,
-                                        img.width_cols,
-                                        img.height_lines,
-                                    )
-                                {
-                                    pane.pending_image_decodes.insert((
+                                    && pane.pending_image_decodes.insert((
                                         url.clone(),
                                         img.width_cols,
                                         img.height_lines,
-                                    ));
+                                    ))
+                                {
                                     to_decode.push((
                                         url.clone(),
                                         path.clone(),

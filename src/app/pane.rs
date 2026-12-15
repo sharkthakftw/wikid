@@ -131,8 +131,7 @@ impl Pane {
 
     pub fn is_pending_decode(&self, url: &str, cols: usize, rows: usize) -> bool {
         self.pending_image_decodes
-            .iter()
-            .any(|(u, c, r)| *c == cols && *r == rows && u == url)
+            .contains(&(url.to_owned(), cols, rows))
     }
 
     pub fn new(id: usize) -> Self {
