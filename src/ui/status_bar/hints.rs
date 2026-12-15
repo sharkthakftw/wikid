@@ -9,6 +9,8 @@ use super::history::build_history_trail;
 pub fn get_mode_badge(app: &App) -> (&'static str, Color) {
     if app.user_data.feed.active {
         (" FEED ", theme::PINK)
+    } else if app.workspace.pending_mark == Some(crate::app::PendingMark::Jump) {
+        (" MARKS ", theme::YELLOW)
     } else {
         match app.input_mode {
             InputMode::Normal => (" NORMAL ", theme::LIME),
@@ -171,7 +173,14 @@ pub fn get_center_spans(
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Normal => {
-            if app.audio_player.is_active() {
+            if app.workspace.pending_mark == Some(crate::app::PendingMark::Jump) {
+                vec![Span::styled(
+                    "j/k navigate · enter/a-z jump · d delete · esc close",
+                    Style::default()
+                        .fg(theme::YELLOW)
+                        .add_modifier(Modifier::BOLD),
+                )]
+            } else if app.audio_player.is_active() {
                 build_audio_progress_bar(app, available_width)
             } else if app.user_data.feed.active {
                 vec![Span::styled(

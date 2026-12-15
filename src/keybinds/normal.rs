@@ -65,27 +65,74 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             }
             _ => {}
         }
-    } else if let Some(pending) = app.workspace.pending_mark.take() {
-        if let KeyCode::Char(c) = key.code
-            && c.is_ascii_lowercase()
-        {
-            match pending {
-                crate::app::PendingMark::Set => {
+    } else if let Some(pending) = app.workspace.pending_mark {
+        match pending {
+            crate::app::PendingMark::Set => {
+                app.workspace.pending_mark = None;
+                if let KeyCode::Char(c) = key.code
+                    && c.is_ascii_lowercase()
+                {
                     let scroll = app.active_pane().scroll_offset;
                     app.active_pane_mut().marks.insert(c, scroll);
                     app.set_status_message(format!("mark '{}' set at line {}", c, scroll + 1));
                 }
-                crate::app::PendingMark::Jump => {
-                    if let Some(&target) = app.active_pane().marks.get(&c) {
-                        let cur = app.active_pane().scroll_offset;
-                        let pane = app.active_pane_mut();
-                        pane.intra_jump_back.push(cur);
-                        pane.intra_jump_forward.clear();
-                        pane.scroll_offset = target;
-                        app.clamp_link_selection_to_viewport(term_height);
-                        app.set_status_message(format!("jumped to mark '{}'", c));
-                    } else {
-                        app.set_status_message(format!("mark '{}' not set", c));
+            }
+            crate::app::PendingMark::Jump => {
+                let mut keys: Vec<char> = app.active_pane().marks.keys().copied().collect();
+                keys.sort_unstable();
+                match key.code {
+                    KeyCode::Esc => {
+                        app.workspace.pending_mark = None;
+                    }
+                    KeyCode::Down | KeyCode::Char('j') if !keys.is_empty() => {
+                        app.workspace.mark_cursor_idx =
+                            (app.workspace.mark_cursor_idx + 1).min(keys.len() - 1);
+                    }
+                    KeyCode::Up | KeyCode::Char('k') if !keys.is_empty() => {
+                        app.workspace.mark_cursor_idx =
+                            app.workspace.mark_cursor_idx.saturating_sub(1);
+                    }
+                    KeyCode::Char('d') if !keys.is_empty() => {
+                        let idx = app.workspace.mark_cursor_idx.min(keys.len() - 1);
+                        let mark_key = keys[idx];
+                        app.active_pane_mut().marks.remove(&mark_key);
+                        let remaining = app.active_pane().marks.len();
+                        app.workspace.mark_cursor_idx = idx.min(remaining.saturating_sub(1));
+                        app.set_status_message(format!("deleted mark '{}'", mark_key));
+                        if remaining == 0 {
+                            app.workspace.pending_mark = None;
+                        }
+                    }
+                    KeyCode::Enter if !keys.is_empty() => {
+                        let idx = app.workspace.mark_cursor_idx.min(keys.len() - 1);
+                        let mark_key = keys[idx];
+                        app.workspace.pending_mark = None;
+                        if let Some(&target) = app.active_pane().marks.get(&mark_key) {
+                            let cur = app.active_pane().scroll_offset;
+                            let pane = app.active_pane_mut();
+                            pane.intra_jump_back.push(cur);
+                            pane.intra_jump_forward.clear();
+                            pane.scroll_offset = target;
+                            app.clamp_link_selection_to_viewport(term_height);
+                            app.set_status_message(format!("jumped to mark '{}'", mark_key));
+                        }
+                    }
+                    KeyCode::Char(c) if c.is_ascii_lowercase() => {
+                        app.workspace.pending_mark = None;
+                        if let Some(&target) = app.active_pane().marks.get(&c) {
+                            let cur = app.active_pane().scroll_offset;
+                            let pane = app.active_pane_mut();
+                            pane.intra_jump_back.push(cur);
+                            pane.intra_jump_forward.clear();
+                            pane.scroll_offset = target;
+                            app.clamp_link_selection_to_viewport(term_height);
+                            app.set_status_message(format!("jumped to mark '{}'", c));
+                        } else {
+                            app.set_status_message(format!("mark '{}' not set", c));
+                        }
+                    }
+                    _ => {
+                        app.workspace.pending_mark = None;
                     }
                 }
             }
@@ -278,6 +325,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                 app.workspace.pending_mark = Some(crate::app::PendingMark::Set);
             }
             KeyCode::Char('\'') => {
+                app.workspace.mark_cursor_idx = 0;
                 app.workspace.pending_mark = Some(crate::app::PendingMark::Jump);
             }
             KeyCode::Char('m') => {

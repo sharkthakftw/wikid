@@ -4,7 +4,7 @@ use crate::theme;
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Style, Stylize},
+    style::{Modifier, Style, Stylize},
     text::{Line, Span},
     widgets::Paragraph,
 };
@@ -49,10 +49,12 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
     } else {
         let max_rows = inner.height as usize;
         let max_line_w = inner.width as usize;
+        let selected_idx = app.workspace.mark_cursor_idx.min(entries.len() - 1);
         entries
             .into_iter()
             .take(max_rows)
-            .map(|(k, line_idx)| {
+            .enumerate()
+            .map(|(idx, (k, line_idx))| {
                 let prefix = format!(" {}: {} ", k, line_idx + 1);
                 let avail = max_line_w.saturating_sub(prefix.chars().count());
                 let preview = if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
@@ -68,16 +70,28 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
                     String::new()
                 };
 
+                let underline = if idx == selected_idx {
+                    Modifier::UNDERLINED
+                } else {
+                    Modifier::empty()
+                };
+
                 Line::from(vec![
                     Span::styled(
                         format!(" {}: ", k),
-                        Style::default().fg(theme::YELLOW).bold(),
+                        Style::default()
+                            .fg(theme::YELLOW)
+                            .bold()
+                            .add_modifier(underline),
                     ),
                     Span::styled(
                         format!("{} ", line_idx + 1),
-                        Style::default().fg(theme::TEAL),
+                        Style::default().fg(theme::TEAL).add_modifier(underline),
                     ),
-                    Span::styled(preview, Style::default().fg(theme::FG)),
+                    Span::styled(
+                        preview,
+                        Style::default().fg(theme::FG).add_modifier(underline),
+                    ),
                 ])
             })
             .collect()
