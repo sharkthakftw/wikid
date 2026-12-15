@@ -34,12 +34,6 @@ pub fn cache_dir() -> PathBuf {
     crate::paths::cache_dir().join("articles")
 }
 
-fn fnv1a_hash(s: &str) -> u64 {
-    s.bytes().fold(0xcbf29ce484222325, |h, b| {
-        (h ^ (b as u64)).wrapping_mul(0x100000001b3)
-    })
-}
-
 pub fn normalize_title(title: &str) -> String {
     crate::parser::url_decode(title)
         .replace('_', " ")
@@ -60,7 +54,7 @@ pub fn cache_file_path(title: &str) -> PathBuf {
         })
         .collect();
 
-    let hash = fnv1a_hash(&normalized);
+    let hash = crate::cache::fnv1a_hash(&normalized);
     cache_dir().join(format!("{}_{:016x}.html", safe_name, hash))
 }
 
