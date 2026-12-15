@@ -53,12 +53,9 @@ fn get_modal_row_links(app: &App, kind: DailyFeedKind, cursor_idx: usize) -> Vec
 }
 
 pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
-    let state = match &app.modals.daily_feed_modal {
-        Some(s) => s.clone(),
-        None => {
-            app.input_mode = InputMode::Normal;
-            return;
-        }
+    let Some(state) = &app.modals.daily_feed_modal else {
+        app.input_mode = InputMode::Normal;
+        return;
     };
 
     let entries = get_feed_entries(app, state.kind);
