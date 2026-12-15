@@ -155,7 +155,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                     let target_link_idx = app
                         .active_pane()
                         .selected_link_idx
-                        .filter(|&idx| parsed_doc.links.get(idx).is_some_and(|l| !l.is_citation()))
+                        .filter(|&idx| parsed_doc.links.get(idx).is_some())
                         .or_else(|| {
                             parsed_doc.links.iter().position(|l| {
                                 !l.is_citation()

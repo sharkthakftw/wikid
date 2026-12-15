@@ -335,13 +335,62 @@ impl App {
         anchor_x: u16,
         anchor_y: u16,
     ) {
-        if raw_target.starts_with("#cite_note")
-            || raw_target.starts_with("#cite_ref")
-            || raw_target.starts_with("cite_note")
-            || raw_target.starts_with("cite_ref")
-            || title.starts_with("#cite_note")
+        if title.starts_with("#cite_note")
+            || title.starts_with("#cite_ref")
             || title.starts_with("cite_note")
+            || title.starts_with("cite_ref")
         {
+            let anchor = title.strip_prefix('#').unwrap_or(&title);
+            let extract = if let PaneContent::ArticleText { parsed_doc, .. } =
+                &self.active_pane().content
+            {
+                parsed_doc
+                    .reference_targets
+                    .get(anchor)
+                    .or_else(|| parsed_doc.reference_targets.get(&title))
+                    .copied()
+                    .or_else(|| {
+                        parsed_doc.reference_targets.iter().find_map(|(k, &line)| {
+                            (k == anchor || k.ends_with(anchor) || anchor.ends_with(k))
+                                .then_some(line)
+                        })
+                    })
+                    .map(|start_line| {
+                        let mut out = String::new();
+                        for line in parsed_doc.lines.iter().skip(start_line).take(6) {
+                            let text: String =
+                                line.spans.iter().map(|s| s.content.as_ref()).collect();
+                            let trimmed = text.trim();
+                            if trimmed.is_empty() {
+                                break;
+                            }
+                            if !out.is_empty() {
+                                out.push(' ');
+                            }
+                            out.push_str(trimmed);
+                        }
+                        out
+                    })
+                    .filter(|s| !s.is_empty())
+            } else {
+                None
+            };
+
+            let display_title = if raw_target.trim().is_empty() {
+                "Citation".to_string()
+            } else {
+                format!("Citation {}", raw_target.trim())
+            };
+            self.modals.link_peek = Some(crate::app::types::LinkPeekState {
+                title: display_title,
+                raw_target,
+                description: None,
+                extract: extract.or_else(|| Some("citation text not found".to_string())),
+                is_loading: false,
+                anchor_x,
+                anchor_y,
+            });
+            self.input_mode = InputMode::LinkPeek;
             return;
         }
 
