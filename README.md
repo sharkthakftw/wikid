@@ -84,6 +84,7 @@ make install
 | **jump to top / bottom** | `g` / `G` | jump directly to article top / bottom |
 | **history back / forward** | `H` / `L` | navigate backward / forward in article page history |
 | **jump back / forward** | `ctrl-o` / `ctrl-i` | navigate backward / forward across intra-article jump history |
+| **set / jump mark** | `ctrl-m` / `'` + `a`–`z` | set a per-pane line mark (`ctrl-m`) or open marks modal & jump (`'`) |
 | **save to list** | `m` | save active article or item into custom list |
 | **view saved lists** | `M` | open custom lists & articles viewer |
 | **copy list as markdown** | `y` (in lists viewer) | copy the selected list as markdown (or the article's url) |
