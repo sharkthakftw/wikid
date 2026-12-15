@@ -417,27 +417,13 @@ impl App {
             return;
         }
 
-        if raw_target.starts_with("http://")
+        if title.starts_with("http://")
+            || title.starts_with("https://")
+            || title.starts_with("//")
+            || raw_target.starts_with("http://")
             || raw_target.starts_with("https://")
             || raw_target.starts_with("//")
         {
-            let desc = raw_target
-                .split("://")
-                .nth(1)
-                .unwrap_or(&raw_target)
-                .split('/')
-                .next()
-                .map(|s| s.to_string());
-            self.modals.link_peek = Some(crate::app::types::LinkPeekState {
-                title: "External Link".to_string(),
-                raw_target: raw_target.clone(),
-                description: desc,
-                extract: Some(raw_target),
-                is_loading: false,
-                anchor_x,
-                anchor_y,
-            });
-            self.input_mode = InputMode::LinkPeek;
             return;
         }
 

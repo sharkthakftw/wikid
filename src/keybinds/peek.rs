@@ -23,9 +23,17 @@ pub fn handle_link_peek_mode(app: &mut App, key: KeyEvent, term_height: u16) {
             app.select_prev_item(term_height);
         }
         KeyCode::Char('y') => {
-            let title = app.modals.link_peek.as_ref().map(|p| p.title.clone());
-            if let Some(title) = title {
-                app.copy_with_status("link", &crate::api::article_url(&title));
+            let copy_info = app.modals.link_peek.as_ref().map(|p| {
+                if p.title.starts_with("Citation") {
+                    ("citation", p.extract.clone().unwrap_or_default())
+                } else {
+                    ("link", crate::api::article_url(&p.title))
+                }
+            });
+            if let Some((label, text)) = copy_info
+                && !text.is_empty()
+            {
+                app.copy_with_status(label, &text);
             }
             app.close_link_peek();
         }
