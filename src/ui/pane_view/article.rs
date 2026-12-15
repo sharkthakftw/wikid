@@ -92,33 +92,24 @@ pub fn render_article_pane(
         .selected_link_idx
         .and_then(|idx| parsed_doc.links.get(idx));
 
-    let has_search_matches =
-        if !pane.search.matches.is_empty() && !pane.search.query.trim().is_empty() {
-            let first_match_idx = pane
-                .search
-                .matches
-                .partition_point(|m| m.line_idx < view_start);
-            first_match_idx < pane.search.matches.len()
-                && pane.search.matches[first_match_idx].line_idx < view_end
-        } else {
-            false
-        };
+    let matches = &pane.search.matches;
+    let mut match_ptr = if matches.is_empty() || pane.search.query.trim().is_empty() {
+        matches.len()
+    } else {
+        matches.partition_point(|m| m.line_idx < view_start)
+    };
+    let has_search_matches = matches
+        .get(match_ptr)
+        .is_some_and(|m| m.line_idx < view_end);
 
     let mut rendered_lines: Vec<Line<'_>> = Vec::with_capacity(view_len);
 
     let mut link_ptr = first_link_idx;
     let query_len = pane.search.query.to_lowercase().len();
-    let mut match_ptr = if has_search_matches {
-        pane.search
-            .matches
-            .partition_point(|m| m.line_idx < view_start)
-    } else {
-        0
-    };
     let selected_match = pane
         .search
         .selected_match_idx
-        .and_then(|idx| pane.search.matches.get(idx));
+        .and_then(|idx| matches.get(idx));
 
     for (local_idx, orig_line) in parsed_doc.lines[view_start..view_end].iter().enumerate() {
         let line_idx = view_start + local_idx;
@@ -155,8 +146,9 @@ pub fn render_article_pane(
         let needs_selected_link = selected_link
             .is_some_and(|l| l.span_indices.iter().any(|(l_idx, _)| *l_idx == line_idx));
         let needs_search = has_search_matches
-            && match_ptr < pane.search.matches.len()
-            && pane.search.matches[match_ptr].line_idx == line_idx;
+            && matches
+                .get(match_ptr)
+                .is_some_and(|m| m.line_idx == line_idx);
         let needs_selection = pane
             .selection
             .text_selection
@@ -228,10 +220,9 @@ pub fn render_article_pane(
 
         if has_search_matches {
             let mut line_matches = Vec::new();
-            while match_ptr < pane.search.matches.len()
-                && pane.search.matches[match_ptr].line_idx == line_idx
+            while let Some(m) = matches.get(match_ptr)
+                && m.line_idx == line_idx
             {
-                let m = &pane.search.matches[match_ptr];
                 let is_active = selected_match
                     .is_some_and(|sm| sm.line_idx == m.line_idx && sm.char_offset == m.char_offset);
                 let bg_color = if is_active {
