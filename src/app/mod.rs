@@ -40,6 +40,7 @@ pub struct ModalStateRegistry {
     pub link_peek: Option<crate::app::types::LinkPeekState>,
     pub confirm_action: Option<ConfirmAction>,
     pub help_scroll: usize,
+    pub help_scroll_max: std::cell::Cell<usize>,
 }
 
 pub struct Workspace {
@@ -142,6 +143,7 @@ impl App {
                 link_peek: None,
                 confirm_action: None,
                 help_scroll: 0,
+                help_scroll_max: std::cell::Cell::new(0),
             },
 
             user_data: UserDataStores {

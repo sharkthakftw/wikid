@@ -9,7 +9,7 @@ use ratatui::{
 };
 
 pub fn compute_help_modal_area(size: Rect) -> Rect {
-    centered_rect(70, 80, size)
+    centered_rect(75, 80, size)
 }
 
 fn render_more_indicator(f: &mut Frame, area: Rect) {
@@ -119,6 +119,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   q                   quit wikid"),
         ];
         let max = help_text.len().saturating_sub(inner.height as usize);
+        app.modals.help_scroll_max.set(max);
         let scroll = app.modals.help_scroll.min(max) as u16;
         f.render_widget(Paragraph::new(help_text).scroll((scroll, 0)), inner);
         if (scroll as usize) < max {
@@ -215,6 +216,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
 
         let longest = left_lines.len().max(right_lines.len());
         let max = longest.saturating_sub(cols[0].height as usize);
+        app.modals.help_scroll_max.set(max);
         let scroll = app.modals.help_scroll.min(max) as u16;
 
         f.render_widget(Paragraph::new(left_lines).scroll((scroll, 0)), cols[0]);
