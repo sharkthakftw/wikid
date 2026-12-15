@@ -173,7 +173,15 @@ pub fn render_article_pane(
             .is_some_and(|s| s.contains_line(line_idx));
 
         if !needs_underline && !needs_selected_link && !needs_search && !needs_selection {
-            rendered_lines.push(orig_line.clone());
+            let mut line = Line::from(
+                orig_line
+                    .spans
+                    .iter()
+                    .map(|span| Span::styled(span.content.as_ref(), span.style))
+                    .collect::<Vec<_>>(),
+            );
+            line.alignment = orig_line.alignment;
+            rendered_lines.push(line);
             continue;
         }
 

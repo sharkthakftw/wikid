@@ -334,6 +334,14 @@ pub fn render(f: &mut Frame, app: &mut App, area: Rect) {
     }
 
     let cache = ensure_tab_bar_cache(app, area.width);
-    let tab_bar_paragraph = Paragraph::new(cache.rendered_line.clone());
+    let line = Line::from(
+        cache
+            .rendered_line
+            .spans
+            .iter()
+            .map(|span| Span::styled(span.content.as_ref(), span.style))
+            .collect::<Vec<_>>(),
+    );
+    let tab_bar_paragraph = Paragraph::new(line);
     f.render_widget(tab_bar_paragraph, area);
 }
