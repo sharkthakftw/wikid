@@ -426,6 +426,7 @@ fn apply_span_highlights<'a>(
 
     let mut new_spans = Vec::with_capacity(spans.len() + intervals.len() * 2);
     let mut global_offset = 0;
+    let mut interval_idx = 0;
 
     for span in spans {
         let text = span.content.as_ref();
@@ -435,10 +436,12 @@ fn apply_span_highlights<'a>(
 
         let mut text_cursor = 0;
 
-        for &(m_start, m_end, highlight_style) in intervals {
-            if m_end <= span_start || m_start >= span_end {
-                continue;
-            }
+        while interval_idx < intervals.len() && intervals[interval_idx].1 <= span_start {
+            interval_idx += 1;
+        }
+        let mut current_interval = interval_idx;
+        while current_interval < intervals.len() && intervals[current_interval].0 < span_end {
+            let (m_start, m_end, highlight_style) = intervals[current_interval];
 
             let raw_rel_start = m_start.saturating_sub(span_start).max(text_cursor);
             let raw_rel_end = (m_end.saturating_sub(span_start)).min(span_len);
@@ -456,6 +459,10 @@ fn apply_span_highlights<'a>(
                 new_spans.push(sub_span(span, text_cursor, rel_match_end, highlight_style));
                 text_cursor = rel_match_end;
             }
+            if m_end <= span_end {
+                interval_idx = current_interval + 1;
+            }
+            current_interval += 1;
         }
 
         if text_cursor < span_len {
