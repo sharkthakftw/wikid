@@ -54,6 +54,19 @@ pub struct DailyFeedModalState {
     pub cache: std::cell::RefCell<DailyFeedCache>,
 }
 
+impl DailyFeedModalState {
+    pub(crate) fn reset_position(&mut self) {
+        self.cursor_idx = 0;
+        self.link_idx = 0;
+        self.scroll = 0;
+    }
+
+    pub(crate) fn select_otd_tab(&mut self, tab: OnThisDayTab) {
+        self.otd_tab = tab;
+        self.reset_position();
+    }
+}
+
 impl Default for DailyFeedModalState {
     fn default() -> Self {
         Self {

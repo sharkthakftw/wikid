@@ -120,9 +120,7 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Char('g') | KeyCode::Home => {
             if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
+                modal.reset_position();
             }
         }
         KeyCode::Char('G') | KeyCode::End => {
@@ -223,62 +221,29 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent) {
                 app.open_article(&target);
             }
         }
-        KeyCode::Char('1') if state.kind == DailyFeedKind::OnThisDay => {
+        KeyCode::Char(c) if state.kind == DailyFeedKind::OnThisDay => {
+            use OnThisDayTab::{Births, Deaths, Events, Holidays};
+            let tab = match c {
+                '1' => Events,
+                '2' => Births,
+                '3' => Deaths,
+                '4' => Holidays,
+                ']' => match state.otd_tab {
+                    Events => Births,
+                    Births => Deaths,
+                    Deaths => Holidays,
+                    Holidays => Events,
+                },
+                '[' => match state.otd_tab {
+                    Events => Holidays,
+                    Births => Events,
+                    Deaths => Births,
+                    Holidays => Deaths,
+                },
+                _ => return,
+            };
             if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = OnThisDayTab::Events;
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
-            }
-        }
-        KeyCode::Char('2') if state.kind == DailyFeedKind::OnThisDay => {
-            if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = OnThisDayTab::Births;
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
-            }
-        }
-        KeyCode::Char('3') if state.kind == DailyFeedKind::OnThisDay => {
-            if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = OnThisDayTab::Deaths;
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
-            }
-        }
-        KeyCode::Char('4') if state.kind == DailyFeedKind::OnThisDay => {
-            if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = OnThisDayTab::Holidays;
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
-            }
-        }
-        KeyCode::Char(']') if state.kind == DailyFeedKind::OnThisDay => {
-            if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = match modal.otd_tab {
-                    OnThisDayTab::Events => OnThisDayTab::Births,
-                    OnThisDayTab::Births => OnThisDayTab::Deaths,
-                    OnThisDayTab::Deaths => OnThisDayTab::Holidays,
-                    OnThisDayTab::Holidays => OnThisDayTab::Events,
-                };
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
-            }
-        }
-        KeyCode::Char('[') if state.kind == DailyFeedKind::OnThisDay => {
-            if let Some(modal) = &mut app.modals.daily_feed_modal {
-                modal.otd_tab = match modal.otd_tab {
-                    OnThisDayTab::Events => OnThisDayTab::Holidays,
-                    OnThisDayTab::Births => OnThisDayTab::Events,
-                    OnThisDayTab::Deaths => OnThisDayTab::Births,
-                    OnThisDayTab::Holidays => OnThisDayTab::Deaths,
-                };
-                modal.cursor_idx = 0;
-                modal.link_idx = 0;
-                modal.scroll = 0;
+                modal.select_otd_tab(tab);
             }
         }
         _ => {}

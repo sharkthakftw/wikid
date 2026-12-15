@@ -247,10 +247,7 @@ fn handle_modal_left_click(
                     crate::ui::modals::get_otd_tab_at(area, col, row, app.daily_feed.as_ref())
             {
                 if modal.otd_tab != tab {
-                    modal.otd_tab = tab;
-                    modal.cursor_idx = 0;
-                    modal.link_idx = 0;
-                    modal.scroll = 0;
+                    modal.select_otd_tab(tab);
                 }
                 return true;
             }
