@@ -358,8 +358,12 @@ impl App {
                     .map(|start_line| {
                         let mut out = String::new();
                         for line in parsed_doc.lines.iter().skip(start_line).take(6) {
-                            let text: String =
-                                line.spans.iter().map(|s| s.content.as_ref()).collect();
+                            let text: String = line
+                                .spans
+                                .iter()
+                                .filter(|s| !s.content.trim_start().starts_with('↗'))
+                                .map(|s| s.content.as_ref())
+                                .collect();
                             let trimmed = text.trim();
                             if trimmed.is_empty() {
                                 break;
@@ -369,7 +373,26 @@ impl App {
                             }
                             out.push_str(trimmed);
                         }
-                        out
+                        let mut cleaned = out.trim();
+                        if let Some(rest) = cleaned
+                            .find(". ")
+                            .and_then(|idx| {
+                                cleaned[..idx]
+                                    .bytes()
+                                    .all(|b| b.is_ascii_digit())
+                                    .then_some(&cleaned[idx + 2..])
+                            })
+                        {
+                            cleaned = rest.trim_start();
+                        }
+                        while let Some(rest) = cleaned.strip_prefix('^') {
+                            cleaned = rest.trim_start();
+                        }
+                        cleaned
+                            .split_whitespace()
+                            .filter(|w| !w.starts_with("http://") && !w.starts_with("https://"))
+                            .collect::<Vec<_>>()
+                            .join(" ")
                     })
                     .filter(|s| !s.is_empty())
             } else {
