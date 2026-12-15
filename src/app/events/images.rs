@@ -1,0 +1,61 @@
+use super::App;
+use crate::app::PaneContent;
+
+impl App {
+    pub(super) fn handle_image_loaded(&mut self, url: String, path: std::path::PathBuf) {
+        let resolved_proto =
+            crate::graphics::resolve_protocol(self.user_data.config.reader.image_protocol);
+        if resolved_proto.is_kitty() {
+            self.send_predecode_kitty_image(path.clone());
+        }
+        let mut to_decode = Vec::new();
+        for tab in &mut self.workspace.tabs {
+            for pane in &mut tab.panes {
+                pane.loaded_images.insert(url.clone(), path.clone());
+                if resolved_proto.is_halfblocks()
+                    && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+                {
+                    for img in &parsed_doc.images {
+                        if img.url == url
+                            && !pane.contains_halfblock(&url, img.width_cols, img.height_lines)
+                            && pane.pending_image_decodes.insert((
+                                url.clone(),
+                                img.width_cols,
+                                img.height_lines,
+                            ))
+                        {
+                            to_decode.push((
+                                url.clone(),
+                                path.clone(),
+                                img.width_cols,
+                                img.height_lines,
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        for (u, p, c, r) in to_decode {
+            self.send_decode_halfblock_image(u, p, c, r);
+        }
+    }
+
+    pub(super) fn handle_halfblock_image_decoded(
+        &mut self,
+        url: String,
+        cols: usize,
+        rows: usize,
+        lines: Vec<ratatui::text::Line<'static>>,
+    ) {
+        for tab in &mut self.workspace.tabs {
+            for pane in &mut tab.panes {
+                pane.pending_image_decodes
+                    .remove(&(url.clone(), cols, rows));
+                if pane.halfblock_cache.len() >= 50 {
+                    pane.halfblock_cache.clear();
+                }
+                pane.insert_halfblock(url.clone(), cols, rows, lines.clone());
+            }
+        }
+    }
+}
