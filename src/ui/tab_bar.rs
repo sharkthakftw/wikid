@@ -1,4 +1,4 @@
-use crate::app::{App, PaneContent};
+use crate::app::{App, PaneContent, Tab};
 use crate::theme;
 use ratatui::{
     Frame,
@@ -17,50 +17,57 @@ pub struct TabBarCache {
     pub visible_range: (usize, usize),
 }
 
-fn compute_tab_bar_key(app: &App, area_width: u16) -> u64 {
+#[derive(Hash)]
+enum TabTitleSource<'a> {
+    Loading {
+        title: Option<&'a str>,
+        spinner: &'static str,
+    },
+    Article {
+        title: &'a str,
+        has_audio: bool,
+        is_saved: bool,
+    },
+    Search(&'a str),
+    Error(&'a str),
+    Empty,
+    MissingPane,
+}
+
+fn tab_title_source<'a>(app: &App, tab: &'a Tab) -> TabTitleSource<'a> {
+    if let Some(pane) = tab.panes.iter().find(|pane| pane.is_loading) {
+        return TabTitleSource::Loading {
+            title: pane.loading_title.as_deref(),
+            spinner: crate::ui::current_spinner_frame(),
+        };
+    }
+    match tab.panes.get(tab.active_pane_idx).map(|pane| &pane.content) {
+        Some(PaneContent::ArticleText {
+            title, parsed_doc, ..
+        }) => TabTitleSource::Article {
+            title,
+            has_audio: parsed_doc.spoken_audio.is_some(),
+            is_saved: app.user_data.saved_lists.is_article_saved_anywhere(title),
+        },
+        Some(PaneContent::SearchResults { query, .. }) => TabTitleSource::Search(query),
+        Some(PaneContent::Error(error)) => TabTitleSource::Error(error),
+        Some(PaneContent::Empty) => TabTitleSource::Empty,
+        None => TabTitleSource::MissingPane,
+    }
+}
+
+fn compute_tab_bar_key(app: &App, area_width: u16, sources: &[TabTitleSource<'_>]) -> u64 {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     app.workspace.active_tab_idx.hash(&mut hasher);
     app.workspace.tabs.len().hash(&mut hasher);
     area_width.hash(&mut hasher);
     app.user_data.config.ui.icons.hash(&mut hasher);
 
-    for tab in &app.workspace.tabs {
+    for (tab, source) in app.workspace.tabs.iter().zip(sources) {
         tab.name.hash(&mut hasher);
         tab.active_pane_idx.hash(&mut hasher);
         tab.panes.len().hash(&mut hasher);
-
-        let loading_pane = tab.panes.iter().find(|p| p.is_loading);
-        if let Some(pane) = loading_pane {
-            true.hash(&mut hasher);
-            pane.loading_title.as_deref().hash(&mut hasher);
-            crate::ui::current_spinner_frame().hash(&mut hasher);
-        } else if let Some(pane) = tab.panes.get(tab.active_pane_idx) {
-            false.hash(&mut hasher);
-            match &pane.content {
-                PaneContent::ArticleText {
-                    title, parsed_doc, ..
-                } => {
-                    0u8.hash(&mut hasher);
-                    title.hash(&mut hasher);
-                    parsed_doc.spoken_audio.is_some().hash(&mut hasher);
-                    app.user_data
-                        .saved_lists
-                        .is_article_saved_anywhere(title)
-                        .hash(&mut hasher);
-                }
-                PaneContent::SearchResults { query, .. } => {
-                    1u8.hash(&mut hasher);
-                    query.hash(&mut hasher);
-                }
-                PaneContent::Error(e) => {
-                    2u8.hash(&mut hasher);
-                    e.hash(&mut hasher);
-                }
-                PaneContent::Empty => {
-                    3u8.hash(&mut hasher);
-                }
-            }
-        }
+        source.hash(&mut hasher);
     }
 
     hasher.finish()
@@ -112,78 +119,82 @@ fn build_tab_bar_line(
     (Line::from(tab_spans), (start_idx, end_idx))
 }
 
+fn format_tab_title(
+    source: &TabTitleSource<'_>,
+    tab: &Tab,
+    index: usize,
+    total_tabs: usize,
+    show_icons: bool,
+) -> String {
+    let (icon, raw_title, is_saved) = match source {
+        TabTitleSource::Loading { title, spinner } => (
+            *spinner,
+            title.unwrap_or("loading...").to_lowercase(),
+            false,
+        ),
+        TabTitleSource::Article {
+            title,
+            has_audio,
+            is_saved,
+        } => {
+            let icon = if show_icons {
+                if *has_audio { "󰎆" } else { "≡" }
+            } else if *has_audio {
+                "♪"
+            } else {
+                ""
+            };
+            (icon, title.to_lowercase(), *is_saved)
+        }
+        TabTitleSource::Search(query) => (
+            if show_icons { "󰍉" } else { "" },
+            format!("search: {}", query.to_lowercase()),
+            false,
+        ),
+        TabTitleSource::Error(_) => (
+            if show_icons { "󰅚" } else { "" },
+            "error".to_string(),
+            false,
+        ),
+        TabTitleSource::Empty | TabTitleSource::MissingPane => (
+            if show_icons { "󰋜" } else { "" },
+            tab.name.to_lowercase(),
+            false,
+        ),
+    };
+
+    let star = if is_saved {
+        if show_icons { " ★" } else { " *" }
+    } else {
+        ""
+    };
+
+    if icon.is_empty() {
+        if total_tabs > 1 {
+            format!("{} {}{}", index + 1, raw_title, star)
+        } else {
+            format!("{}{}", raw_title, star)
+        }
+    } else if total_tabs > 1 {
+        format!("{} {} {}{}", icon, index + 1, raw_title, star)
+    } else {
+        format!("{} {}{}", icon, raw_title, star)
+    }
+}
+
 pub fn compute_tab_titles(app: &App) -> Vec<String> {
     app.workspace
         .tabs
         .iter()
         .enumerate()
         .map(|(i, tab)| {
-            let loading_pane = tab.panes.iter().find(|p| p.is_loading);
-            let show_icons = app.user_data.config.ui.icons;
-            let (icon, raw_title, is_saved) = if let Some(pane) = loading_pane {
-                let title = pane
-                    .loading_title
-                    .as_deref()
-                    .unwrap_or("loading...")
-                    .to_lowercase();
-                (crate::ui::current_spinner_frame(), title, false)
-            } else if let Some(active_pane) = tab.panes.get(tab.active_pane_idx) {
-                match &active_pane.content {
-                    PaneContent::ArticleText {
-                        title, parsed_doc, ..
-                    } => {
-                        let saved = app.user_data.saved_lists.is_article_saved_anywhere(title);
-                        let has_audio = parsed_doc.spoken_audio.is_some();
-                        let icon_str = if show_icons {
-                            if has_audio { "󰎆" } else { "≡" }
-                        } else if has_audio {
-                            "♪"
-                        } else {
-                            ""
-                        };
-                        (icon_str, title.to_lowercase(), saved)
-                    }
-                    PaneContent::SearchResults { query, .. } => (
-                        if show_icons { "󰍉" } else { "" },
-                        format!("search: {}", query.to_lowercase()),
-                        false,
-                    ),
-                    PaneContent::Error(_) => (
-                        if show_icons { "󰅚" } else { "" },
-                        "error".to_string(),
-                        false,
-                    ),
-                    PaneContent::Empty => (
-                        if show_icons { "󰋜" } else { "" },
-                        tab.name.to_lowercase(),
-                        false,
-                    ),
-                }
-            } else {
-                (
-                    if show_icons { "󰋜" } else { "" },
-                    tab.name.to_lowercase(),
-                    false,
-                )
-            };
-
-            let star = if is_saved {
-                if show_icons { " ★" } else { " *" }
-            } else {
-                ""
-            };
-
-            if icon.is_empty() {
-                if app.workspace.tabs.len() > 1 {
-                    format!("{} {}{}", i + 1, raw_title, star)
-                } else {
-                    format!("{}{}", raw_title, star)
-                }
-            } else if app.workspace.tabs.len() > 1 {
-                format!("{} {} {}{}", icon, i + 1, raw_title, star)
-            } else {
-                format!("{} {}{}", icon, raw_title, star)
-            }
+            format_tab_title(
+                &tab_title_source(app, tab),
+                tab,
+                i,
+                app.workspace.tabs.len(),
+                app.user_data.config.ui.icons,
+            )
         })
         .collect()
 }
@@ -235,7 +246,13 @@ pub fn compute_visible_range(
 }
 
 fn ensure_tab_bar_cache(app: &mut App, area_width: u16) -> &TabBarCache {
-    let key = compute_tab_bar_key(app, area_width);
+    let sources: Vec<_> = app
+        .workspace
+        .tabs
+        .iter()
+        .map(|tab| tab_title_source(app, tab))
+        .collect();
+    let key = compute_tab_bar_key(app, area_width, &sources);
     let needs_update = app
         .workspace
         .tab_bar_cache
@@ -243,7 +260,22 @@ fn ensure_tab_bar_cache(app: &mut App, area_width: u16) -> &TabBarCache {
         .map(|c| c.key != key)
         .unwrap_or(true);
     if needs_update {
-        let tab_titles = compute_tab_titles(app);
+        let tab_titles: Vec<_> = app
+            .workspace
+            .tabs
+            .iter()
+            .zip(&sources)
+            .enumerate()
+            .map(|(i, (tab, source))| {
+                format_tab_title(
+                    source,
+                    tab,
+                    i,
+                    app.workspace.tabs.len(),
+                    app.user_data.config.ui.icons,
+                )
+            })
+            .collect();
         let active_idx = app
             .workspace
             .active_tab_idx
