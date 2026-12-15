@@ -190,9 +190,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                         None => parsed_doc.links.iter().position(|l| {
                             !l.is_citation()
                                 && !l.is_external()
-                                && l.span_indices.first().is_some_and(|&(line, _)| {
-                                    line >= scroll && line < scroll + 20
-                                })
+                                && l.span_indices
+                                    .first()
+                                    .is_some_and(|&(line, _)| line >= scroll && line < scroll + 20)
                         }),
                     };
 

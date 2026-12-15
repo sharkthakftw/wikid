@@ -352,63 +352,59 @@ impl App {
 
         if title.starts_with("#cite_note") || title.starts_with("cite_note") {
             let anchor = title.strip_prefix('#').unwrap_or(&title);
-            let extract = if let PaneContent::ArticleText { parsed_doc, .. } =
-                &self.active_pane().content
-            {
-                parsed_doc
-                    .reference_targets
-                    .get(anchor)
-                    .or_else(|| parsed_doc.reference_targets.get(&title))
-                    .copied()
-                    .or_else(|| {
-                        parsed_doc.reference_targets.iter().find_map(|(k, &line)| {
-                            (k == anchor || k.ends_with(anchor) || anchor.ends_with(k))
-                                .then_some(line)
+            let extract =
+                if let PaneContent::ArticleText { parsed_doc, .. } = &self.active_pane().content {
+                    parsed_doc
+                        .reference_targets
+                        .get(anchor)
+                        .or_else(|| parsed_doc.reference_targets.get(&title))
+                        .copied()
+                        .or_else(|| {
+                            parsed_doc.reference_targets.iter().find_map(|(k, &line)| {
+                                (k == anchor || k.ends_with(anchor) || anchor.ends_with(k))
+                                    .then_some(line)
+                            })
                         })
-                    })
-                    .map(|start_line| {
-                        let mut out = String::new();
-                        for line in parsed_doc.lines.iter().skip(start_line).take(6) {
-                            let text: String = line
-                                .spans
-                                .iter()
-                                .filter(|s| !s.content.trim_start().starts_with('↗'))
-                                .map(|s| s.content.as_ref())
-                                .collect();
-                            let trimmed = text.trim();
-                            if trimmed.is_empty() {
-                                break;
+                        .map(|start_line| {
+                            let mut out = String::new();
+                            for line in parsed_doc.lines.iter().skip(start_line).take(6) {
+                                let text: String = line
+                                    .spans
+                                    .iter()
+                                    .filter(|s| !s.content.trim_start().starts_with('↗'))
+                                    .map(|s| s.content.as_ref())
+                                    .collect();
+                                let trimmed = text.trim();
+                                if trimmed.is_empty() {
+                                    break;
+                                }
+                                if !out.is_empty() {
+                                    out.push(' ');
+                                }
+                                out.push_str(trimmed);
                             }
-                            if !out.is_empty() {
-                                out.push(' ');
-                            }
-                            out.push_str(trimmed);
-                        }
-                        let mut cleaned = out.trim();
-                        if let Some(rest) = cleaned
-                            .find(". ")
-                            .and_then(|idx| {
+                            let mut cleaned = out.trim();
+                            if let Some(rest) = cleaned.find(". ").and_then(|idx| {
                                 cleaned[..idx]
                                     .bytes()
                                     .all(|b| b.is_ascii_digit())
                                     .then_some(&cleaned[idx + 2..])
-                            })
-                        {
-                            cleaned = rest.trim_start();
-                        }
-                        while let Some(rest) = cleaned.strip_prefix('^') {
-                            cleaned = rest.trim_start();
-                        }
-                        cleaned
-                            .split_whitespace()
-                            .filter(|w| !w.starts_with("http://") && !w.starts_with("https://"))
-                            .collect::<Vec<_>>()
-                            .join(" ")
-                    })
-                    .filter(|s| !s.is_empty())
-            } else {
-                None
-            };
+                            }) {
+                                cleaned = rest.trim_start();
+                            }
+                            while let Some(rest) = cleaned.strip_prefix('^') {
+                                cleaned = rest.trim_start();
+                            }
+                            cleaned
+                                .split_whitespace()
+                                .filter(|w| !w.starts_with("http://") && !w.starts_with("https://"))
+                                .collect::<Vec<_>>()
+                                .join(" ")
+                        })
+                        .filter(|s| !s.is_empty())
+                } else {
+                    None
+                };
 
             let display_title = if raw_target.trim().is_empty() {
                 "Citation".to_string()

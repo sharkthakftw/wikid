@@ -69,13 +69,22 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
                 };
 
                 Line::from(vec![
-                    Span::styled(format!(" {}: ", k), Style::default().fg(theme::YELLOW).bold()),
-                    Span::styled(format!("{} ", line_idx + 1), Style::default().fg(theme::TEAL)),
+                    Span::styled(
+                        format!(" {}: ", k),
+                        Style::default().fg(theme::YELLOW).bold(),
+                    ),
+                    Span::styled(
+                        format!("{} ", line_idx + 1),
+                        Style::default().fg(theme::TEAL),
+                    ),
                     Span::styled(preview, Style::default().fg(theme::FG)),
                 ])
             })
             .collect()
     };
 
-    f.render_widget(Paragraph::new(lines).style(Style::default().bg(theme::BG)), inner);
+    f.render_widget(
+        Paragraph::new(lines).style(Style::default().bg(theme::BG)),
+        inner,
+    );
 }
