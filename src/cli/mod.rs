@@ -34,6 +34,23 @@ fn has_flag(args: &[String], long: &str, short: &str) -> bool {
     args.iter().any(|a| a == long || a == short)
 }
 
+fn parse_title_args(command: &str, args: &[String]) -> (String, bool) {
+    let mut words = Vec::new();
+    let mut json = false;
+    for arg in args {
+        match arg.as_str() {
+            "--json" | "-j" => json = true,
+            word => words.push(word),
+        }
+    }
+    if words.is_empty() {
+        eprintln!("Error: '{command}' requires an article title");
+        eprintln!("Usage: wikid {command} [OPTIONS] <title>");
+        std::process::exit(1);
+    }
+    (words.join(" "), json)
+}
+
 pub fn parse_args(args: &[String]) -> Option<CliCommand> {
     if args.is_empty() {
         return None;
@@ -55,54 +72,12 @@ pub fn parse_args(args: &[String]) -> Option<CliCommand> {
             Some(CliCommand::Random(RandomArgs { json, full }))
         }
         "summary" => {
-            let mut title_words = Vec::new();
-            let mut json = false;
-            let mut i = 1;
-            while i < args.len() {
-                match args[i].as_str() {
-                    "--json" | "-j" => {
-                        json = true;
-                    }
-                    other => {
-                        title_words.push(other.to_string());
-                    }
-                }
-                i += 1;
-            }
-            if title_words.is_empty() {
-                eprintln!("Error: 'summary' requires an article title");
-                eprintln!("Usage: wikid summary [OPTIONS] <title>");
-                std::process::exit(1);
-            }
-            Some(CliCommand::Summary(SummaryArgs {
-                title: title_words.join(" "),
-                json,
-            }))
+            let (title, json) = parse_title_args(first, &args[1..]);
+            Some(CliCommand::Summary(SummaryArgs { title, json }))
         }
         "category" => {
-            let mut title_words = Vec::new();
-            let mut json = false;
-            let mut i = 1;
-            while i < args.len() {
-                match args[i].as_str() {
-                    "--json" | "-j" => {
-                        json = true;
-                    }
-                    other => {
-                        title_words.push(other.to_string());
-                    }
-                }
-                i += 1;
-            }
-            if title_words.is_empty() {
-                eprintln!("Error: 'category' requires an article title");
-                eprintln!("Usage: wikid category [OPTIONS] <title>");
-                std::process::exit(1);
-            }
-            Some(CliCommand::Category(CategoryArgs {
-                title: title_words.join(" "),
-                json,
-            }))
+            let (title, json) = parse_title_args(first, &args[1..]);
+            Some(CliCommand::Category(CategoryArgs { title, json }))
         }
         "search" => {
             let mut query_words = Vec::new();
