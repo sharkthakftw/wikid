@@ -335,11 +335,14 @@ impl App {
         anchor_x: u16,
         anchor_y: u16,
     ) {
-        if title.starts_with("#cite_note")
-            || title.starts_with("#cite_ref")
-            || title.starts_with("cite_note")
+        if title.starts_with("#cite_ref")
             || title.starts_with("cite_ref")
+            || raw_target.trim() == "^"
         {
+            return;
+        }
+
+        if title.starts_with("#cite_note") || title.starts_with("cite_note") {
             let anchor = title.strip_prefix('#').unwrap_or(&title);
             let extract = if let PaneContent::ArticleText { parsed_doc, .. } =
                 &self.active_pane().content
