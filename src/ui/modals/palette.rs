@@ -103,8 +103,8 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
             }
 
             if let Some(shortcut) = cmd.shortcut {
-                let current_len = 3 + cmd.label.chars().count();
-                let shortcut_len = shortcut.chars().count();
+                let current_len = 3 + crate::ui::display_width(cmd.label);
+                let shortcut_len = crate::ui::display_width(shortcut);
                 if inner_width > current_len + shortcut_len + 2 {
                     let pad = inner_width - current_len - shortcut_len - 1;
                     item_spans.push(Span::raw(" ".repeat(pad)));

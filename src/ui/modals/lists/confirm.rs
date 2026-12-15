@@ -37,12 +37,14 @@ pub fn get_confirm_button_at(app: &App, area: Rect, col: u16, row: u16) -> Optio
     let yes_str = format!("[y] {}", action_str);
     let no_str = "[esc] cancel";
     let gap = "          ";
-    let total_len = yes_str.len() + gap.len() + no_str.len();
+    let total_width = crate::ui::display_width(&yes_str)
+        + crate::ui::display_width(gap)
+        + crate::ui::display_width(no_str);
     let inner_width = (area.width.saturating_sub(2)) as usize;
-    let start_x = area.x + 1 + (inner_width.saturating_sub(total_len) / 2) as u16;
-    let yes_end_x = start_x + yes_str.len() as u16;
-    let no_start_x = yes_end_x + gap.len() as u16;
-    let no_end_x = no_start_x + no_str.len() as u16;
+    let start_x = area.x + 1 + (inner_width.saturating_sub(total_width) / 2) as u16;
+    let yes_end_x = start_x + crate::ui::display_width(&yes_str) as u16;
+    let no_start_x = yes_end_x + crate::ui::display_width(gap) as u16;
+    let no_end_x = no_start_x + crate::ui::display_width(no_str) as u16;
 
     if col >= start_x && col < yes_end_x {
         Some('y')
@@ -105,9 +107,8 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
     let inner_width = (area.width.saturating_sub(2)) as usize;
     let truncate_title = |title: &str| -> String {
         let max_len = inner_width.saturating_sub(15).max(10);
-        if title.chars().count() > max_len {
-            let truncated: String = title.chars().take(max_len).collect();
-            format!("{}…", truncated)
+        if crate::ui::display_width(title) > max_len {
+            format!("{}…", crate::ui::truncate_prefix_to_width(title, max_len))
         } else {
             title.to_string()
         }
@@ -138,7 +139,7 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
         ),
         Some(crate::app::ConfirmAction::ResetFeed) => {
             let detail_text = "all category scores and preferences will be cleared";
-            let detail_lines = if inner_width < detail_text.chars().count() {
+            let detail_lines = if inner_width < crate::ui::display_width(detail_text) {
                 crate::ui::pane_view::search::wrap_text(detail_text, inner_width)
                     .into_iter()
                     .map(|l| Line::from(Span::styled(l, Style::default().fg(theme::GREY))))

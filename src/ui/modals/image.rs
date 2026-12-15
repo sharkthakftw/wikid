@@ -53,10 +53,12 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
         .filter(|s| !s.trim().is_empty())
         .unwrap_or(filename);
 
-    let max_title_len = (area.width as usize).saturating_sub(12);
-    let display_title = if title.chars().count() > max_title_len {
-        let t: String = title.chars().take(max_title_len).collect();
-        format!("{}…", t)
+    let max_title_width = (area.width as usize).saturating_sub(12);
+    let display_title = if crate::ui::display_width(title) > max_title_width {
+        format!(
+            "{}…",
+            crate::ui::truncate_prefix_to_width(title, max_title_width)
+        )
     } else {
         title.to_string()
     };

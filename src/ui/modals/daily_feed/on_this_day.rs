@@ -133,7 +133,7 @@ pub fn render_on_this_day_modal(
                     None => ("Holiday".to_string(), String::new()),
                 };
                 let badge_prefix = format!("[ {} ] {}", year_str, elapsed_str);
-                let badge_len = badge_prefix.chars().count();
+                let badge_len = crate::ui::display_width(&badge_prefix);
                 let text_w = avail_w.saturating_sub(badge_len + 3);
                 let wrapped = wrap_story_spans(&parsed.chunks, text_w + 3);
 
@@ -258,7 +258,7 @@ pub fn render_on_this_day_modal(
                 0
             };
             let badge_prefix = format!("[ {} ] {}", item.year_str, item.elapsed_str);
-            let badge_len = badge_prefix.chars().count();
+            let badge_len = crate::ui::display_width(&badge_prefix);
 
             for (line_idx, line_words) in item.wrapped_lines.iter().enumerate() {
                 let mut spans = Vec::new();
@@ -332,7 +332,7 @@ pub fn get_otd_tab_at(
         if i > 0 {
             current_x += 3;
         }
-        let tab_len = format!("[{}] {} ({})", num, label, count).chars().count() as u16;
+        let tab_len = crate::ui::display_width(&format!("[{}] {} ({})", num, label, count)) as u16;
         if col >= current_x && col < current_x + tab_len {
             return Some(tab_type);
         }

@@ -1,7 +1,16 @@
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
+pub fn display_width(s: &str) -> usize {
+    UnicodeWidthStr::width(s)
+}
+
 pub fn truncate_to_width(s: &str, max_width: usize) -> String {
     truncate_with_ellipsis(s, max_width, "...")
+}
+
+pub fn truncate_prefix_to_width(s: &str, max_width: usize) -> &str {
+    let byte_end = take_width_bytes(s, max_width);
+    &s[..byte_end]
 }
 
 fn take_width_bytes(s: &str, max_width: usize) -> usize {

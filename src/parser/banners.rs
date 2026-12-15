@@ -1,5 +1,6 @@
 use crate::theme;
 use ratatui::style::Color;
+use unicode_width::UnicodeWidthStr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BannerType {
@@ -171,8 +172,8 @@ pub(crate) fn render_ambox_banner(
 
     let box_width = max_width.saturating_sub(side_margin * 2).max(20);
     let header_str = format!("─ ⚠️ {} ", label);
-    let header_chars = header_str.chars().count();
-    let fill_top = box_width.saturating_sub(2 + header_chars);
+    let header_width = UnicodeWidthStr::width(header_str.as_str());
+    let fill_top = box_width.saturating_sub(2 + header_width);
 
     let border_style = ratatui::style::Style::default().fg(color);
     let text_style = ratatui::style::Style::default().fg(theme::FG);
@@ -186,7 +187,7 @@ pub(crate) fn render_ambox_banner(
 
     let inner_width = box_width.saturating_sub(4).max(10);
     let banner_line = |text: String| {
-        let padding = inner_width.saturating_sub(text.chars().count());
+        let padding = inner_width.saturating_sub(UnicodeWidthStr::width(text.as_str()));
         Line::from(vec![
             Span::raw(left_padding.clone()),
             Span::styled("│ ", border_style),
@@ -200,7 +201,9 @@ pub(crate) fn render_ambox_banner(
     for word in final_message.split_whitespace() {
         if current_line.is_empty() {
             current_line.push_str(word);
-        } else if current_line.chars().count() + 1 + word.chars().count() <= inner_width {
+        } else if UnicodeWidthStr::width(current_line.as_str()) + 1 + UnicodeWidthStr::width(word)
+            <= inner_width
+        {
             current_line.push(' ');
             current_line.push_str(word);
         } else {

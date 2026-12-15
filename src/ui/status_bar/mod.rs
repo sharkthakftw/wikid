@@ -29,7 +29,7 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
             .bg(badge_color)
             .add_modifier(Modifier::BOLD),
     )];
-    let left_width = badge_text.chars().count() as u16 + 2;
+    let left_width = (crate::ui::display_width(badge_text) + 2) as u16;
 
     let right_text = get_right_segment(active_pane);
     let right_spans = vec![Span::styled(
@@ -38,7 +38,7 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
             .fg(theme::GREY)
             .add_modifier(Modifier::ITALIC),
     )];
-    let right_width = right_text.chars().count() as u16 + 3;
+    let right_width = (crate::ui::display_width(&right_text) + 3) as u16;
 
     let center_width = (area.width as usize).saturating_sub((left_width + right_width) as usize);
 

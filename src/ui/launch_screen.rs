@@ -85,7 +85,7 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
 
     lines.push(Line::from(""));
     let quote = QUOTES[app.launch_quote_idx % QUOTES.len()];
-    let quote_len = quote.chars().count();
+    let quote_len = crate::ui::display_width(quote);
     if inner_width >= quote_len {
         lines.push(center_styled(
             quote,

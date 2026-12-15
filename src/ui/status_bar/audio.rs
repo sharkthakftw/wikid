@@ -50,7 +50,7 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     );
 
     let label = format!("{} / {}", elapsed_str, total_str);
-    let min_bar_width = label.chars().count() + 8;
+    let min_bar_width = crate::ui::display_width(&label) + 8;
 
     let hint = if is_buffering {
         "[buffering... · A stop]".to_string()
@@ -78,12 +78,11 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     };
 
     let display_title = if title_budget > 0 && !raw_title.is_empty() {
-        if raw_title.chars().count() > title_budget {
-            let truncated: String = raw_title
-                .chars()
-                .take(title_budget.saturating_sub(1))
-                .collect();
-            Some(format!("{}…", truncated))
+        if crate::ui::display_width(raw_title) > title_budget {
+            Some(format!(
+                "{}…",
+                crate::ui::truncate_prefix_to_width(raw_title, title_budget.saturating_sub(1))
+            ))
         } else {
             Some(raw_title.to_string())
         }
@@ -91,7 +90,9 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         None
     };
 
-    let title_len = display_title.as_ref().map_or(0, |t| t.chars().count() + 2);
+    let title_len = display_title
+        .as_ref()
+        .map_or(0, |title| crate::ui::display_width(title) + 2);
 
     let sleep_badge = if let Some(rem) = app.audio_player.remaining_sleep_timer_secs() {
         let time_str = if rem >= 3600 {
@@ -110,20 +111,31 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         None
     };
 
-    let raw_sleep_len = sleep_badge.as_ref().map_or(0, |s| s.chars().count());
+    let raw_sleep_len = sleep_badge
+        .as_ref()
+        .map_or(0, |badge| crate::ui::display_width(badge));
     let show_sleep = sleep_badge.is_some()
-        && available_width >= icon.chars().count() + min_bar_width + raw_sleep_len;
+        && available_width >= crate::ui::display_width(icon) + min_bar_width + raw_sleep_len;
     let sleep_len = if show_sleep { raw_sleep_len } else { 0 };
 
     let show_hint = available_width
-        > icon.chars().count() + title_len + min_bar_width + sleep_len + hint.len() + 4;
-    let hint_len = if show_hint { hint.len() + 2 } else { 0 };
+        > crate::ui::display_width(icon)
+            + title_len
+            + min_bar_width
+            + sleep_len
+            + crate::ui::display_width(&hint)
+            + 4;
+    let hint_len = if show_hint {
+        crate::ui::display_width(&hint) + 2
+    } else {
+        0
+    };
 
     let bar_width = available_width
-        .saturating_sub(icon.chars().count() + title_len + sleep_len + hint_len + 2)
+        .saturating_sub(crate::ui::display_width(icon) + title_len + sleep_len + hint_len + 2)
         .clamp(min_bar_width, 36);
 
-    let pad_total = bar_width.saturating_sub(label.chars().count());
+    let pad_total = bar_width.saturating_sub(crate::ui::display_width(&label));
     let pad_left = pad_total / 2;
     let pad_right = pad_total.saturating_sub(pad_left);
     let bar_text = format!("{}{}{}", " ".repeat(pad_left), label, " ".repeat(pad_right));

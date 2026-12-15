@@ -95,9 +95,14 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
     .alignment(Alignment::Center);
 
     let max_url_len = (inner.width as usize).saturating_sub(3);
-    let url_display = if qr_state.full_url.chars().count() > inner.width as usize {
-        let truncated: String = qr_state.full_url.chars().take(max_url_len).collect();
-        format!("{}…", truncated)
+    let url_display = if crate::ui::display_width(&qr_state.full_url) > inner.width as usize {
+        format!(
+            "{}…",
+            crate::ui::truncate_prefix_to_width(
+                &qr_state.full_url,
+                max_url_len.min(inner.width as usize),
+            )
+        )
     } else {
         qr_state.full_url.clone()
     };

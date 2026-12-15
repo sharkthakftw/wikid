@@ -166,7 +166,7 @@ pub fn wrap_story_spans(chunks: &[StyledChunk], max_width: usize) -> Vec<Vec<(St
         for ch in chunk.text.chars() {
             if ch == ' ' {
                 if !word.is_empty() {
-                    let word_len = word.chars().count();
+                    let word_len = crate::ui::display_width(&word);
                     if current_line_len + word_len > target_width && current_line_len > 0 {
                         lines.push(current_line);
                         current_line = Vec::new();
@@ -185,7 +185,7 @@ pub fn wrap_story_spans(chunks: &[StyledChunk], max_width: usize) -> Vec<Vec<(St
             }
         }
         if !word.is_empty() {
-            let word_len = word.chars().count();
+            let word_len = crate::ui::display_width(&word);
             if current_line_len + word_len > target_width && current_line_len > 0 {
                 lines.push(current_line);
                 current_line = Vec::new();

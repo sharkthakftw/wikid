@@ -10,15 +10,15 @@ use ratatui::{
 
 pub fn compute_link_peek_area(peek: &crate::app::types::LinkPeekState, size: Rect) -> Rect {
     let max_w = size.width.saturating_sub(4).clamp(34, 68);
-    let title_chars = peek.title.chars().count();
-    let desc_chars = peek
+    let title_width = crate::ui::display_width(&peek.title);
+    let desc_width = peek
         .description
         .as_ref()
-        .map(|d| d.chars().count())
+        .map(|description| crate::ui::display_width(description))
         .unwrap_or(0);
 
     let (width, height) = if peek.is_loading {
-        let w = ((title_chars + 6) as u16).max(34).min(max_w);
+        let w = ((title_width + 6) as u16).max(34).min(max_w);
         (w, 4u16)
     } else {
         let has_desc = peek
@@ -28,18 +28,18 @@ pub fn compute_link_peek_area(peek: &crate::app::types::LinkPeekState, size: Rec
         let desc_lines = if has_desc { 1usize } else { 0usize };
 
         let candidate_w = if let Some(extract) = &peek.extract {
-            let total_chars = extract.chars().count();
-            if total_chars < 70 {
-                ((total_chars as u16 + 4)
-                    .max(title_chars as u16 + 6)
-                    .max(desc_chars as u16 + 4))
+            let total_width = crate::ui::display_width(extract);
+            if total_width < 70 {
+                ((total_width as u16 + 4)
+                    .max(title_width as u16 + 6)
+                    .max(desc_width as u16 + 4))
                 .max(34)
                 .min(max_w)
             } else {
                 max_w
             }
         } else {
-            ((title_chars as u16 + 6).max(desc_chars as u16 + 4))
+            ((title_width as u16 + 6).max(desc_width as u16 + 4))
                 .max(34)
                 .min(max_w)
         };
@@ -82,10 +82,12 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
     let area = compute_link_peek_area(peek, size);
     f.render_widget(Clear, area);
 
-    let max_title_chars = (area.width as usize).saturating_sub(6);
-    let display_title = if peek.title.chars().count() > max_title_chars {
-        let truncated: String = peek.title.chars().take(max_title_chars).collect();
-        format!("{}…", truncated)
+    let max_title_width = (area.width as usize).saturating_sub(6);
+    let display_title = if crate::ui::display_width(&peek.title) > max_title_width {
+        format!(
+            "{}…",
+            crate::ui::truncate_prefix_to_width(&peek.title, max_title_width)
+        )
     } else {
         peek.title.clone()
     };
@@ -133,9 +135,11 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
             && !desc.trim().is_empty()
         {
             let max_desc = inner.width as usize;
-            let desc_text = if desc.chars().count() > max_desc {
-                let d: String = desc.chars().take(max_desc.saturating_sub(1)).collect();
-                format!("{}…", d)
+            let desc_text = if crate::ui::display_width(desc) > max_desc {
+                format!(
+                    "{}…",
+                    crate::ui::truncate_prefix_to_width(desc, max_desc.saturating_sub(1))
+                )
             } else {
                 desc.clone()
             };
@@ -151,7 +155,8 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
                 let wrapped = crate::ui::wrap_text(extract, inner.width as usize);
                 for (idx, w_line) in wrapped.into_iter().take(max_extract_rows).enumerate() {
                     let text = if idx == max_extract_rows - 1
-                        && extract.len() > w_line.len() * max_extract_rows
+                        && crate::ui::display_width(extract)
+                            > crate::ui::display_width(&w_line) * max_extract_rows
                     {
                         if w_line.ends_with('.') || w_line.ends_with('…') {
                             w_line

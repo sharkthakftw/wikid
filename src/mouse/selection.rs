@@ -27,11 +27,21 @@ pub fn get_char_coord_in_article_pane(
     let line_idx = pane.scroll_offset + line_offset;
     let line_idx = line_idx.min(parsed_doc.lines.len().saturating_sub(1));
 
-    let char_col = if col < inner_x {
-        0
-    } else {
-        (col - inner_x) as usize
-    };
+    let target_x = (col.saturating_sub(inner_x)) as usize;
+    let mut display_x = 0;
+    let mut char_col = 0;
+    if let Some(line) = parsed_doc.lines.get(line_idx) {
+        for span in &line.spans {
+            for character in span.content.chars() {
+                let width = unicode_width::UnicodeWidthChar::width(character).unwrap_or(0);
+                if target_x < display_x + width {
+                    return Some((line_idx, char_col));
+                }
+                display_x += width;
+                char_col += 1;
+            }
+        }
+    }
 
     Some((line_idx, char_col))
 }

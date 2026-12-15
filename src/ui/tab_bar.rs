@@ -214,13 +214,13 @@ pub fn compute_visible_range(
 
     let mut start_idx = active_idx;
     let mut end_idx = active_idx;
-    let mut current_width = tab_titles[active_idx].chars().count() + 4;
+    let mut current_width = crate::ui::display_width(&tab_titles[active_idx]) + 4;
 
     loop {
         let mut expanded = false;
 
         if end_idx + 1 < total_tabs {
-            let next_w = tab_titles[end_idx + 1].chars().count() + 4;
+            let next_w = crate::ui::display_width(&tab_titles[end_idx + 1]) + 4;
             if current_width + next_w <= max_available_width {
                 end_idx += 1;
                 current_width += next_w;
@@ -229,7 +229,7 @@ pub fn compute_visible_range(
         }
 
         if start_idx > 0 {
-            let prev_w = tab_titles[start_idx - 1].chars().count() + 4;
+            let prev_w = crate::ui::display_width(&tab_titles[start_idx - 1]) + 4;
             if current_width + prev_w <= max_available_width {
                 start_idx -= 1;
                 current_width += prev_w;
@@ -314,7 +314,7 @@ pub fn get_tab_at_col(app: &mut App, area_width: u16, target_col: u16) -> Option
         .take(end_idx + 1)
         .skip(start_idx)
     {
-        let tab_width = (title.chars().count() + 2) as u16;
+        let tab_width = (crate::ui::display_width(title) + 2) as u16;
         if target_col >= col && target_col < col + tab_width {
             return Some(i);
         }

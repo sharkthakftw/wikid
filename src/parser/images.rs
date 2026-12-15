@@ -2,6 +2,7 @@ use crate::parser::types::{ImageBlock, ParsedDocument, ParserContext};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use tl::{HTMLTag, Parser};
+use unicode_width::UnicodeWidthStr;
 
 pub(crate) fn render_image_node(
     tag: &HTMLTag,
@@ -45,8 +46,9 @@ pub(crate) fn render_image_node(
             format!("└{}┘", "─".repeat(inner_width))
         } else if r == rows / 2 {
             let label = " 🖼 [image] ";
-            if inner_width >= label.chars().count() {
-                let pad = inner_width - label.chars().count();
+            let label_width = UnicodeWidthStr::width(label);
+            if inner_width >= label_width {
+                let pad = inner_width - label_width;
                 let left_pad = pad / 2;
                 let right_pad = pad - left_pad;
                 format!(

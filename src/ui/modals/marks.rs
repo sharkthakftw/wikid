@@ -56,7 +56,7 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
             .enumerate()
             .map(|(idx, (k, line_idx))| {
                 let prefix = format!(" {}: {} ", k, line_idx + 1);
-                let avail = max_line_w.saturating_sub(prefix.chars().count());
+                let avail = max_line_w.saturating_sub(crate::ui::display_width(&prefix));
                 let preview = if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
                     parsed_doc
                         .lines

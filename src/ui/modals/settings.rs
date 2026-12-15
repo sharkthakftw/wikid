@@ -219,7 +219,7 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
             }
         };
 
-        let pad_len = 34_usize.saturating_sub(label.len());
+        let pad_len = 34_usize.saturating_sub(crate::ui::display_width(label));
         let dots = ".".repeat(pad_len.max(2));
 
         lines.push(Line::from(vec![

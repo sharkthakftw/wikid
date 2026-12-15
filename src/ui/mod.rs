@@ -6,7 +6,9 @@ pub mod status_bar;
 pub mod tab_bar;
 pub mod utils;
 
-pub use utils::{truncate_to_width, truncate_with_ellipsis, wrap_text};
+pub use utils::{
+    display_width, truncate_prefix_to_width, truncate_to_width, truncate_with_ellipsis, wrap_text,
+};
 
 use crate::app::{App, InputMode};
 use ratatui::{
