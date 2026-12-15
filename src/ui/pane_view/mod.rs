@@ -4,7 +4,8 @@ pub mod search;
 
 pub use article::{get_image_at_coord, get_link_at_coord};
 pub use search::{
-    compute_search_result_lines_count, count_wrapped_lines, get_search_result_at_line, wrap_text,
+    compute_search_result_lines_count, count_wrapped_lines, get_search_result_at_line,
+    search_result_line_range, wrap_text,
 };
 
 use crate::app::{App, PaneContent};
@@ -52,7 +53,13 @@ fn render_pane_at(
     rect: Rect,
     is_active: bool,
 ) {
-    let content_width = if app.workspace.zen_mode {
+    let is_search_results = matches!(
+        app.workspace.tabs[tab_idx].panes[pane_idx].content,
+        PaneContent::SearchResults { .. }
+    );
+    let content_width = if is_search_results {
+        rect.width.saturating_sub(4) as usize
+    } else if app.workspace.zen_mode {
         rect.width.saturating_sub(2) as usize
     } else {
         rect.width.saturating_sub(4) as usize

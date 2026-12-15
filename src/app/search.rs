@@ -1,4 +1,4 @@
-use crate::api::{NetworkCommand, SearchResultItem};
+use crate::api::NetworkCommand;
 use crate::app::App;
 use crate::app::pane::{Pane, PaneContent};
 
@@ -237,24 +237,6 @@ impl App {
         self.move_search_cursor_end();
     }
 
-    pub(crate) fn search_result_line_range(
-        items: &[SearchResultItem],
-        selected_idx: usize,
-    ) -> (usize, usize) {
-        let start = items
-            .iter()
-            .take(selected_idx)
-            .map(|item| 2 + usize::from(!item.snippet.is_empty()))
-            .sum();
-
-        let end = if let Some(item) = items.get(selected_idx) {
-            start + 2 + usize::from(!item.snippet.is_empty())
-        } else {
-            start
-        };
-        (start, end)
-    }
-
     pub(crate) fn keep_search_selection_visible(
         pane: &mut crate::app::pane::Pane,
         term_height: u16,
@@ -266,8 +248,11 @@ impl App {
             return;
         }
 
-        let (selected_start, selected_end) =
-            Self::search_result_line_range(items, pane.selected_idx);
+        let (selected_start, selected_end) = crate::ui::pane_view::search_result_line_range(
+            items,
+            pane.selected_idx,
+            pane.viewport_width,
+        );
         let viewport_height = if pane.viewport_height > 0 {
             pane.viewport_height
         } else {

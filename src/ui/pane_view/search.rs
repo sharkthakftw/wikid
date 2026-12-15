@@ -57,6 +57,7 @@ pub fn compute_search_result_lines_count(
     selected_idx: usize,
     inner_width: usize,
 ) -> Vec<usize> {
+    let inner_width = inner_width.max(20);
     items
         .iter()
         .enumerate()
@@ -67,13 +68,26 @@ pub fn compute_search_result_lines_count(
                 } else {
                     inner_width.saturating_sub(4).max(10)
                 };
-                count_wrapped_lines(&item.snippet, wrap_w)
+                count_wrapped_lines(&item.snippet.to_lowercase(), wrap_w)
             } else {
                 0
             };
             1 + snippet_lines + 1
         })
         .collect()
+}
+
+pub fn search_result_line_range(
+    items: &[SearchResultItem],
+    selected_idx: usize,
+    inner_width: usize,
+) -> (usize, usize) {
+    let counts = compute_search_result_lines_count(items, selected_idx, inner_width);
+    let start = counts.iter().take(selected_idx).sum();
+    let end = counts
+        .get(selected_idx)
+        .map_or(start, |count| start + count);
+    (start, end)
 }
 
 pub fn get_search_result_at_line(
