@@ -3,6 +3,18 @@ use crate::app::pane::Pane;
 use crate::app::tab::Tab;
 use crate::layout::SplitDirection;
 
+fn closed_pane_state(pane: Pane) -> Option<crate::app::ClosedTabState> {
+    let crate::app::PaneContent::ArticleText { title, .. } = pane.content else {
+        return None;
+    };
+    Some(crate::app::ClosedTabState {
+        title,
+        scroll_offset: pane.scroll_offset,
+        history_back: pane.history_back,
+        history_forward: pane.history_forward,
+    })
+}
+
 impl App {
     pub(crate) fn find_pane(&self, target_id: usize) -> Option<&Pane> {
         for tab in &self.workspace.tabs {
@@ -71,17 +83,8 @@ impl App {
     }
 
     fn record_closed_panes(&mut self, panes: impl IntoIterator<Item = Pane>) {
-        for pane in panes {
-            if let Some(title) = pane.title() {
-                self.workspace
-                    .closed_tabs_stack
-                    .push(crate::app::ClosedTabState {
-                        title,
-                        scroll_offset: pane.scroll_offset,
-                        history_back: pane.history_back,
-                        history_forward: pane.history_forward,
-                    });
-            }
+        for state in panes.into_iter().filter_map(closed_pane_state) {
+            self.workspace.closed_tabs_stack.push(state);
         }
     }
 
@@ -165,14 +168,7 @@ impl App {
             if tab.active_pane_idx >= tab.panes.len() {
                 tab.active_pane_idx = tab.panes.len().saturating_sub(1);
             }
-            removed_pane
-                .title()
-                .map(|title| crate::app::ClosedTabState {
-                    title,
-                    scroll_offset: removed_pane.scroll_offset,
-                    history_back: removed_pane.history_back,
-                    history_forward: removed_pane.history_forward,
-                })
+            closed_pane_state(removed_pane)
         } else {
             None
         };
@@ -205,7 +201,7 @@ impl App {
             let is_single_empty_home = self.workspace.tabs.len() == 1
                 && self.workspace.tabs[0].name == "home"
                 && self.workspace.tabs[0].panes.len() == 1
-                && self.workspace.tabs[0].panes[0].title().is_none();
+                && self.workspace.tabs[0].panes[0].title_ref().is_none();
 
             if is_single_empty_home {
                 self.workspace.tabs[0] = tab;

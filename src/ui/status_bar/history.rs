@@ -30,9 +30,9 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
         spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
     }
 
-    if let Some(cur_title) = pane.title() {
+    if let Some(cur_title) = pane.title_ref() {
         spans.push(Span::styled(
-            truncate_trail_title(&cur_title, cur_max),
+            truncate_trail_title(cur_title, cur_max),
             Style::default()
                 .fg(theme::LIME)
                 .add_modifier(Modifier::BOLD),

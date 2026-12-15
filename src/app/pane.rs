@@ -289,8 +289,12 @@ impl Pane {
     }
 
     pub fn title(&self) -> Option<String> {
+        self.title_ref().map(str::to_owned)
+    }
+
+    pub(crate) fn title_ref(&self) -> Option<&str> {
         match &self.content {
-            PaneContent::ArticleText { title, .. } => Some(title.clone()),
+            PaneContent::ArticleText { title, .. } => Some(title),
             _ => None,
         }
     }

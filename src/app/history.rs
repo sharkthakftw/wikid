@@ -3,13 +3,12 @@ use crate::ipc::WikiTarget;
 
 impl App {
     pub fn open_article(&mut self, title: &str) {
-        let current_title = self.active_pane().title();
-        let pane_id = self.active_pane().id;
         let active_pane = self.active_pane_mut();
-        if let Some(old_title) = current_title
+        let pane_id = active_pane.id;
+        if let Some(old_title) = active_pane.title_ref()
             && old_title != title
         {
-            active_pane.history_back.push(old_title);
+            active_pane.history_back.push(old_title.to_owned());
             active_pane.history_forward.clear();
         }
         active_pane.prepare_for_article_fetch(title);
@@ -72,10 +71,9 @@ impl App {
     }
 
     pub fn history_back(&mut self) {
-        let current_title = self.active_pane().title();
         let active_pane = self.active_pane_mut();
         if let Some(target_title) = active_pane.history_back.pop() {
-            if let Some(cur) = current_title {
+            if let Some(cur) = active_pane.title() {
                 active_pane.history_forward.push(cur);
             }
             let pane_id = active_pane.id;
@@ -85,10 +83,9 @@ impl App {
     }
 
     pub fn history_forward(&mut self) {
-        let current_title = self.active_pane().title();
         let active_pane = self.active_pane_mut();
         if let Some(target_title) = active_pane.history_forward.pop() {
-            if let Some(cur) = current_title {
+            if let Some(cur) = active_pane.title() {
                 active_pane.history_back.push(cur);
             }
             let pane_id = active_pane.id;

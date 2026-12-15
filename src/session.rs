@@ -68,7 +68,7 @@ impl SessionState {
             let mut saved_panes = Vec::new();
             let mut has_content = false;
             for pane in &tab.panes {
-                if pane.title().is_some() || !pane.history_back.is_empty() {
+                if pane.title_ref().is_some() || !pane.history_back.is_empty() {
                     has_content = true;
                 }
                 saved_panes.push(SavedPaneState {
