@@ -46,6 +46,12 @@ pub struct DailyFeedCache {
     pub otd_wrapped: Vec<CachedWrappedItem>,
 }
 
+impl DailyFeedCache {
+    pub(crate) fn invalidate_feed_data(&mut self) {
+        *self = Self::default();
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct DailyFeedModalState {
     pub kind: DailyFeedKind,
