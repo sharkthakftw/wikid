@@ -300,7 +300,8 @@ pub fn render_article_pane(
             rect.x
         };
         if !app.workspace.zen_mode || inner_rect.x > 0 {
-            let mut entries: Vec<(char, usize)> = pane.marks.iter().map(|(&k, &v)| (k, v)).collect();
+            let mut entries: Vec<(char, usize)> =
+                pane.marks.iter().map(|(&k, &v)| (k, v)).collect();
             entries.sort_by_key(|&(k, _)| k);
             for (mark_char, mark_line) in entries {
                 if mark_line >= view_start && mark_line < view_end {
