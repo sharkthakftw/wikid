@@ -1,0 +1,38 @@
+use super::App;
+
+impl App {
+    pub fn marks_file_path() -> std::path::PathBuf {
+        crate::paths::config_dir().join("marks.json")
+    }
+
+    pub fn load_marks() -> std::collections::HashMap<String, std::collections::HashMap<char, usize>>
+    {
+        let Ok(content) = std::fs::read_to_string(Self::marks_file_path()) else {
+            return std::collections::HashMap::new();
+        };
+        serde_json::from_str(&content).unwrap_or_default()
+    }
+
+    pub fn save_marks(&self) {
+        let path = Self::marks_file_path();
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(&self.user_data.marks_store) {
+            let _ = std::fs::write(path, json);
+        }
+    }
+
+    pub fn sync_active_pane_marks(&mut self) {
+        let Some(title) = self.active_pane().title() else {
+            return;
+        };
+        let marks = self.active_pane().marks.clone();
+        if marks.is_empty() {
+            self.user_data.marks_store.remove(&title);
+        } else {
+            self.user_data.marks_store.insert(title, marks);
+        }
+        self.save_marks();
+    }
+}
