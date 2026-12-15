@@ -185,6 +185,33 @@ fn handle_modal_left_click(
     term_height: u16,
     alt: bool,
 ) -> bool {
+    if app.workspace.pending_mark == Some(crate::app::PendingMark::Jump) {
+        let mut keys: Vec<char> = app.active_pane().marks.keys().copied().collect();
+        keys.sort_unstable();
+        let area = crate::ui::modals::compute_marks_modal_area(size, keys.len());
+        if !rect_contains(area, col, row) {
+            app.workspace.pending_mark = None;
+            return true;
+        }
+        let inner_y = area.y + 1;
+        if row >= inner_y && row < area.y + area.height.saturating_sub(1) {
+            let idx = (row - inner_y) as usize;
+            if let Some(&mark_key) = keys.get(idx) {
+                app.workspace.pending_mark = None;
+                if let Some(&target) = app.active_pane().marks.get(&mark_key) {
+                    let cur = app.active_pane().scroll_offset;
+                    let pane = app.active_pane_mut();
+                    pane.intra_jump_back.push(cur);
+                    pane.intra_jump_forward.clear();
+                    pane.scroll_offset = target;
+                    app.clamp_link_selection_to_viewport(term_height);
+                    app.set_status_message(format!("jumped to mark '{}'", mark_key));
+                }
+            }
+        }
+        return true;
+    }
+
     if app.user_data.feed.active {
         let chunks = Layout::default()
             .direction(Direction::Vertical)
