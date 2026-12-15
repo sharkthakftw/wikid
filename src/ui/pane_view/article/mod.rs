@@ -456,13 +456,6 @@ pub fn get_link_at_coord(
         if link.span_indices.contains(&target) {
             return Some(upper - 1 - rev_offset);
         }
-        if link
-            .span_indices
-            .first()
-            .is_some_and(|&(l, _)| l.saturating_add(30) < line_idx)
-        {
-            break;
-        }
     }
 
     None
