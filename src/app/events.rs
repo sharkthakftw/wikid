@@ -64,6 +64,12 @@ impl App {
                     let mut to_decode = Vec::new();
                     let mut to_predecode_kitty = Vec::new();
                     let mut to_fetch = Vec::new();
+                    let saved_marks = self
+                        .user_data
+                        .marks_store
+                        .get(&title)
+                        .cloned()
+                        .unwrap_or_default();
 
                     if let Some(pane) = self.find_pane_mut(pane_id) {
                         pane.is_loading = false;
@@ -99,6 +105,7 @@ impl App {
                             parsed_doc: Box::new(parsed_doc),
                             last_render_options: render_opts,
                         };
+                        pane.marks = saved_marks;
                         pane.opened_at = Some(std::time::Instant::now());
                         pane.has_marked_read = false;
                         pane.selected_link_idx = initial_link_idx;

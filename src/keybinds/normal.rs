@@ -74,6 +74,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                 {
                     let scroll = app.active_pane().scroll_offset;
                     app.active_pane_mut().marks.insert(c, scroll);
+                    app.sync_active_pane_marks();
                     app.set_status_message(format!("mark '{}' set at line {}", c, scroll + 1));
                 }
             }
@@ -96,6 +97,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                         let idx = app.workspace.mark_cursor_idx.min(keys.len() - 1);
                         let mark_key = keys[idx];
                         app.active_pane_mut().marks.remove(&mark_key);
+                        app.sync_active_pane_marks();
                         let remaining = app.active_pane().marks.len();
                         app.workspace.mark_cursor_idx = idx.min(remaining.saturating_sub(1));
                         app.set_status_message(format!("deleted mark '{}'", mark_key));

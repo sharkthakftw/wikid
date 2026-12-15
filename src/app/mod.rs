@@ -66,6 +66,7 @@ pub struct Workspace {
 pub struct UserDataStores {
     pub saved_lists: crate::saved_lists::SavedListsStore,
     pub recent_articles: Vec<crate::app::recent::RecentArticleEntry>,
+    pub marks_store: std::collections::HashMap<String, std::collections::HashMap<char, usize>>,
     pub summary_cache: std::collections::HashMap<String, (Option<String>, Option<String>)>,
     pub feed: crate::feed::FeedState,
     pub config: ConfigManager,
@@ -159,6 +160,7 @@ impl App {
             user_data: UserDataStores {
                 saved_lists: crate::saved_lists::SavedListsStore::load(),
                 recent_articles: Self::load_recent_articles(),
+                marks_store: Self::load_marks(),
                 summary_cache: std::collections::HashMap::new(),
                 feed: crate::feed::FeedState::new(),
                 config: ConfigManager::new(config),
@@ -470,6 +472,41 @@ impl App {
         if self.input_mode == InputMode::LinkPeek {
             self.input_mode = InputMode::Normal;
         }
+    }
+
+    pub fn marks_file_path() -> std::path::PathBuf {
+        crate::paths::config_dir().join("marks.json")
+    }
+
+    pub fn load_marks() -> std::collections::HashMap<String, std::collections::HashMap<char, usize>>
+    {
+        let Ok(content) = std::fs::read_to_string(Self::marks_file_path()) else {
+            return std::collections::HashMap::new();
+        };
+        serde_json::from_str(&content).unwrap_or_default()
+    }
+
+    pub fn save_marks(&self) {
+        let path = Self::marks_file_path();
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(&self.user_data.marks_store) {
+            let _ = std::fs::write(path, json);
+        }
+    }
+
+    pub fn sync_active_pane_marks(&mut self) {
+        let Some(title) = self.active_pane().title() else {
+            return;
+        };
+        let marks = self.active_pane().marks.clone();
+        if marks.is_empty() {
+            self.user_data.marks_store.remove(&title);
+        } else {
+            self.user_data.marks_store.insert(title, marks);
+        }
+        self.save_marks();
     }
 
     pub fn send_fetch_summary(&self, title: String) {
