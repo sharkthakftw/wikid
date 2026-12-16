@@ -64,6 +64,12 @@ pub struct SearchResultItem {
 }
 
 pub enum NetworkCommand {
+    FetchAssociatedPage {
+        request_id: u64,
+        pane_id: usize,
+        title: String,
+        timeout: u64,
+    },
     Search {
         request_id: u64,
         pane_id: usize,
@@ -141,6 +147,11 @@ pub enum BackgroundRequest {
 
 #[derive(Debug)]
 pub enum NetworkEvent {
+    AssociatedPageResult {
+        request_id: u64,
+        pane_id: usize,
+        result: Result<Option<talk::AssociatedPage>, ApiError>,
+    },
     BackgroundFailed {
         request: BackgroundRequest,
         error: String,
