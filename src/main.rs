@@ -198,9 +198,8 @@ fn run_app(
         app.graphics.pending_image_renders.clear();
 
         let has_loading = app.user_data.feed.is_fetching
-            || (app.user_data.feed.active && app.user_data.feed.items.is_empty())
             || app.audio_player.is_playing()
-            || (app.modals.daily_feed_modal.is_some() && app.daily_feed.is_none())
+            || (app.modals.daily_feed_modal.is_some() && app.daily_feed_fetching)
             || app
                 .workspace
                 .tabs
