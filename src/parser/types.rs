@@ -102,6 +102,7 @@ pub struct ParsedDocument {
     pub lines: Vec<Line<'static>>,
     pub(crate) search_cache: Option<Vec<super::search::SearchLine>>,
     pub links: Vec<Link>,
+    pub(super) link_end_prefix_max: Vec<Option<usize>>,
     pub headings: Vec<Heading>,
     pub reference_targets: HashMap<String, usize>,
     pub spoken_audio: Option<SpokenAudio>,

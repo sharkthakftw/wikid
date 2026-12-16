@@ -4,6 +4,7 @@ pub mod categories;
 pub mod codeblocks;
 pub mod elements;
 pub mod images;
+mod links;
 pub(crate) mod node;
 mod search;
 pub(crate) mod sections;
@@ -84,6 +85,7 @@ pub fn parse_wikipedia_html(
         }),
         "parser must append links in document order"
     );
+    doc.rebuild_link_index();
     doc.validate_invariants();
 
     doc

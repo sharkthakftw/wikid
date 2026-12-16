@@ -86,15 +86,7 @@ pub fn render_article_pane(
     };
 
     let (has_underline, first_link_idx) = if app.user_data.config.reader.underline_links {
-        let first_idx = parsed_doc
-            .links
-            .iter()
-            .position(|link| {
-                link.span_indices
-                    .last()
-                    .is_some_and(|&(last_line, _)| last_line >= view_start)
-            })
-            .unwrap_or(parsed_doc.links.len());
+        let first_idx = parsed_doc.first_link_ending_at_or_after(view_start);
         let has = parsed_doc.links[first_idx..]
             .iter()
             .take_while(|link| {
