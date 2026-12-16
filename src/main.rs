@@ -9,7 +9,11 @@ use crossterm::{
 use ratatui::{Terminal, backend::CrosstermBackend};
 use std::{
     io,
-    sync::mpsc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     time::{Duration, Instant},
 };
 
@@ -32,6 +36,34 @@ fn restore_terminal() {
         DisableMouseCapture,
         PopKeyboardEnhancementFlags
     );
+    let _ = execute!(io::stdout(), crossterm::cursor::Show);
+}
+
+struct TerminalGuard {
+    active: Arc<AtomicBool>,
+}
+
+impl TerminalGuard {
+    fn new() -> Self {
+        let active = Arc::new(AtomicBool::new(true));
+        let panic_active = Arc::clone(&active);
+        let original_hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |panic_info| {
+            if panic_active.swap(false, Ordering::SeqCst) {
+                restore_terminal();
+            }
+            original_hook(panic_info);
+        }));
+        Self { active }
+    }
+}
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        if self.active.swap(false, Ordering::SeqCst) {
+            restore_terminal();
+        }
+    }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -76,18 +108,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     enable_raw_mode()?;
+    let terminal_guard = TerminalGuard::new();
     let mut stdout = io::stdout();
     let _ = execute!(
         stdout,
         EnterAlternateScreen,
         PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)
     );
-
-    let original_hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |panic_info| {
-        restore_terminal();
-        original_hook(panic_info);
-    }));
 
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
@@ -116,8 +143,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let run_res = run_app(&mut terminal, &mut app, &ev_rx, ipc_rx);
 
-    restore_terminal();
-    let _ = terminal.show_cursor();
+    drop(terminal_guard);
 
     drop(app);
     drop(cmd_tx);
