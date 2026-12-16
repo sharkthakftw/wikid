@@ -78,9 +78,6 @@ impl App {
                 if filter != current_filter || !matches_image {
                     continue;
                 }
-                if pane.halfblock_cache.len() >= 50 {
-                    pane.halfblock_cache.clear();
-                }
                 pane.insert_halfblock(url.clone(), cols, rows, filter, lines.clone());
             }
         }

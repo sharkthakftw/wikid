@@ -2,7 +2,7 @@ use crate::api::SearchResultItem;
 pub use crate::parser::ArticleRenderOptions;
 use crate::parser::ParsedDocument;
 
-type HalfblockLines = std::sync::Arc<Vec<ratatui::text::Line<'static>>>;
+use super::halfblock_cache::{HalfblockCache, HalfblockLines};
 
 #[derive(Clone, Debug)]
 pub enum PaneContent {
@@ -80,10 +80,7 @@ pub struct Pane {
     pub selected_toc_idx: Option<usize>,
     pub toc_focused: bool,
     pub loaded_images: std::collections::HashMap<String, std::path::PathBuf>,
-    pub halfblock_cache: std::collections::HashMap<
-        String,
-        Vec<(usize, usize, crate::config::HalfblockFilter, HalfblockLines)>,
-    >,
+    pub(crate) halfblock_cache: HalfblockCache,
     pub pending_image_decodes:
         std::collections::HashSet<(String, usize, usize, crate::config::HalfblockFilter)>,
 
@@ -105,11 +102,7 @@ impl Pane {
         rows: usize,
         filter: crate::config::HalfblockFilter,
     ) -> Option<&[ratatui::text::Line<'static>]> {
-        self.halfblock_cache
-            .get(url)?
-            .iter()
-            .find(|(c, r, f, _)| *c == cols && *r == rows && *f == filter)
-            .map(|(_, _, _, lines)| lines.as_slice())
+        self.halfblock_cache.get(url, cols, rows, filter)
     }
 
     pub fn contains_halfblock(
@@ -119,7 +112,7 @@ impl Pane {
         rows: usize,
         filter: crate::config::HalfblockFilter,
     ) -> bool {
-        self.get_halfblock(url, cols, rows, filter).is_some()
+        self.halfblock_cache.contains(url, cols, rows, filter)
     }
 
     pub fn insert_halfblock(
@@ -130,15 +123,7 @@ impl Pane {
         filter: crate::config::HalfblockFilter,
         lines: HalfblockLines,
     ) {
-        let entries = self.halfblock_cache.entry(url).or_default();
-        if let Some(existing) = entries
-            .iter_mut()
-            .find(|(c, r, f, _)| *c == cols && *r == rows && *f == filter)
-        {
-            existing.3 = lines;
-        } else {
-            entries.push((cols, rows, filter, lines));
-        }
+        self.halfblock_cache.insert(url, cols, rows, filter, lines);
     }
 
     pub fn is_pending_decode(
@@ -169,7 +154,7 @@ impl Pane {
             selected_toc_idx: None,
             toc_focused: false,
             loaded_images: std::collections::HashMap::new(),
-            halfblock_cache: std::collections::HashMap::new(),
+            halfblock_cache: HalfblockCache::default(),
             pending_image_decodes: std::collections::HashSet::new(),
 
             history_back: Vec::new(),
