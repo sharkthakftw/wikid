@@ -55,50 +55,49 @@ pub fn choose_strategy() -> SelectionStrategy {
 }
 
 pub fn select_best_item(candidates: &mut Vec<FeedItem>, profile: &FeedProfile) -> Option<FeedItem> {
+    let scores: Vec<i32> = candidates
+        .iter()
+        .map(|item| profile.score_for_categories(&item.categories))
+        .collect();
+    select_best_index(&scores, |score| *score).map(|idx| candidates.swap_remove(idx))
+}
+
+fn select_best_index<T>(candidates: &[T], score: impl Fn(&T) -> i32) -> Option<usize> {
     if candidates.is_empty() {
         return None;
     }
 
-    let strategy = choose_strategy();
-    match strategy {
-        SelectionStrategy::RandomExploration => {
-            let idx = (rand_u64() as usize) % candidates.len();
-            Some(candidates.swap_remove(idx))
-        }
+    match choose_strategy() {
+        SelectionStrategy::RandomExploration => Some((rand_u64() as usize) % candidates.len()),
         SelectionStrategy::TopCategory => {
             let mut best_idx = 0;
             let mut best_score = i32::MIN;
-
             for (idx, item) in candidates.iter().enumerate() {
-                let score = profile.score_for_categories(&item.categories);
-                if score > best_score {
-                    best_score = score;
+                let item_score = score(item);
+                if item_score > best_score {
+                    best_score = item_score;
                     best_idx = idx;
                 }
             }
-
-            Some(candidates.swap_remove(best_idx))
+            Some(best_idx)
         }
         SelectionStrategy::WeightedCategory => {
-            let scores: Vec<u64> = candidates
-                .iter()
-                .map(|item| (profile.score_for_categories(&item.categories).max(0) as u64) + 1)
-                .collect();
-            let total_weight: u64 = scores.iter().sum();
+            let weight = |item: &T| (score(item).max(0) as u64) + 1;
+            let total_weight: u64 = candidates.iter().map(&weight).sum();
             if total_weight == 0 {
-                let idx = (rand_u64() as usize) % candidates.len();
-                return Some(candidates.swap_remove(idx));
+                return Some((rand_u64() as usize) % candidates.len());
             }
             let mut roll = rand_u64() % total_weight;
             let mut chosen_idx = 0;
-            for (idx, &w) in scores.iter().enumerate() {
+            for (idx, item) in candidates.iter().enumerate() {
+                let w = weight(item);
                 if roll < w {
                     chosen_idx = idx;
                     break;
                 }
                 roll -= w;
             }
-            Some(candidates.swap_remove(chosen_idx))
+            Some(chosen_idx)
         }
     }
 }
@@ -115,13 +114,16 @@ pub fn rank_batch(
             && !profile.seen_articles.contains(&item.title)
             && !read_articles.contains(&title_lower)
     });
-    let mut ranked = Vec::with_capacity(candidates.len());
-    while !candidates.is_empty() {
-        if let Some(item) = select_best_item(&mut candidates, profile) {
-            ranked.push(item);
-        } else {
-            break;
-        }
+    let mut scored_candidates: Vec<_> = candidates
+        .into_iter()
+        .map(|item| {
+            let score = profile.score_for_categories(&item.categories);
+            (item, score)
+        })
+        .collect();
+    let mut ranked = Vec::with_capacity(scored_candidates.len());
+    while let Some(idx) = select_best_index(&scored_candidates, |(_, score)| *score) {
+        ranked.push(scored_candidates.swap_remove(idx).0);
     }
     ranked
 }
