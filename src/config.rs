@@ -200,14 +200,17 @@ impl Config {
 
     pub fn load() -> Self {
         let path = Self::config_path();
-        if let Some(content) = crate::persistence::read_text(&path)
-            && let Ok(config) = toml::from_str::<Config>(&content)
-        {
-            return config;
+        match fs::read_to_string(&path) {
+            Ok(content) => toml::from_str::<Config>(&content).unwrap_or_default(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let config = Self::default();
+                if let Ok(content) = toml::to_string_pretty(&config) {
+                    crate::persistence::write_text_if_missing(&path, &content);
+                }
+                config
+            }
+            Err(_) => Self::default(),
         }
-        let config = Self::default();
-        config.save();
-        config
     }
 
     pub fn reload_if_changed(&mut self, last_mtime: &mut Option<SystemTime>) -> bool {
