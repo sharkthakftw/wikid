@@ -51,7 +51,7 @@ pub(super) enum TextTransform {
 #[allow(clippy::too_many_arguments)]
 fn process_raw_text(
     bytes: &tl::Bytes,
-    ctx: &ParserContext,
+    ctx: &mut ParserContext,
     parent_style: Style,
     parent_link: Option<String>,
     current_tokens: &mut Vec<StyledToken>,
@@ -67,7 +67,13 @@ fn process_raw_text(
         TextTransform::Superscript => to_superscript_str(&decoded_text),
         TextTransform::Subscript => to_subscript_str(&decoded_text),
     };
-    let cleaned_text = transformed.replace(['\n', '\r', '\t'], " ");
+    let mut cleaned_text = transformed.replace(['\n', '\r', '\t'], " ");
+    if ctx.strip_signature_separator {
+        cleaned_text = cleaned_text
+            .trim_start_matches(|c: char| c.is_whitespace() || matches!(c, ')' | '(' | '•'))
+            .to_string();
+        ctx.strip_signature_separator = false;
+    }
     if !cleaned_text.trim().is_empty() {
         current_tokens.push(StyledToken {
             text: cleaned_text,
@@ -402,13 +408,20 @@ fn handle_text_and_style_tag<'a>(
             {
                 return (parent_style, None);
             }
-            current_style = current_style.fg(theme::BLUE);
-            if let Some(href) = tag
+            let href = tag
                 .attributes()
                 .get("href")
                 .flatten()
-                .map(|b| b.as_utf8_str())
+                .map(|b| b.as_utf8_str());
+            current_style = if href
+                .as_ref()
+                .is_some_and(|href| super::controls::is_user_page_link(href.as_ref()))
             {
+                current_style.fg(theme::TEAL).add_modifier(Modifier::BOLD)
+            } else {
+                current_style.fg(theme::BLUE)
+            };
+            if let Some(href) = href {
                 if let Some(title) = extract_title_from_href(href.as_ref()) {
                     let is_external = title.starts_with("http://") || title.starts_with("https://");
                     if is_external {
@@ -470,6 +483,21 @@ fn process_tag_node<'a>(
     let class_attr = get_decoded_attr(tag, "class");
     let id_attr = get_decoded_attr(tag, "id");
 
+    if tag_name == "a"
+        && class_attr.as_deref().is_some_and(|classes| {
+            classes
+                .split_whitespace()
+                .any(|class| class == "ext-discussiontools-init-timestamplink")
+        })
+    {
+        if let Some(last) = current_tokens.last_mut()
+            && !last.text.chars().last().is_some_and(char::is_whitespace)
+        {
+            last.text.push(' ');
+        }
+        ctx.strip_signature_separator = false;
+    }
+
     if tag_name == "span"
         && class_attr.as_deref().is_some_and(|classes| {
             classes.split_whitespace().any(|class| {
@@ -497,11 +525,23 @@ fn process_tag_node<'a>(
         return;
     }
     if tag_name == "a"
-        && get_decoded_attr(tag, "href").is_some_and(|href| super::controls::is_action_link(&href))
+        && get_decoded_attr(tag, "href").is_some_and(|href| {
+            super::controls::is_action_link(&href) || super::controls::signature_utility_link(&href)
+        })
         && !class_attr
             .as_deref()
             .is_some_and(|classes| classes.split_whitespace().any(|class| class == "new"))
     {
+        if let Some(href) = get_decoded_attr(tag, "href")
+            && super::controls::signature_utility_link(&href)
+        {
+            if let Some(last) = current_tokens.last_mut() {
+                let trimmed = last.text.trim_end().to_string();
+                let trimmed = trimmed.trim_end_matches('(').trim_end().to_string();
+                last.text = trimmed;
+            }
+            ctx.strip_signature_separator = true;
+        }
         return;
     }
 

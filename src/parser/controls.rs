@@ -52,3 +52,36 @@ pub(super) fn is_action_link(href: &str) -> bool {
         _ => false,
     })
 }
+
+fn local_page_title(href: &str) -> Option<String> {
+    let href = super::utils::decode_html_entities(href);
+    let absolute = if href.starts_with('/') {
+        format!("https://en.wikipedia.org{href}")
+    } else {
+        href.trim().to_string()
+    };
+    let url = url::Url::parse(&absolute).ok()?;
+    if url.host_str() != Some("en.wikipedia.org") {
+        return None;
+    }
+    let title = url
+        .path()
+        .strip_prefix("/wiki/")
+        .map(super::utils::url_decode)
+        .or_else(|| {
+            url.query_pairs()
+                .find(|(key, _)| key == "title")
+                .map(|(_, value)| value.into_owned())
+        })?;
+    Some(title.replace('_', " ").to_ascii_lowercase())
+}
+
+pub(super) fn signature_utility_link(href: &str) -> bool {
+    local_page_title(href).is_some_and(|title| {
+        title.starts_with("user talk:") || title.starts_with("special:contributions/")
+    })
+}
+
+pub(super) fn is_user_page_link(href: &str) -> bool {
+    local_page_title(href).is_some_and(|title| title.starts_with("user:"))
+}

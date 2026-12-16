@@ -164,6 +164,7 @@ pub(crate) struct StyledToken {
 
 pub(crate) struct ParserContext<'a> {
     pub definition_depth: usize,
+    pub strip_signature_separator: bool,
     pub parser: &'a tl::Parser<'a>,
     pub max_width: usize,
     pub show_footnotes: bool,
