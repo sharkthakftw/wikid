@@ -1,27 +1,16 @@
+## new feature(s)
+### [MediaWiki OAuth](https://www.mediawiki.org/wiki/OAuth/For_Developers)
+- login with PKCE: [8b57b39](https://github.com/sharkthakftw/wikid/commit/8b57b392f9ffa0f9f8742983a4fa328da1c4ed97)
+- show username in the status bar: [e6bd805](https://github.com/sharkthakftw/wikid/commit/e6bd8052f2877cc1c1d203c6bb4c39a6c36de9d2)
+- persistent login using system credential store: [d5eb6c7](https://github.com/sharkthakftw/wikid/commit/d5eb6c7d73f320534cc78b22382faed6d14b104a)
 ## bug fix(es)
-### daily feed
-- fix weird scrolling in most read modal: [f07cd36](https://github.com/sharkthakftw/wikid/commit/f07cd366179243abc8a4d8ee7ccb397fb18470a6)
-- invalidate caches when feed data changes: [62dcf0f](https://github.com/sharkthakftw/wikid/commit/62dcf0fefd03a0483e9a26ef7844a98e6bc62dab)
-### history
-- display history in navigation order: [18d10fc](https://github.com/sharkthakftw/wikid/commit/18d10fcbd89e1cfcbe486c803b01423011dfdd00)
-- prevent history trail from exceeding terminal width: [4132836](https://github.com/sharkthakftw/wikid/commit/4132836cb85dd70951752ca1b799c3c9c9768468)
-### marks
-- remap positions after article reflow: [f0d655d](https://github.com/sharkthakftw/wikid/commit/f0d655d9ebabc1ce92a3cffb0c0ff8de406fa17e)
-- prevent multiple panes of the same article from overwriting each other's marks: [4400f14](https://github.com/sharkthakftw/wikid/commit/4400f14a1e20dc5ef8de39879f3891fec360674b)
+- generate a default config only when it does not exist: [2b67063](https://github.com/sharkthakftw/wikid/commit/2b6706381dc7ccda35ea075e9e01d14ab34af373)
+- prevent loading state being silently unresolved when background requests fail: [bdf40e4](https://github.com/sharkthakftw/wikid/commit/bdf40e4080e91276cbd2f34f9e9acf654f4e5bf5)
+- prevent news entry construction skipping linkless stories: [2fd43f9](https://github.com/sharkthakftw/wikid/commit/2fd43f91789a6ca3e736d15f138d05eeb6c53484)
+- remove least recently used halfblock cache instead of removing at capacity: [f5f9f71](https://github.com/sharkthakftw/wikid/commit/f5f9f71c4fbfae6164a7c6f40be1e696b011f2aa)
+- pin the header of the "on this day" modal: [ac4c5f3](https://github.com/sharkthakftw/wikid/commit/ac4c5f3c1de758b80a0085f1e317350a4c0d4b63)
 ## performance improvement(s)
-### daily feed
-- prevent reconstructing entries on every frame or keypress in daily feed: [d32ad16](https://github.com/sharkthakftw/wikid/commit/d32ad167a6de0d128c338c90ddd03017a04b3dea)
-- prevent deep cloning daily feed modal on every keypress: [209a284](https://github.com/sharkthakftw/wikid/commit/209a28470c62ece4ba60bcc4c3bebbcd9e0a0256)
-### graphics
-- eliminate linear scans for pending image decodes: [511b4d2](https://github.com/sharkthakftw/wikid/commit/511b4d2bd5062b20058e6ccb1bc5c6cdae86b7b7)
-- restrict article image processing to viewport: [b428ac0](https://github.com/sharkthakftw/wikid/commit/b428ac03de1cf5fe64878c08819c400e2b479ed9)
-- reuse image cache lookups within each pane render: [e404739](https://github.com/sharkthakftw/wikid/commit/e404739431b7aa987be68aa7e4c292d735d9c02b)
-- prevent cloning of halfblock images into every pane: [103d805](https://github.com/sharkthakftw/wikid/commit/103d8054045009382e4099c1c3a5d4ad294c3383)
-### parser
-- assert link order instead of sorting: [b62e8dc](https://github.com/sharkthakftw/wikid/commit/b62e8dc414f080abc69387db764edc6397f04d91)
-### search
-- count wrapped lines without allocating strings: [01e69be](https://github.com/sharkthakftw/wikid/commit/01e69beb8a1e12afca3b1845cf9281d14f7511fc)
-- scan article spans once when indexing local matches: [fa05a37](https://github.com/sharkthakftw/wikid/commit/fa05a37989961baf9dfbaf36b31225ef641e8051)
-- scan highlight intervals in order: [0a65aa7](https://github.com/sharkthakftw/wikid/commit/0a65aa77f00a103dba3039c0b68f9198365dde78)
-### tables
-- group row-spanning links by source line: [c0c59f6](https://github.com/sharkthakftw/wikid/commit/c0c59f6c4b98efb4f65a58b3387370c5c7747b72)
+- fix local search rebuilding original text and byte-offset maps for every line on each recomputation: [60dd123](https://github.com/sharkthakftw/wikid/commit/60dd123da53299629ae442716046376de9e3cead)
+- prevent quadratic work per batch by precomputing feed ranking scores: [02656f9](https://github.com/sharkthakftw/wikid/commit/02656f928d1a69faa4fb2200df13178f56c84b50)
+- prevent fullscreen halfblock images being reconstructed every render by caching image preparation: [6f73e4c](https://github.com/sharkthakftw/wikid/commit/6f73e4ccb17291df2919a73aa92b33bf5bdbf011)
+- prevent halfblock caching populating every pane's cache: [4f6ca2b](https://github.com/sharkthakftw/wikid/commit/4f6ca2b3eef2efa7390f4c700c45a20f6446f5f8)
