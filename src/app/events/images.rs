@@ -3,6 +3,11 @@ use crate::app::PaneContent;
 
 impl App {
     pub(super) fn handle_image_loaded(&mut self, url: String, path: std::path::PathBuf) {
+        if let Some(modal) = &mut self.modals.image_modal
+            && modal.url == url
+        {
+            modal.preview_cache = Default::default();
+        }
         let resolved_proto =
             crate::graphics::resolve_protocol(self.user_data.config.reader.image_protocol);
         let filter = self.user_data.config.reader.halfblock_filter;

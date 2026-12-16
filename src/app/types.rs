@@ -60,6 +60,7 @@ pub struct LinkPeekState {
 
 #[derive(Clone, Debug)]
 pub struct ImageModalState {
+    pub(crate) preview_cache: crate::ui::modals::image::cache::ImagePreviewCache,
     pub requested: bool,
     pub failed: bool,
     pub url: String,

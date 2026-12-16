@@ -65,6 +65,7 @@ impl App {
         path: Option<std::path::PathBuf>,
     ) {
         self.modals.image_modal = Some(crate::app::types::ImageModalState {
+            preview_cache: Default::default(),
             requested: false,
             failed: false,
             url,

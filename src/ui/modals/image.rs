@@ -1,3 +1,4 @@
+pub(crate) mod cache;
 use super::utils::render_modal_container_at;
 use crate::app::App;
 use crate::theme;
@@ -112,20 +113,21 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
         crate::graphics::resolve_protocol(app.user_data.config.reader.image_protocol);
 
     if let Some(path) = img_path {
-        let dimensions = image::image_dimensions(&path).ok();
-        let (orig_w, orig_h) = dimensions.unwrap_or((400, 300));
-
-        let canvas_px_w = canvas_w as f32;
-        let canvas_px_h = (canvas_h * 2) as f32;
-
-        let scale = (canvas_px_w / (orig_w as f32)).min(canvas_px_h / (orig_h as f32));
-
-        let display_cols = ((orig_w as f32 * scale).round() as u16)
-            .max(2)
-            .min(canvas_w);
-        let display_rows = ((orig_h as f32 * scale / 2.0).round() as u16)
-            .max(2)
-            .min(canvas_h);
+        let prepared = app
+            .modals
+            .image_modal
+            .as_mut()
+            .unwrap()
+            .preview_cache
+            .prepare(
+                &path,
+                canvas_w,
+                canvas_h,
+                app.user_data.config.reader.halfblock_filter,
+                resolved_proto.is_kitty(),
+            );
+        let display_cols = prepared.cols;
+        let display_rows = prepared.rows;
 
         let pad_top = (canvas_h.saturating_sub(display_rows)) / 2;
 
@@ -143,20 +145,21 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
                     crop_top_lines: 0,
                     crop_bot_lines: 0,
                 });
-        } else if let Ok(bytes) = std::fs::read(&path)
-            && let Some(hb_lines) = crate::graphics::halfblocks::render_halfblock_image_from_bytes(
-                &bytes,
-                display_cols as usize,
-                display_rows as usize,
-                app.user_data.config.reader.halfblock_filter,
-            )
-        {
+        } else if let Some(hb_lines) = &prepared.lines {
             let mut lines = Vec::with_capacity(canvas_h as usize);
             for _ in 0..pad_top {
                 lines.push(Line::from(""));
             }
             for line in hb_lines {
-                lines.push(line.alignment(Alignment::Center));
+                lines.push(
+                    Line::from(
+                        line.spans
+                            .iter()
+                            .map(|span| Span::styled(span.content.as_ref(), span.style))
+                            .collect::<Vec<_>>(),
+                    )
+                    .alignment(Alignment::Center),
+                );
             }
             let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
             let canvas_rect = Rect::new(inner.x, inner.y, inner.width, canvas_h);
