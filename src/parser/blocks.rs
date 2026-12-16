@@ -1,6 +1,31 @@
 use super::types::{Link, ParsedDocument, StyledToken};
 use ratatui::text::{Line, Span};
 
+impl super::types::ParserContext<'_> {
+    pub(crate) fn append_block(&self, tokens: &[StyledToken], doc: &mut ParsedDocument) {
+        let indent = (self.definition_depth * 2)
+            .min(self.max_width / 3)
+            .min(self.max_width.saturating_sub(10));
+        let first_line = doc.lines.len();
+        let first_link = doc.links.len();
+        wrap_and_append_block(tokens, doc, self.max_width.saturating_sub(indent));
+        if indent == 0 {
+            return;
+        }
+        let padding = " ".repeat(indent);
+        for line in &mut doc.lines[first_line..] {
+            if !line.spans.is_empty() {
+                line.spans.insert(0, Span::raw(padding.clone()));
+            }
+        }
+        for link in &mut doc.links[first_link..] {
+            for (_, span_idx) in &mut link.span_indices {
+                *span_idx += 1;
+            }
+        }
+    }
+}
+
 pub(crate) fn wrap_and_append_block(
     tokens: &[StyledToken],
     doc: &mut ParsedDocument,

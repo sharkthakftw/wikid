@@ -1,5 +1,4 @@
 use super::banners;
-use super::blocks::wrap_and_append_block;
 use super::categories;
 use super::codeblocks;
 use super::elements;
@@ -31,6 +30,15 @@ fn is_ignored_tag(tag_name: &str) -> bool {
         tag_name,
         "style" | "script" | "noscript" | "head" | "template" | "link" | "meta" | "annotation"
     )
+}
+
+fn is_talk_page_boilerplate(class_attr: Option<&str>, id_attr: Option<&str>) -> bool {
+    id_attr == Some("talkheader")
+        || class_attr.is_some_and(|classes| {
+            classes
+                .split_whitespace()
+                .any(|class| matches!(class, "talkheader" | "tmbox-notice" | "wpbs" | "wpb"))
+        })
 }
 
 #[derive(Clone, Copy)]
@@ -233,7 +241,7 @@ fn handle_media_tag<'a>(
     {
         if ctx.show_images {
             if !current_tokens.is_empty() {
-                wrap_and_append_block(current_tokens, doc, ctx.max_width);
+                ctx.append_block(current_tokens, doc);
                 current_tokens.clear();
             }
             crate::parser::images::render_image_node(tag, ctx.parser, doc, ctx);
@@ -249,7 +257,7 @@ fn handle_media_tag<'a>(
     {
         if ctx.show_images {
             if !current_tokens.is_empty() {
-                wrap_and_append_block(current_tokens, doc, ctx.max_width);
+                ctx.append_block(current_tokens, doc);
                 current_tokens.clear();
             }
             crate::parser::images::render_image_node(tag, ctx.parser, doc, ctx);
@@ -268,7 +276,7 @@ fn handle_media_tag<'a>(
 
     if tag_name == "img" {
         if ctx.show_images && !current_tokens.is_empty() {
-            wrap_and_append_block(current_tokens, doc, ctx.max_width);
+            ctx.append_block(current_tokens, doc);
             current_tokens.clear();
         }
         if ctx.show_images {
@@ -290,7 +298,7 @@ fn handle_table_or_code_tag<'a>(
 ) -> bool {
     if tag_name == "table" {
         if !current_tokens.is_empty() {
-            wrap_and_append_block(current_tokens, doc, ctx.max_width);
+            ctx.append_block(current_tokens, doc);
             current_tokens.clear();
         }
         tables::render_table(
@@ -306,7 +314,7 @@ fn handle_table_or_code_tag<'a>(
 
     if tag_name == "pre" {
         if !current_tokens.is_empty() {
-            wrap_and_append_block(current_tokens, doc, ctx.max_width);
+            ctx.append_block(current_tokens, doc);
             current_tokens.clear();
         }
         let lang = codeblocks::extract_language(tag);
@@ -325,7 +333,7 @@ fn handle_table_or_code_tag<'a>(
         && class_str.contains("mw-highlight")
     {
         if !current_tokens.is_empty() {
-            wrap_and_append_block(current_tokens, doc, ctx.max_width);
+            ctx.append_block(current_tokens, doc);
             current_tokens.clear();
         }
         let lang = codeblocks::extract_language(tag);
@@ -389,6 +397,11 @@ fn handle_text_and_style_tag<'a>(
             current_style = current_style.add_modifier(Modifier::UNDERLINED);
         }
         "a" => {
+            if get_decoded_attr(tag, "href")
+                .is_some_and(|href| super::controls::is_action_link(&href))
+            {
+                return (parent_style, None);
+            }
             current_style = current_style.fg(theme::BLUE);
             if let Some(href) = tag
                 .attributes()
@@ -457,6 +470,58 @@ fn process_tag_node<'a>(
     let class_attr = get_decoded_attr(tag, "class");
     let id_attr = get_decoded_attr(tag, "id");
 
+    if tag_name == "span"
+        && class_attr.as_deref().is_some_and(|classes| {
+            classes.split_whitespace().any(|class| {
+                class == "ext-discussiontools-init-section-metaitem"
+                    || class.starts_with("ext-discussiontools-init-section-")
+                        && class.ends_with("Label")
+            })
+        })
+        && !current_tokens.is_empty()
+    {
+        current_tokens.push(StyledToken {
+            text: " · ".to_string(),
+            style: Style::default().fg(theme::GREY),
+            link_target: None,
+        });
+    }
+
+    if class_attr.as_deref().is_some_and(|classes| {
+        classes.split_whitespace().any(|class| {
+            class == "mw-editsection"
+                || class.starts_with("ext-discussiontools-init-replylink")
+                || class.starts_with("ext-discussiontools-init-section-subscribe")
+        })
+    }) {
+        return;
+    }
+    if tag_name == "a"
+        && get_decoded_attr(tag, "href").is_some_and(|href| super::controls::is_action_link(&href))
+        && !class_attr
+            .as_deref()
+            .is_some_and(|classes| classes.split_whitespace().any(|class| class == "new"))
+    {
+        return;
+    }
+
+    if tag_name == "table"
+        && class_attr.as_deref().is_some_and(|classes| {
+            classes
+                .split_whitespace()
+                .any(|class| class == "editrequest")
+        })
+        && tag.inner_text(ctx.parser).contains("has been answered")
+    {
+        return;
+    }
+
+    if doc.headings.is_empty()
+        && is_talk_page_boilerplate(class_attr.as_deref(), id_attr.as_deref())
+    {
+        return;
+    }
+
     if handle_section_and_skip_tag(tag, class_attr.as_deref(), id_attr.as_deref(), ctx, doc) {
         return;
     }
@@ -501,10 +566,13 @@ fn process_tag_node<'a>(
             | "div"
             | "section"
             | "blockquote"
+            | "dl"
+            | "dt"
+            | "dd"
     );
 
     if is_block_element && !current_tokens.is_empty() {
-        wrap_and_append_block(current_tokens, doc, ctx.max_width);
+        ctx.append_block(current_tokens, doc);
         current_tokens.clear();
     }
 
@@ -514,6 +582,10 @@ fn process_tag_node<'a>(
         doc.reference_targets
             .entry(id_str.clone())
             .or_insert_with(|| doc.lines.len());
+    }
+
+    if tag_name == "dd" {
+        ctx.definition_depth += 1;
     }
 
     let (current_style, current_link) = handle_text_and_style_tag(
@@ -577,8 +649,12 @@ fn process_tag_node<'a>(
     }
 
     if is_block_element && !current_tokens.is_empty() {
-        wrap_and_append_block(current_tokens, doc, ctx.max_width);
+        ctx.append_block(current_tokens, doc);
         current_tokens.clear();
+    }
+
+    if tag_name == "dd" {
+        ctx.definition_depth -= 1;
     }
 }
 
