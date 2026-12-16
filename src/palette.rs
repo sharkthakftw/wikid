@@ -11,6 +11,31 @@ pub struct CommandDef {
 
 pub const COMMANDS: &[CommandDef] = &[
     CommandDef {
+        id: "login",
+        label: "login",
+        shortcut: None,
+        execute: |app| {
+            let message = match app.auth.start(app.user_data.config.network.timeout) {
+                Ok(()) => "complete login in your browser; use cancel login to stop".to_string(),
+                Err(error) => error,
+            };
+            app.set_status_message(message);
+        },
+    },
+    CommandDef {
+        id: "cancel_login",
+        label: "cancel login",
+        shortcut: None,
+        execute: |app| {
+            let message = if app.auth.cancel() {
+                "cancelling login..."
+            } else {
+                "no login in progress"
+            };
+            app.set_status_message(message);
+        },
+    },
+    CommandDef {
         id: "toggle_zen_mode",
         label: "toggle zen mode",
         shortcut: Some("z"),

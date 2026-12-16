@@ -11,6 +11,9 @@ keywords = ["wikipedia", "tui", "ratatui", "terminal", "reader"]
 categories = ["command-line-utilities"]
 
 [dependencies]
+base64 = "0.22"
+ring = "0.17"
+url = "2.5"
 ratatui = "0.26.1"
 crossterm = "0.27.0"
 ureq = { version = "2.10", default-features = false, features = ["json", "tls"] }

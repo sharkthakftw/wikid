@@ -992,16 +992,19 @@ dependencies = [
 name = "wikid"
 version = "3.4.1"
 dependencies = [
+ "base64",
  "crossterm",
  "fast_qr",
  "image",
  "ratatui",
+ "ring",
  "serde",
  "serde_json",
  "tl",
  "toml",
  "unicode-width",
  "ureq",
+ "url",
 ]
 
 [[package]]

@@ -1,0 +1,86 @@
+mod callback;
+mod login;
+
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+    mpsc,
+};
+
+pub const CLIENT_ID: &str = "6735f492caa151e07315b660b0fc4111";
+pub const REDIRECT_URI: &str = "http://127.0.0.1:8008/oauth/callback";
+
+#[derive(serde::Deserialize)]
+pub struct Tokens {
+    pub access_token: String,
+    pub token_type: String,
+    pub refresh_token: Option<String>,
+    pub expires_in: Option<u64>,
+}
+
+struct PendingLogin {
+    result: mpsc::Receiver<Result<Tokens, String>>,
+    cancelled: Arc<AtomicBool>,
+}
+
+impl Drop for PendingLogin {
+    fn drop(&mut self) {
+        self.cancelled.store(true, Ordering::Relaxed);
+    }
+}
+
+#[derive(Default)]
+pub struct AuthState {
+    pending: Option<PendingLogin>,
+    tokens: Option<Tokens>,
+}
+
+impl AuthState {
+    pub fn start(&mut self, timeout: u64) -> Result<(), String> {
+        if self.pending.is_some() {
+            return Err("login already in progress; use cancel login to stop it".into());
+        }
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let worker_cancelled = Arc::clone(&cancelled);
+        let (tx, result) = mpsc::channel();
+        std::thread::Builder::new()
+            .name("wikid-login".into())
+            .spawn(move || {
+                let outcome = login::run(timeout, &worker_cancelled);
+                let _ = tx.send(outcome);
+            })
+            .map_err(|_| "could not start login worker".to_string())?;
+        self.pending = Some(PendingLogin { result, cancelled });
+        Ok(())
+    }
+
+    pub fn cancel(&self) -> bool {
+        if let Some(pending) = &self.pending {
+            pending.cancelled.store(true, Ordering::Relaxed);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn poll(&mut self) -> Option<String> {
+        let pending = self.pending.as_ref()?;
+        let outcome = match pending.result.try_recv() {
+            Ok(result) => result,
+            Err(mpsc::TryRecvError::Empty) => return None,
+            Err(mpsc::TryRecvError::Disconnected) => Err("login worker stopped".into()),
+        };
+        let cancelled = pending.cancelled.load(Ordering::Relaxed);
+        self.pending = None;
+        if cancelled {
+            return Some("login cancelled".into());
+        }
+        Some(match outcome {
+            Ok(tokens) => {
+                self.tokens = Some(tokens);
+                "login successful for this session".into()
+            }
+            Err(error) => format!("login failed: {error}"),
+        })
+    }
+}

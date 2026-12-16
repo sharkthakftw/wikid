@@ -168,6 +168,9 @@ fn run_app(
 
     while app.running {
         app.check_config_sync();
+        if let Some(message) = app.auth.poll() {
+            app.set_status_message(message);
+        }
         app.audio_player.poll_status();
         if app.audio_player.sleep_timer_expired {
             app.audio_player.sleep_timer_expired = false;

@@ -76,6 +76,7 @@ pub struct UserDataStores {
 }
 
 pub struct App {
+    pub auth: crate::auth::AuthState,
     pub running: bool,
     pub input_mode: InputMode,
     pub status_message: StatusMessageState,
@@ -120,6 +121,7 @@ impl App {
             .map(|d| d.as_secs() as usize)
             .unwrap_or(0);
         let mut app = Self {
+            auth: crate::auth::AuthState::default(),
             running: true,
             input_mode: InputMode::Normal,
             status_message: StatusMessageState::default(),
