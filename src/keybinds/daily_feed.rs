@@ -83,6 +83,37 @@ fn keep_most_read_selection_visible(app: &mut App, term_width: u16, term_height:
     modal.scroll = modal.scroll.min(max_scroll);
 }
 
+fn keep_on_this_day_selection_visible(app: &mut App, term_width: u16, term_height: u16) {
+    let Some(modal) = &app.modals.daily_feed_modal else {
+        return;
+    };
+    let area = crate::ui::modals::compute_daily_feed_modal_area(
+        ratatui::layout::Rect::new(0, 0, term_width, term_height),
+        modal.kind,
+    );
+    let (_, body) = crate::ui::modals::daily_feed::on_this_day_regions(area);
+    let target = crate::ui::modals::get_modal_item_line_offset(app, modal.kind, modal.cursor_idx);
+    let total: usize = modal
+        .cache
+        .borrow()
+        .otd_wrapped
+        .iter()
+        .map(|item| item.wrapped_lines.len() + 1)
+        .sum();
+    let height = body.height as usize;
+    if height == 0 {
+        return;
+    }
+    if let Some(modal) = &mut app.modals.daily_feed_modal {
+        modal.scroll = modal.scroll.min(total.saturating_sub(height));
+        if target < modal.scroll {
+            modal.scroll = target;
+        } else if target >= modal.scroll + height {
+            modal.scroll = (target + 1).saturating_sub(height);
+        }
+    }
+}
+
 pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent, term_width: u16, term_height: u16) {
     let Some(state) = &app.modals.daily_feed_modal else {
         app.input_mode = InputMode::Normal;
@@ -111,6 +142,8 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent, term_width: u16, ter
                 }
                 if kind == DailyFeedKind::MostRead {
                     keep_most_read_selection_visible(app, term_width, term_height);
+                } else if kind == DailyFeedKind::OnThisDay {
+                    keep_on_this_day_selection_visible(app, term_width, term_height);
                 } else {
                     let target_line = crate::ui::modals::get_modal_item_line_offset(
                         app,
@@ -140,6 +173,8 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent, term_width: u16, ter
                 }
                 if kind == DailyFeedKind::MostRead {
                     keep_most_read_selection_visible(app, term_width, term_height);
+                } else if kind == DailyFeedKind::OnThisDay {
+                    keep_on_this_day_selection_visible(app, term_width, term_height);
                 } else {
                     let target_line = crate::ui::modals::get_modal_item_line_offset(
                         app,
@@ -173,6 +208,8 @@ pub fn handle_daily_feed_mode(app: &mut App, key: KeyEvent, term_width: u16, ter
                 }
                 if kind == DailyFeedKind::MostRead {
                     keep_most_read_selection_visible(app, term_width, term_height);
+                } else if kind == DailyFeedKind::OnThisDay {
+                    keep_on_this_day_selection_visible(app, term_width, term_height);
                 } else {
                     let target_line = crate::ui::modals::get_modal_item_line_offset(
                         app,

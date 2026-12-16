@@ -25,3 +25,5 @@ pub use render::render_daily_feed_modal;
 
 use layout::wrapped_item_offsets;
 use style::{link_style, story_spans};
+
+pub(crate) use layout::on_this_day_regions;

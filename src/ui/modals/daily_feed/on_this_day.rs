@@ -244,6 +244,8 @@ pub fn render_on_this_day_modal(
     ]));
     lines.push(Line::from(""));
 
+    let header_lines = std::mem::take(&mut lines);
+
     if events_slice.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no entries available in this category.",
@@ -299,7 +301,8 @@ pub fn render_on_this_day_modal(
         }
     }
 
-    let inner_height = modal_area.height.saturating_sub(2) as usize;
+    let (header_area, body_area) = super::on_this_day_regions(modal_area);
+    let inner_height = body_area.height as usize;
     let total_lines = lines.len();
     let scroll = app
         .modals
@@ -309,10 +312,9 @@ pub fn render_on_this_day_modal(
         .unwrap_or(0)
         .min(total_lines.saturating_sub(inner_height));
 
-    let p = Paragraph::new(lines)
-        .block(modal_block)
-        .scroll((scroll as u16, 0));
-    f.render_widget(p, modal_area);
+    f.render_widget(modal_block, modal_area);
+    f.render_widget(Paragraph::new(header_lines), header_area);
+    f.render_widget(Paragraph::new(lines).scroll((scroll as u16, 0)), body_area);
 }
 
 pub fn get_otd_tab_at(
@@ -321,8 +323,8 @@ pub fn get_otd_tab_at(
     row: u16,
     feed: Option<&DailyFeed>,
 ) -> Option<OnThisDayTab> {
-    let tab_row = modal_area.y + 1;
-    if row != tab_row {
+    let (header, _) = super::on_this_day_regions(modal_area);
+    if header.height == 0 || row != header.y || col < header.x || col >= header.right() {
         return None;
     }
 

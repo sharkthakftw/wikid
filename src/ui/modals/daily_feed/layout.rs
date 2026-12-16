@@ -46,8 +46,21 @@ pub fn get_modal_item_line_offset(app: &App, kind: DailyFeedKind, cursor_idx: us
                 return 0;
             };
             let cache_ref = modal.cache.borrow();
-            let (line_offsets, _) = wrapped_item_offsets(&cache_ref.otd_wrapped, 3);
+            let (line_offsets, _) = wrapped_item_offsets(&cache_ref.otd_wrapped, 0);
             line_offsets.get(cursor_idx).copied().unwrap_or(0)
         }
     }
+}
+
+pub(crate) fn on_this_day_regions(area: Rect) -> (Rect, Rect) {
+    let inner = area.inner(&ratatui::layout::Margin::new(1, 1));
+    let header_height = inner.height.min(3);
+    let header = Rect::new(inner.x, inner.y, inner.width, header_height);
+    let body = Rect::new(
+        inner.x,
+        inner.y + header_height,
+        inner.width,
+        inner.height - header_height,
+    );
+    (header, body)
 }

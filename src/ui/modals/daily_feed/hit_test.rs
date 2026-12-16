@@ -140,15 +140,15 @@ pub fn get_daily_feed_item_at(
         }
         DailyFeedKind::OnThisDay => {
             let cache_ref = modal.cache.borrow();
-            let (line_offsets, line_count) = wrapped_item_offsets(&cache_ref.otd_wrapped, 3);
-
-            let otd_inner_h = modal_area.height.saturating_sub(2) as usize;
-            let scroll = modal.scroll.min(line_count.saturating_sub(otd_inner_h));
-            let clicked_line = (row.saturating_sub(inner_y) as usize) + scroll;
-
-            if clicked_line < 3 {
+            let (line_offsets, line_count) = wrapped_item_offsets(&cache_ref.otd_wrapped, 0);
+            let (_, body) = super::on_this_day_regions(modal_area);
+            if body.height == 0 || row < body.y || row >= body.bottom() {
                 return None;
             }
+            let scroll = modal
+                .scroll
+                .min(line_count.saturating_sub(body.height as usize));
+            let clicked_line = (row - body.y) as usize + scroll;
 
             for (item_idx, item) in cache_ref.otd_wrapped.iter().enumerate() {
                 let start_line = line_offsets[item_idx];
