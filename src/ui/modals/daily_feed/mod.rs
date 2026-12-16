@@ -1,6 +1,7 @@
 pub mod html;
 pub mod most_read;
 pub mod news;
+mod news_layout;
 pub mod on_this_day;
 pub mod types;
 
@@ -11,6 +12,8 @@ pub use types::{
     CachedWrappedItem, DailyFeedCache, DailyFeedKind, DailyFeedModalState, FeedEntry, OnThisDayTab,
     ParsedStory, SpanStyle, StyledChunk,
 };
+
+use news_layout::NewsLayout;
 
 use crate::api::daily_feed::{DailyFeed, MostReadArticle};
 use crate::app::App;
@@ -371,50 +374,21 @@ pub fn get_daily_feed_item_at(
         }
         DailyFeedKind::News => {
             let cache_ref = modal.cache.borrow();
-            let (mut line_offsets, mut line_count) =
-                wrapped_item_offsets(&cache_ref.news_wrapped, 0);
-
-            let separator_start = line_count;
-            let has_ongoing_or_deaths = !feed.ongoing.is_empty() || !feed.recent_deaths.is_empty();
-            if has_ongoing_or_deaths {
-                line_count += 2;
-            }
-            let separator_end = line_count;
-
+            let layout = NewsLayout::new(
+                &cache_ref.news_wrapped,
+                !feed.ongoing.is_empty(),
+                !feed.recent_deaths.is_empty(),
+            );
             let ongoing_row = feed.news.len();
-            let ongoing_offset = if !feed.ongoing.is_empty() {
-                line_offsets.push(line_count);
-                let off = line_count;
-                line_count += 2;
-                Some(off)
-            } else {
-                None
-            };
-
-            let deaths_row = feed.news.len() + (if !feed.ongoing.is_empty() { 1 } else { 0 });
-            let deaths_offset = if !feed.recent_deaths.is_empty() {
-                line_offsets.push(line_count);
-                let off = line_count;
-                line_count += 1;
-                Some(off)
-            } else {
-                None
-            };
-
-            let scroll = modal
-                .scroll
-                .min(line_count.saturating_sub(inner_h as usize));
-            let clicked_line = (row - inner_y) as usize + scroll;
-
-            if has_ongoing_or_deaths
-                && clicked_line >= separator_start
-                && clicked_line < separator_end
-            {
+            let deaths_row = feed.news.len() + usize::from(!feed.ongoing.is_empty());
+            let clicked_line =
+                (row - inner_y) as usize + layout.scroll(modal.scroll, inner_h as usize);
+            if layout.separator.contains(&clicked_line) {
                 return None;
             }
 
             for (item_idx, item) in cache_ref.news_wrapped.iter().enumerate() {
-                let start_line = line_offsets[item_idx];
+                let start_line = layout.item_offsets[item_idx];
                 let end_line = start_line + item.wrapped_lines.len();
                 if clicked_line >= start_line && clicked_line < end_line {
                     let line_in_item = clicked_line - start_line;
@@ -445,7 +419,7 @@ pub fn get_daily_feed_item_at(
                 }
             }
 
-            if let Some(off) = ongoing_offset
+            if let Some(off) = layout.ongoing
                 && clicked_line == off
             {
                 let mut cur_x = inner_x + 12;
@@ -479,7 +453,7 @@ pub fn get_daily_feed_item_at(
                     .map(|o| (ongoing_row, 0, o.target.clone()));
             }
 
-            if let Some(off) = deaths_offset
+            if let Some(off) = layout.deaths
                 && clicked_line == off
             {
                 let mut cur_x = inner_x + 18;
@@ -562,22 +536,13 @@ pub fn get_modal_item_line_offset(app: &App, kind: DailyFeedKind, cursor_idx: us
                 return 0;
             };
             let cache_ref = modal.cache.borrow();
-            let (mut line_offsets, mut line_count) =
-                wrapped_item_offsets(&cache_ref.news_wrapped, 0);
             let feed = app.daily_feed.as_ref();
-            let has_og = feed.map(|f| !f.ongoing.is_empty()).unwrap_or(false);
-            let has_deaths = feed.map(|f| !f.recent_deaths.is_empty()).unwrap_or(false);
-            if has_og || has_deaths {
-                line_count += 2;
-            }
-            if has_og {
-                line_offsets.push(line_count);
-                line_count += 2;
-            }
-            if has_deaths {
-                line_offsets.push(line_count);
-            }
-            line_offsets.get(cursor_idx).copied().unwrap_or(0)
+            let layout = NewsLayout::new(
+                &cache_ref.news_wrapped,
+                feed.is_some_and(|f| !f.ongoing.is_empty()),
+                feed.is_some_and(|f| !f.recent_deaths.is_empty()),
+            );
+            layout.item_offsets.get(cursor_idx).copied().unwrap_or(0)
         }
         DailyFeedKind::OnThisDay => {
             let Some(modal) = &app.modals.daily_feed_modal else {

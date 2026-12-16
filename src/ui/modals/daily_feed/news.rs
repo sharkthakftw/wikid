@@ -1,4 +1,5 @@
 use super::html::{parse_story_html, wrap_story_spans};
+use super::news_layout::NewsLayout;
 use crate::app::App;
 use crate::theme;
 use ratatui::{
@@ -42,6 +43,7 @@ pub fn render_news_modal(
     };
 
     let mut lines = Vec::new();
+    let mut news_layout = None;
     if feed.news.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no news stories available.",
@@ -49,7 +51,6 @@ pub fn render_news_modal(
         )]));
     } else {
         let avail_w = (modal_area.width as usize).saturating_sub(4);
-        let mut row_counter = 0;
 
         let Some(modal_state) = &app.modals.daily_feed_modal else {
             return;
@@ -87,7 +88,12 @@ pub fn render_news_modal(
         drop(cache);
         let cache_ref = modal_state.cache.borrow();
 
-        for cached_item in &cache_ref.news_wrapped {
+        let layout = NewsLayout::new(
+            &cache_ref.news_wrapped,
+            !feed.ongoing.is_empty(),
+            !feed.recent_deaths.is_empty(),
+        );
+        for (row_counter, cached_item) in cache_ref.news_wrapped.iter().enumerate() {
             let is_selected = row_counter == selected_idx;
             let active_link_idx = if is_selected {
                 link_idx.min(cached_item.links.len().saturating_sub(1))
@@ -116,10 +122,9 @@ pub fn render_news_modal(
                 lines.push(Line::from(spans));
             }
             lines.push(Line::from(""));
-            row_counter += 1;
         }
 
-        if !feed.ongoing.is_empty() || !feed.recent_deaths.is_empty() {
+        if !layout.separator.is_empty() {
             let div_w = avail_w.saturating_sub(2);
             lines.push(Line::from(vec![
                 Span::styled("   ", Style::default()),
@@ -128,8 +133,9 @@ pub fn render_news_modal(
             lines.push(Line::from(""));
         }
 
-        if !feed.ongoing.is_empty() {
-            let is_selected = row_counter == selected_idx;
+        if let Some(offset) = layout.ongoing {
+            lines.resize(offset, Line::from(""));
+            let is_selected = cache_ref.news_wrapped.len() == selected_idx;
             let (prefix, prefix_style) = if is_selected {
                 (" ▶ ", Style::default().fg(theme::BLUE).bold())
             } else {
@@ -175,11 +181,12 @@ pub fn render_news_modal(
             }
             lines.push(Line::from(spans));
             lines.push(Line::from(""));
-            row_counter += 1;
         }
 
-        if !feed.recent_deaths.is_empty() {
-            let is_selected = row_counter == selected_idx;
+        if let Some(offset) = layout.deaths {
+            lines.resize(offset, Line::from(""));
+            let is_selected = cache_ref.news_wrapped.len() + usize::from(layout.ongoing.is_some())
+                == selected_idx;
             let (prefix, prefix_style) = if is_selected {
                 (" ▶ ", Style::default().fg(theme::BLUE).bold())
             } else {
@@ -208,6 +215,7 @@ pub fn render_news_modal(
             }
             lines.push(Line::from(spans));
         }
+        news_layout = Some(layout);
     }
 
     let inner_height = modal_area.height.saturating_sub(2) as usize;
@@ -217,8 +225,11 @@ pub fn render_news_modal(
         .daily_feed_modal
         .as_ref()
         .map(|m| m.scroll)
-        .unwrap_or(0)
-        .min(total_lines.saturating_sub(inner_height));
+        .unwrap_or(0);
+    let scroll = news_layout.as_ref().map_or_else(
+        || scroll.min(total_lines.saturating_sub(inner_height)),
+        |layout| layout.scroll(scroll, inner_height),
+    );
 
     let p = Paragraph::new(lines)
         .block(modal_block)
