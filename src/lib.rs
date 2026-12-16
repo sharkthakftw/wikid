@@ -15,6 +15,7 @@ pub mod palette;
 pub mod parser;
 pub mod paths;
 mod persistence;
+pub use persistence::take_save_errors;
 pub mod saved_lists;
 pub mod session;
 pub mod theme;

@@ -204,8 +204,9 @@ impl Config {
             Ok(content) => toml::from_str::<Config>(&content).unwrap_or_default(),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 let config = Self::default();
-                if let Ok(content) = toml::to_string_pretty(&config) {
-                    crate::persistence::write_text_if_missing(&path, &content);
+                match toml::to_string_pretty(&config) {
+                    Ok(content) => crate::persistence::write_text_if_missing(&path, &content),
+                    Err(error) => crate::persistence::report_save_error(&path, error),
                 }
                 config
             }
@@ -230,8 +231,9 @@ impl Config {
 
     pub fn save(&self) {
         let path = Self::config_path();
-        if let Ok(content) = toml::to_string_pretty(self) {
-            crate::persistence::write_text(&path, &content);
+        match toml::to_string_pretty(self) {
+            Ok(content) => crate::persistence::write_text(&path, &content),
+            Err(error) => crate::persistence::report_save_error(&path, error),
         }
     }
 }

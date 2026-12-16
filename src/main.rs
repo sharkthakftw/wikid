@@ -37,7 +37,12 @@ fn restore_terminal() {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if let Some(cmd) = wikid::cli::parse_args(&args) {
-        return wikid::cli::run(cmd);
+        let result = wikid::cli::run(cmd);
+        let errors = wikid::take_save_errors();
+        if !errors.is_empty() {
+            return Err(io::Error::other(errors.join("; ")).into());
+        }
+        return result;
     }
     if let Some(bad) = args
         .iter()
@@ -118,6 +123,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     drop(cmd_tx);
     let _ = worker.join();
 
+    let errors = wikid::take_save_errors();
+    if !errors.is_empty() {
+        return Err(io::Error::other(errors.join("; ")).into());
+    }
     run_res
 }
 
@@ -158,6 +167,10 @@ fn run_app(
             }
         }
 
+        let errors = wikid::take_save_errors();
+        if !errors.is_empty() {
+            app.set_status_message(errors.join("; "));
+        }
         terminal.draw(|f| ui::draw(f, app))?;
 
         if app.graphics.pending_image_renders != app.graphics.last_kitty_render_tasks {
