@@ -24,8 +24,8 @@ pub enum PaneContent {
 pub struct LocalMatch {
     pub line_idx: usize,
     pub span_idx: usize,
-    pub char_offset: usize,
-    pub end_offset: usize,
+    pub start_byte_offset: usize,
+    pub end_byte_offset: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -330,8 +330,8 @@ impl Pane {
                         self.search.matches.push(LocalMatch {
                             line_idx,
                             span_idx,
-                            char_offset: original_match_pos,
-                            end_offset: original_match_end,
+                            start_byte_offset: original_match_pos,
+                            end_byte_offset: original_match_end,
                         });
                     }
                 }

@@ -263,15 +263,16 @@ pub fn render_article_pane(
             while let Some(m) = matches.get(match_ptr)
                 && m.line_idx == line_idx
             {
-                let is_active = selected_match
-                    .is_some_and(|sm| sm.line_idx == m.line_idx && sm.char_offset == m.char_offset);
+                let is_active = selected_match.is_some_and(|sm| {
+                    sm.line_idx == m.line_idx && sm.start_byte_offset == m.start_byte_offset
+                });
                 let bg_color = if is_active {
                     theme::YELLOW
                 } else {
                     theme::BEIGE
                 };
                 let match_style = Style::default().bg(bg_color).fg(theme::BG).bold();
-                line_matches.push((m.char_offset, m.end_offset, match_style));
+                line_matches.push((m.start_byte_offset, m.end_byte_offset, match_style));
                 match_ptr += 1;
             }
 
