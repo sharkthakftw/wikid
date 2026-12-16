@@ -3,7 +3,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
 pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> Vec<Span<'static>> {
-    let Some(cur_title) = pane.title_ref() else {
+    let Some(cur_title) = pane.loading_title.as_deref().or_else(|| pane.title_ref()) else {
         return Vec::new();
     };
 

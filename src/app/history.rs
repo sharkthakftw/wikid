@@ -78,6 +78,7 @@ impl App {
             }
             let pane_id = active_pane.id;
             active_pane.prepare_for_article_fetch(&target_title);
+            active_pane.history_trail_started_at = Some(std::time::Instant::now());
             self.send_fetch_article(pane_id, target_title);
         }
     }
@@ -90,6 +91,7 @@ impl App {
             }
             let pane_id = active_pane.id;
             active_pane.prepare_for_article_fetch(&target_title);
+            active_pane.history_trail_started_at = Some(std::time::Instant::now());
             self.send_fetch_article(pane_id, target_title);
         }
     }
