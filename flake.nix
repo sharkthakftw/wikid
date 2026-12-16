@@ -46,7 +46,7 @@
             meta = {
               description = cargoToml.package.description;
               homepage = cargoToml.package.repository;
-              license = pkgs.lib.licenses.mit;
+              license = pkgs.lib.licenses.gpl3Plus;
               mainProgram = "wikid";
               platforms = pkgs.lib.platforms.unix;
             };

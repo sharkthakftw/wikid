@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="feature-rich terminal wikipedia client"
 arch=('x86_64' 'aarch64')
 url="https://github.com/sharkthakftw/wikid"
-license=('MIT')
+license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc')
 optdepends=(
   'mpv: spoken article audio playback (recommended)'

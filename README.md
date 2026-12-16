@@ -218,4 +218,4 @@ once installed, on any wikipedia page you can:
 
 ## license
 
-distributed under the [MIT license](LICENSE).
+distributed under the [GNU General Public License, version 3 or later](LICENSE).
