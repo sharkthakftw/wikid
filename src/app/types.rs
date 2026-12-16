@@ -40,6 +40,13 @@ pub enum InputMode {
     SleepTimerPrompt,
 }
 
+pub(crate) fn normalize_summary_title(title: &str) -> String {
+    crate::parser::url_decode(title)
+        .replace('_', " ")
+        .trim()
+        .to_string()
+}
+
 #[derive(Clone, Debug)]
 pub struct LinkPeekState {
     pub title: String,

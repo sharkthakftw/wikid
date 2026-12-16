@@ -279,18 +279,12 @@ impl App {
                 description,
                 extract,
             } => {
-                let clean_title = crate::parser::url_decode(&title)
-                    .replace('_', " ")
-                    .trim()
-                    .to_string();
+                let clean_title = crate::app::types::normalize_summary_title(&title);
                 self.user_data
                     .summary_cache
                     .insert(clean_title.clone(), (description.clone(), extract.clone()));
                 if let Some(peek) = &mut self.modals.link_peek {
-                    let peek_clean = crate::parser::url_decode(&peek.title)
-                        .replace('_', " ")
-                        .trim()
-                        .to_string();
+                    let peek_clean = crate::app::types::normalize_summary_title(&peek.title);
                     if peek_clean.eq_ignore_ascii_case(&clean_title)
                         || peek.title.eq_ignore_ascii_case(&title)
                     {

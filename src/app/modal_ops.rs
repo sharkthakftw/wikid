@@ -178,10 +178,7 @@ impl App {
             return;
         }
 
-        let clean_title = crate::parser::url_decode(&title)
-            .replace('_', " ")
-            .trim()
-            .to_string();
+        let clean_title = crate::app::types::normalize_summary_title(&title);
         if let Some((desc, extract)) = self.user_data.summary_cache.get(&clean_title) {
             self.modals.link_peek = Some(crate::app::types::LinkPeekState {
                 title: clean_title,

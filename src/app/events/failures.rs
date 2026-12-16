@@ -23,12 +23,8 @@ impl App {
             }
             BackgroundRequest::Summary(title) => {
                 if let Some(peek) = &mut self.modals.link_peek
-                    && crate::parser::url_decode(&peek.title)
-                        .replace('_', " ")
-                        .trim()
-                        .eq_ignore_ascii_case(
-                            crate::parser::url_decode(&title).replace('_', " ").trim(),
-                        )
+                    && crate::app::types::normalize_summary_title(&peek.title)
+                        .eq_ignore_ascii_case(&crate::app::types::normalize_summary_title(&title))
                 {
                     peek.is_loading = false;
                     peek.extract = Some("summary unavailable; reopen to retry".to_string());
