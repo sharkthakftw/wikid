@@ -4,6 +4,13 @@ use std::path::PathBuf;
 
 pub const MAX_RECENT_ARTICLES: usize = 10;
 
+fn is_dashboard_article_title(title: &str) -> bool {
+    let normalized = title.trim().replace('_', " ").to_lowercase();
+    !(normalized.starts_with("category:")
+        || normalized.starts_with("portal:")
+        || normalized.starts_with("talk:"))
+}
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RecentArticleEntry {
     pub title: String,
@@ -43,7 +50,10 @@ impl App {
             .filter_map(|mut e| {
                 e.title = e.title.trim().replace('_', " ");
                 let lower = e.title.to_lowercase();
-                if e.title.is_empty() || !seen.insert(lower) {
+                if e.title.is_empty()
+                    || !is_dashboard_article_title(&e.title)
+                    || !seen.insert(lower)
+                {
                     None
                 } else {
                     Some(e)
@@ -65,7 +75,7 @@ impl App {
     pub fn record_recent_article(&mut self, title: &str) {
         let clean = title.trim().replace('_', " ");
         let lower = clean.to_lowercase();
-        if clean.is_empty() || lower.starts_with("category:") || lower.starts_with("portal:") {
+        if clean.is_empty() || !is_dashboard_article_title(&clean) {
             return;
         }
         let now = std::time::SystemTime::now()
@@ -104,9 +114,7 @@ impl App {
             .iter()
             .filter(|e| {
                 let lower = e.title.to_lowercase();
-                !lower.starts_with("category:")
-                    && !lower.starts_with("portal:")
-                    && seen.insert(lower)
+                is_dashboard_article_title(&e.title) && seen.insert(lower)
             })
             .map(|e| {
                 let ts = if e.timestamp > 0 {
@@ -126,10 +134,7 @@ impl App {
         for l in &self.user_data.saved_lists.lists {
             for a in l.articles.iter().rev() {
                 let lower = a.to_lowercase();
-                if !lower.starts_with("category:")
-                    && !lower.starts_with("portal:")
-                    && seen.insert(lower)
-                {
+                if is_dashboard_article_title(a) && seen.insert(lower) {
                     list.push((a.clone(), None));
                     if list.len() >= MAX_RECENT_ARTICLES {
                         return list;
