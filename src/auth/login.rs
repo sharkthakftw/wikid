@@ -34,7 +34,7 @@ fn open_browser(url: &str) -> Result<Child, String> {
         .map_err(|_| "could not open the browser".to_string())
 }
 
-pub(super) fn run(timeout: u64, cancelled: &AtomicBool) -> Result<Tokens, String> {
+pub(super) fn run(timeout: u64, cancelled: &AtomicBool) -> Result<(Tokens, String), String> {
     let listener = TcpListener::bind("127.0.0.1:8008").map_err(|_| {
         "could not listen on 127.0.0.1:8008; check whether the port is occupied".to_string()
     })?;
@@ -88,5 +88,20 @@ pub(super) fn run(timeout: u64, cancelled: &AtomicBool) -> Result<Tokens, String
     if tokens.access_token.is_empty() || !tokens.token_type.eq_ignore_ascii_case("bearer") {
         return Err("invalid access token response".into());
     }
-    Ok(tokens)
+    let profile_response = agent
+        .get("https://meta.wikimedia.org/w/rest.php/oauth2/resource/profile")
+        .timeout(Duration::from_secs(timeout.clamp(1, 60)))
+        .set("Authorization", &format!("Bearer {}", tokens.access_token))
+        .call()
+        .map_err(|_| "login succeeded, but Wikimedia profile lookup failed".to_string())?;
+    let profile: serde_json::Value =
+        serde_json::from_reader(profile_response.into_reader().take(65536))
+            .map_err(|_| "Wikimedia returned an invalid profile".to_string())?;
+    let username = profile
+        .get("username")
+        .and_then(serde_json::Value::as_str)
+        .filter(|username| !username.trim().is_empty())
+        .ok_or_else(|| "Wikimedia profile did not include a username".to_string())?
+        .to_owned();
+    Ok((tokens, username))
 }

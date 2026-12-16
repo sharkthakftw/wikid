@@ -31,7 +31,11 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     )];
     let left_width = (crate::ui::display_width(badge_text) + 2) as u16;
 
-    let right_text = get_right_segment(active_pane);
+    let right_text = app
+        .auth
+        .username()
+        .map(|username| format!("as {username}"))
+        .unwrap_or_else(|| get_right_segment(active_pane));
     let right_spans = vec![Span::styled(
         format!(" {} ", right_text),
         Style::default()

@@ -19,7 +19,7 @@ pub struct Tokens {
 }
 
 struct PendingLogin {
-    result: mpsc::Receiver<Result<Tokens, String>>,
+    result: mpsc::Receiver<Result<(Tokens, String), String>>,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -33,6 +33,7 @@ impl Drop for PendingLogin {
 pub struct AuthState {
     pending: Option<PendingLogin>,
     tokens: Option<Tokens>,
+    username: Option<String>,
 }
 
 impl AuthState {
@@ -52,6 +53,10 @@ impl AuthState {
             .map_err(|_| "could not start login worker".to_string())?;
         self.pending = Some(PendingLogin { result, cancelled });
         Ok(())
+    }
+
+    pub fn username(&self) -> Option<&str> {
+        self.username.as_deref()
     }
 
     pub fn cancel(&self) -> bool {
@@ -76,9 +81,10 @@ impl AuthState {
             return Some("login cancelled".into());
         }
         Some(match outcome {
-            Ok(tokens) => {
+            Ok((tokens, username)) => {
                 self.tokens = Some(tokens);
-                "login successful for this session".into()
+                self.username = Some(username.clone());
+                format!("logged in as {username}")
             }
             Err(error) => format!("login failed: {error}"),
         })
