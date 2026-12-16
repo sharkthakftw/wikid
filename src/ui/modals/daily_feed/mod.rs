@@ -73,12 +73,16 @@ fn most_read_articles(feed: &DailyFeed) -> &[MostReadArticle] {
     &payload.articles[..payload.articles.len().min(MOST_READ)]
 }
 
-fn news_targets(feed: &DailyFeed) -> impl Iterator<Item = &str> {
+fn news_targets(feed: &DailyFeed) -> impl Iterator<Item = Option<&str>> {
     feed.news
         .iter()
-        .filter_map(|item| item.links.first().map(|link| link.title.as_str()))
-        .chain(feed.ongoing.first().map(|item| item.target.as_str()))
-        .chain(feed.recent_deaths.first().map(|item| item.target.as_str()))
+        .map(|item| item.links.first().map(|link| link.title.as_str()))
+        .chain(feed.ongoing.first().map(|item| Some(item.target.as_str())))
+        .chain(
+            feed.recent_deaths
+                .first()
+                .map(|item| Some(item.target.as_str())),
+        )
 }
 
 fn wrapped_item_offsets(items: &[CachedWrappedItem], first_line: usize) -> (Vec<usize>, usize) {
@@ -102,7 +106,7 @@ impl DailyFeedModalState {
 
     pub(crate) fn selected_target<'a>(&self, feed: &'a DailyFeed) -> Option<&'a str> {
         match self.kind {
-            DailyFeedKind::News => news_targets(feed).nth(self.cursor_idx),
+            DailyFeedKind::News => news_targets(feed).nth(self.cursor_idx).flatten(),
             DailyFeedKind::OnThisDay => self
                 .otd_tab
                 .events(feed)
@@ -127,21 +131,23 @@ pub fn get_feed_entries(app: &App, kind: DailyFeedKind) -> Vec<FeedEntry> {
         DailyFeedKind::News => {
             let mut entries = Vec::new();
             for item in &feed.news {
-                if let Some(first_link) = item.links.first() {
-                    let summary = item.story.as_deref().unwrap_or("");
-                    let clean_story = strip_html_tags(summary);
-                    let target = first_link.title.clone();
-                    entries.push(FeedEntry {
-                        title: if !clean_story.is_empty() {
-                            clean_story
-                        } else {
-                            first_link.display_title().to_string()
-                        },
-                        target_article: target,
-                        suffix: None,
-                    });
-                }
+                let first_link = item.links.first();
+                let clean_story = strip_html_tags(item.story.as_deref().unwrap_or(""));
+                entries.push(FeedEntry {
+                    title: if !clean_story.is_empty() {
+                        clean_story
+                    } else {
+                        first_link
+                            .map(|link| link.display_title().to_string())
+                            .unwrap_or_default()
+                    },
+                    target_article: first_link
+                        .map(|link| link.title.clone())
+                        .unwrap_or_default(),
+                    suffix: None,
+                });
             }
+
             if !feed.ongoing.is_empty() {
                 let first_target = feed
                     .ongoing
