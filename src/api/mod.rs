@@ -8,6 +8,7 @@ pub mod search;
 pub mod shorten;
 pub mod stats;
 pub mod summary;
+pub mod talk;
 pub mod updates;
 mod worker;
 pub use worker::run_worker;
