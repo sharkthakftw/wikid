@@ -1,5 +1,6 @@
 mod callback;
 mod login;
+mod session;
 
 use std::sync::{
     Arc,
@@ -10,16 +11,18 @@ use std::sync::{
 pub const CLIENT_ID: &str = "6735f492caa151e07315b660b0fc4111";
 pub const REDIRECT_URI: &str = "http://127.0.0.1:8008/oauth/callback";
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, serde::Serialize)]
 pub struct Tokens {
     pub access_token: String,
     pub token_type: String,
     pub refresh_token: Option<String>,
     pub expires_in: Option<u64>,
+    #[serde(skip)]
+    pub saved: bool,
 }
 
 struct PendingLogin {
-    result: mpsc::Receiver<Result<(Tokens, String), String>>,
+    result: mpsc::Receiver<Result<Option<(Tokens, String)>, String>>,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -47,11 +50,38 @@ impl AuthState {
         std::thread::Builder::new()
             .name("wikid-login".into())
             .spawn(move || {
-                let outcome = login::run(timeout, &worker_cancelled);
+                let outcome = login::run(timeout, &worker_cancelled).map(Some);
                 let _ = tx.send(outcome);
             })
             .map_err(|_| "could not start login worker".to_string())?;
         self.pending = Some(PendingLogin { result, cancelled });
+        Ok(())
+    }
+
+    pub fn restore(&mut self, timeout: u64) {
+        if self.pending.is_some() {
+            return;
+        }
+        let (tx, result) = mpsc::channel();
+        let spawned = std::thread::Builder::new()
+            .name("wikid-auth-restore".into())
+            .spawn(move || {
+                let outcome = session::restore(timeout);
+                let _ = tx.send(outcome);
+            });
+        if spawned.is_ok() {
+            self.pending = Some(PendingLogin {
+                result,
+                cancelled: Arc::new(AtomicBool::new(false)),
+            });
+        }
+    }
+
+    pub fn logout(&mut self) -> Result<(), String> {
+        session::clear()?;
+        self.pending = None;
+        self.tokens = None;
+        self.username = None;
         Ok(())
     }
 
@@ -81,10 +111,17 @@ impl AuthState {
             return Some("login cancelled".into());
         }
         Some(match outcome {
-            Ok((tokens, username)) => {
+            Ok(None) => "no saved Wikimedia login".into(),
+            Ok(Some((tokens, username))) => {
+                let mut tokens = tokens;
+                let saved = session::save(&tokens).is_ok();
+                tokens.saved = saved;
                 self.tokens = Some(tokens);
                 self.username = Some(username.clone());
-                format!("logged in as {username}")
+                format!(
+                    "logged in as {username}{}",
+                    if saved { "" } else { " (this session only)" }
+                )
             }
             Err(error) => format!("login failed: {error}"),
         })

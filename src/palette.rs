@@ -23,6 +23,18 @@ pub const COMMANDS: &[CommandDef] = &[
         },
     },
     CommandDef {
+        id: "logout",
+        label: "logout",
+        shortcut: None,
+        execute: |app| {
+            let message = match app.auth.logout() {
+                Ok(()) => "logged out".to_string(),
+                Err(error) => error,
+            };
+            app.set_status_message(message);
+        },
+    },
+    CommandDef {
         id: "cancel_login",
         label: "cancel login",
         shortcut: None,

@@ -175,6 +175,7 @@ impl App {
                 config: ConfigManager::new(config),
             },
         };
+        app.auth.restore(app.user_data.config.network.timeout);
         app.user_data
             .saved_lists
             .sync_liked_articles(&mut app.user_data.feed.profile.liked_articles);
