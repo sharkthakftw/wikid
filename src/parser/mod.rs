@@ -5,6 +5,7 @@ pub mod codeblocks;
 pub mod elements;
 pub mod images;
 pub(crate) mod node;
+mod search;
 pub(crate) mod sections;
 pub mod spoken;
 pub mod tables;

@@ -49,27 +49,6 @@ impl TextSelection {
     }
 }
 
-fn lowercase_original_offsets(text: &str) -> (Vec<usize>, Vec<usize>) {
-    let mut start_offsets = Vec::with_capacity(text.len() + 1);
-    let mut end_offsets = Vec::with_capacity(text.len() + 1);
-    start_offsets.push(0);
-    end_offsets.push(0);
-    for (original_start, character) in text.char_indices() {
-        let original_end = original_start + character.len_utf8();
-        let lowercase_len = character.to_lowercase().map(char::len_utf8).sum::<usize>();
-        for lower_offset in 1..=lowercase_len {
-            if lower_offset == lowercase_len {
-                start_offsets.push(original_end);
-                end_offsets.push(original_end);
-            } else {
-                start_offsets.push(original_start);
-                end_offsets.push(original_end);
-            }
-        }
-    }
-    (start_offsets, end_offsets)
-}
-
 #[derive(Clone, Debug, Default)]
 pub struct PaneSearchState {
     pub query: String,
@@ -302,21 +281,21 @@ impl Pane {
         }
 
         if let PaneContent::ArticleText { parsed_doc, .. } = &mut self.content {
-            parsed_doc.ensure_plain_text_lower();
+            parsed_doc.ensure_search_cache();
         }
 
         if let PaneContent::ArticleText { parsed_doc, .. } = &self.content {
             for (line_idx, line) in parsed_doc.lines.iter().enumerate() {
-                if let Some(full_lower) = parsed_doc.plain_text_lower.get(line_idx) {
-                    let original_text = line
-                        .spans
-                        .iter()
-                        .map(|span| span.content.as_ref())
-                        .collect::<String>();
-                    let (start_offsets, end_offsets) = lowercase_original_offsets(&original_text);
+                if let Some(search_line) = parsed_doc
+                    .search_cache
+                    .as_ref()
+                    .and_then(|cache| cache.get(line_idx))
+                {
+                    let start_offsets = &search_line.start_offsets;
+                    let end_offsets = &search_line.end_offsets;
                     let mut span_idx = 0;
                     let mut span_end = line.spans.first().map_or(0, |span| span.content.len());
-                    for (match_pos, matched_text) in full_lower.match_indices(&query) {
+                    for (match_pos, matched_text) in search_line.lowercase.match_indices(&query) {
                         let original_match_pos =
                             start_offsets.get(match_pos).copied().unwrap_or(match_pos);
                         let original_match_end = end_offsets

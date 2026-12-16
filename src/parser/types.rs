@@ -100,7 +100,7 @@ pub struct ImageBlock {
 #[derive(Debug, Clone, Default)]
 pub struct ParsedDocument {
     pub lines: Vec<Line<'static>>,
-    pub plain_text_lower: Vec<String>,
+    pub(crate) search_cache: Option<Vec<super::search::SearchLine>>,
     pub links: Vec<Link>,
     pub headings: Vec<Heading>,
     pub reference_targets: HashMap<String, usize>,
@@ -150,23 +150,6 @@ impl ParsedDocument {
                     );
                 }
             }
-        }
-    }
-
-    pub fn ensure_plain_text_lower(&mut self) {
-        if self.plain_text_lower.is_empty() && !self.lines.is_empty() {
-            self.plain_text_lower = self
-                .lines
-                .iter()
-                .map(|line| {
-                    let cap = line.spans.iter().map(|s| s.content.len()).sum();
-                    let mut full_text = String::with_capacity(cap);
-                    for s in &line.spans {
-                        full_text.push_str(s.content.as_ref());
-                    }
-                    full_text.to_lowercase()
-                })
-                .collect();
         }
     }
 }
