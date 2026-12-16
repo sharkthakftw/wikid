@@ -33,7 +33,11 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
             lines.push(Line::from(""));
         }
 
-        let spinner = crate::ui::current_spinner_frame();
+        let spinner = if feed.is_fetching {
+            crate::ui::current_spinner_frame()
+        } else {
+            ""
+        };
 
         lines.push(Line::from(vec![
             Span::styled(
@@ -41,7 +45,11 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
                 Style::default().fg(theme::LIME).bold(),
             ),
             Span::styled(
-                "fetching articles for your feed...",
+                if feed.is_fetching {
+                    "fetching articles for your feed..."
+                } else {
+                    "feed unavailable; press j to retry"
+                },
                 Style::default().fg(theme::BEIGE).bold(),
             ),
         ]));

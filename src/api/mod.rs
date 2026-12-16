@@ -128,7 +128,22 @@ pub enum NetworkCommand {
 }
 
 #[derive(Debug)]
+pub enum BackgroundRequest {
+    FeedBatch,
+    DailyFeed,
+    Stats,
+    Image(String),
+    Category(String),
+    ShortenUrl,
+    Summary(String),
+}
+
+#[derive(Debug)]
 pub enum NetworkEvent {
+    BackgroundFailed {
+        request: BackgroundRequest,
+        error: String,
+    },
     SearchResult {
         request_id: u64,
         pane_id: usize,

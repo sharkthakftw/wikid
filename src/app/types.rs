@@ -53,6 +53,8 @@ pub struct LinkPeekState {
 
 #[derive(Clone, Debug)]
 pub struct ImageModalState {
+    pub requested: bool,
+    pub failed: bool,
     pub url: String,
     pub alt: Option<String>,
     pub caption: Option<String>,

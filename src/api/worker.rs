@@ -1,6 +1,6 @@
 use super::{
-    NetworkCommand, NetworkEvent, article, category, daily_feed, default_agent, feed, images,
-    random, search, shorten, stats, summary, updates,
+    BackgroundRequest, NetworkCommand, NetworkEvent, article, category, daily_feed, default_agent,
+    feed, images, random, search, shorten, stats, summary, updates,
 };
 use std::sync::mpsc::{Receiver, Sender};
 
@@ -212,7 +212,11 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             }
         },
         NetworkCommand::FetchFeedBatch { timeout } => {
-            if let Ok(items) = feed::fetch_feed_batch(agent, timeout) {
+            if let Some(items) = report_background_result(
+                feed::fetch_feed_batch(agent, timeout),
+                BackgroundRequest::FeedBatch,
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::FeedBatchLoaded { items });
             }
         }
@@ -220,12 +224,20 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             timeout,
             offline_cache,
         } => {
-            if let Ok(feed) = daily_feed::fetch_daily_feed(agent, timeout, offline_cache) {
+            if let Some(feed) = report_background_result(
+                daily_feed::fetch_daily_feed(agent, timeout, offline_cache),
+                BackgroundRequest::DailyFeed,
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::DailyFeedLoaded(Box::new(feed)));
             }
         }
         NetworkCommand::FetchStats { timeout } => {
-            if let Ok(statistics) = stats::fetch_wiki_statistics(agent, timeout) {
+            if let Some(statistics) = report_background_result(
+                stats::fetch_wiki_statistics(agent, timeout),
+                BackgroundRequest::Stats,
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::StatsLoaded(statistics));
             }
         }
@@ -234,7 +246,11 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             let _ = ev_tx.send(NetworkEvent::UpdateCheckResult { latest_tag: res });
         }
         NetworkCommand::FetchImage { url, timeout } => {
-            if let Ok(path) = images::fetch_and_cache_image(agent, &url, timeout) {
+            if let Some(path) = report_background_result(
+                images::fetch_and_cache_image(agent, &url, timeout),
+                BackgroundRequest::Image(url.clone()),
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::ImageLoaded { url, path });
             }
         }
@@ -243,13 +259,20 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             limit,
             timeout,
         } => {
-            if let Ok(members) = category::fetch_category_members(agent, &category, limit, timeout)
-            {
+            if let Some(members) = report_background_result(
+                category::fetch_category_members(agent, &category, limit, timeout),
+                BackgroundRequest::Category(category.clone()),
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::CategoryMembersLoaded { category, members });
             }
         }
         NetworkCommand::ShortenUrl { url, timeout } => {
-            if let Ok(short_url) = shorten::shorten_url(agent, &url, timeout) {
+            if let Some(short_url) = report_background_result(
+                shorten::shorten_url(agent, &url, timeout),
+                BackgroundRequest::ShortenUrl,
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::UrlShortened {
                     original_url: url,
                     short_url,
@@ -257,9 +280,11 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             }
         }
         NetworkCommand::FetchSummary { title, timeout } => {
-            if let Ok((res_title, description, extract)) =
-                summary::fetch_summary(agent, &title, timeout)
-            {
+            if let Some((res_title, description, extract)) = report_background_result(
+                summary::fetch_summary(agent, &title, timeout),
+                BackgroundRequest::Summary(title.clone()),
+                ev_tx,
+            ) {
                 let _ = ev_tx.send(NetworkEvent::SummaryLoaded {
                     title: res_title,
                     description,
@@ -268,5 +293,22 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             }
         }
         _ => {}
+    }
+}
+
+fn report_background_result<T>(
+    result: Result<T, impl std::fmt::Display>,
+    request: BackgroundRequest,
+    tx: &Sender<NetworkEvent>,
+) -> Option<T> {
+    match result {
+        Ok(value) => Some(value),
+        Err(error) => {
+            let _ = tx.send(NetworkEvent::BackgroundFailed {
+                request,
+                error: error.to_string(),
+            });
+            None
+        }
     }
 }

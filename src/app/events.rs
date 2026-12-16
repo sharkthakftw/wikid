@@ -1,3 +1,4 @@
+mod failures;
 mod images;
 use crate::api::NetworkEvent;
 use crate::app::App;
@@ -7,6 +8,9 @@ use crate::parser::ArticleRenderOptions;
 impl App {
     pub fn handle_network_event(&mut self, ev: NetworkEvent) {
         match ev {
+            NetworkEvent::BackgroundFailed { request, error } => {
+                self.handle_background_failure(request, error)
+            }
             NetworkEvent::SearchResult {
                 request_id,
                 pane_id,
@@ -190,19 +194,30 @@ impl App {
                 }
             }
             NetworkEvent::DailyFeedLoaded(feed) => {
+                self.daily_feed_fetching = false;
+                self.daily_feed_error = None;
                 self.daily_feed = Some(*feed);
                 if let Some(modal) = &mut self.modals.daily_feed_modal {
                     modal.cache.get_mut().invalidate_feed_data();
                 }
-                if self.pending_open_tfa {
-                    self.pending_open_tfa = false;
-                    self.active_pane_mut().is_loading = false;
-                    if let Some(tfa) = self.daily_feed.as_ref().and_then(|f| f.tfa.as_ref()) {
-                        let title = tfa.display_title();
-                        self.open_article(&title);
+                if let Some((pane_id, request_id)) = self.pending_open_tfa.take() {
+                    let title = self
+                        .daily_feed
+                        .as_ref()
+                        .and_then(|f| f.tfa.as_ref())
+                        .map(|tfa| tfa.display_title());
+                    if let Some(pane) = self.find_pane_mut(pane_id)
+                        && pane.current_request_id == request_id
+                    {
+                        pane.is_loading = false;
+                        if let Some(title) = title {
+                            pane.prepare_for_article_fetch(&title);
+                            self.send_fetch_article(pane_id, title);
+                        }
                     }
                 }
             }
+
             NetworkEvent::StatsLoaded(stats) => {
                 self.wiki_stats = stats;
             }

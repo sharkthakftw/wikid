@@ -43,7 +43,12 @@ impl App {
         });
     }
 
-    pub fn send_fetch_daily_feed(&self) {
+    pub fn send_fetch_daily_feed(&mut self) {
+        if self.daily_feed_fetching {
+            return;
+        }
+        self.daily_feed_fetching = true;
+        self.daily_feed_error = None;
         self.network.send(NetworkCommand::FetchDailyFeed {
             timeout: self.user_data.config.network.timeout,
             offline_cache: self.user_data.config.network.offline_cache,

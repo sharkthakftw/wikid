@@ -265,14 +265,22 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
         for _ in 0..vertical_offset {
             lines.push(Line::from(""));
         }
-        let spinner = crate::ui::current_spinner_frame();
+        let spinner = if app.daily_feed_error.is_some() {
+            ""
+        } else {
+            crate::ui::current_spinner_frame()
+        };
         lines.push(Line::from(vec![
             Span::styled(
                 format!("{} ", spinner),
                 Style::default().fg(theme::BLUE).bold(),
             ),
             Span::styled(
-                "fetching daily feed from Wikipedia...",
+                if app.daily_feed_error.is_some() {
+                    "daily feed unavailable; reopen to retry"
+                } else {
+                    "fetching daily feed from Wikipedia..."
+                },
                 Style::default().fg(theme::BEIGE).bold(),
             ),
         ]));

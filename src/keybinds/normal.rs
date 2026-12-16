@@ -323,7 +323,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                         let title = tfa.display_title();
                         app.open_article(&title);
                     } else {
-                        app.pending_open_tfa = true;
+                        let request_id = app.next_request_id();
+                        app.active_pane_mut().current_request_id = request_id;
+                        app.pending_open_tfa = Some((app.active_pane().id, request_id));
                         app.active_pane_mut().is_loading = true;
                         app.send_fetch_daily_feed();
                     }

@@ -153,7 +153,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
         }
     } else {
         article_lines.push(Line::from(vec![Span::styled(
-            "  loading articles...",
+            "  articles unavailable; reselect category to retry",
             Style::default().fg(theme::GREY).italic(),
         )]));
     }

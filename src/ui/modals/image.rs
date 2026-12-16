@@ -163,11 +163,20 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
             f.render_widget(p, canvas_rect);
         }
     } else {
-        app.send_fetch_image(modal.url.clone());
+        if !modal.requested && !modal.failed {
+            app.send_fetch_image(modal.url.clone());
+            if let Some(state) = &mut app.modals.image_modal {
+                state.requested = true;
+            }
+        }
         let loading_lines = vec![
             Line::from(""),
             Line::from(vec![Span::styled(
-                "loading image...",
+                if modal.failed {
+                    "image unavailable; reopen to retry"
+                } else {
+                    "loading image..."
+                },
                 Style::default().fg(theme::GREY).italic(),
             )])
             .alignment(Alignment::Center),

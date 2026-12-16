@@ -168,6 +168,9 @@ pub fn fetch_feed_batch(agent: &ureq::Agent, timeout_secs: u64) -> Result<Vec<Fe
         }
     }
 
+    if items.is_empty() {
+        return Err("failed to fetch feed articles".to_string());
+    }
     crate::feed::algorithm::shuffle(&mut items);
     Ok(items)
 }
