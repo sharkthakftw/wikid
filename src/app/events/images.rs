@@ -61,10 +61,23 @@ impl App {
         lines: Vec<ratatui::text::Line<'static>>,
     ) {
         let lines = std::sync::Arc::new(lines);
+        let key = (url.clone(), cols, rows, filter);
+        let current_filter = self.user_data.config.reader.halfblock_filter;
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
-                pane.pending_image_decodes
-                    .remove(&(url.clone(), cols, rows, filter));
+                pane.pending_image_decodes.remove(&key);
+                let matches_image = matches!(
+                    &pane.content,
+                    PaneContent::ArticleText { parsed_doc, .. }
+                        if parsed_doc.images.iter().any(|image| {
+                            image.url == url
+                                && image.width_cols == cols
+                                && image.height_lines == rows
+                        })
+                );
+                if filter != current_filter || !matches_image {
+                    continue;
+                }
                 if pane.halfblock_cache.len() >= 50 {
                     pane.halfblock_cache.clear();
                 }
