@@ -118,6 +118,8 @@ impl App {
                         self.clamp_link_selection_to_viewport(term_height);
                         self.set_status_message(if anchor.starts_with("cite_note") {
                             "jumped to reference (ctrl-o to return)"
+                        } else if anchor.starts_with("c-") || anchor.starts_with("h-") {
+                            "jumped to discussion (ctrl-o to return)"
                         } else {
                             "jumped to citation (ctrl-o to return)"
                         });
@@ -252,7 +254,9 @@ impl App {
             } => {
                 if let Some(idx) = pane.selected_link_idx {
                     if let Some(link) = parsed_doc.links.get(idx) {
-                        if link.title.starts_with("http://")
+                        if link.title.starts_with('#') {
+                            format!("{}{}", crate::api::article_url(title), link.title)
+                        } else if link.title.starts_with("http://")
                             || link.title.starts_with("https://")
                             || link.title.starts_with("//")
                         {

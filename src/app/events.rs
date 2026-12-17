@@ -8,6 +8,31 @@ use crate::parser::ArticleRenderOptions;
 impl App {
     pub fn handle_network_event(&mut self, ev: NetworkEvent) {
         match ev {
+            NetworkEvent::AssociatedPageResult {
+                request_id,
+                pane_id,
+                result,
+            } => {
+                if !self
+                    .find_pane(pane_id)
+                    .is_some_and(|pane| pane.current_request_id == request_id)
+                {
+                    return;
+                }
+                match result {
+                    Ok(Some(page)) if page.exists => {
+                        self.open_article_in_pane(pane_id, &page.title);
+                        self.set_status_message(format!("opening {}", page.title));
+                    }
+                    Ok(Some(page)) => {
+                        self.set_status_message(format!("{} does not exist", page.title))
+                    }
+                    Ok(None) => {
+                        self.set_status_message("this page has no associated article or talk page")
+                    }
+                    Err(error) => self.set_status_message(error.to_string()),
+                }
+            }
             NetworkEvent::BackgroundFailed { request, error } => {
                 self.handle_background_failure(request, error)
             }

@@ -2,6 +2,8 @@ pub mod banners;
 pub mod blocks;
 pub mod categories;
 pub mod codeblocks;
+mod controls;
+mod discussion;
 pub mod elements;
 pub mod images;
 mod links;
@@ -44,6 +46,8 @@ pub fn parse_wikipedia_html(
     };
     let parser = dom.parser();
     let mut ctx = types::ParserContext {
+        definition_depth: 0,
+        strip_signature_separator: false,
         parser,
         max_width: effective_width,
         show_footnotes,

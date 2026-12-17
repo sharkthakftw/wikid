@@ -93,6 +93,7 @@ make install
 | **page down / up** | `f` / `b` | scroll full page down / up |
 | **jump to top / bottom** | `g` / `G` | jump directly to article top / bottom |
 | **history back / forward** | `H` / `L` | navigate backward / forward in article page history |
+| **talk page** | `T` or `:talk` | toggle between the article and its talk page |
 | **jump back / forward** | `ctrl-o` / `ctrl-i` | navigate backward / forward across intra-article jump history |
 | **set / jump mark** | `ctrl-m` / `'` + `a`–`z` | set a per-pane line mark (`ctrl-m`) or open marks modal & jump (`'`) |
 | **save to list** | `m` | save active article or item into custom list |

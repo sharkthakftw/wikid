@@ -8,6 +8,7 @@ pub mod search;
 pub mod shorten;
 pub mod stats;
 pub mod summary;
+pub mod talk;
 pub mod updates;
 mod worker;
 pub use worker::run_worker;
@@ -63,6 +64,12 @@ pub struct SearchResultItem {
 }
 
 pub enum NetworkCommand {
+    FetchAssociatedPage {
+        request_id: u64,
+        pane_id: usize,
+        title: String,
+        timeout: u64,
+    },
     Search {
         request_id: u64,
         pane_id: usize,
@@ -140,6 +147,11 @@ pub enum BackgroundRequest {
 
 #[derive(Debug)]
 pub enum NetworkEvent {
+    AssociatedPageResult {
+        request_id: u64,
+        pane_id: usize,
+        result: Result<Option<talk::AssociatedPage>, ApiError>,
+    },
     BackgroundFailed {
         request: BackgroundRequest,
         error: String,

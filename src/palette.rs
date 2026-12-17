@@ -11,6 +11,12 @@ pub struct CommandDef {
 
 pub const COMMANDS: &[CommandDef] = &[
     CommandDef {
+        id: "talk",
+        label: "talk",
+        shortcut: Some("T"),
+        execute: |app| app.toggle_talk_page(),
+    },
+    CommandDef {
         id: "login",
         label: "login",
         shortcut: None,

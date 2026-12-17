@@ -86,6 +86,7 @@ pub struct Pane {
 
     pub history_back: Vec<String>,
     pub history_forward: Vec<String>,
+    pub history_trail_started_at: Option<std::time::Instant>,
     pub intra_jump_back: Vec<usize>,
     pub intra_jump_forward: Vec<usize>,
     pub marks: std::collections::HashMap<char, usize>,
@@ -159,6 +160,7 @@ impl Pane {
 
             history_back: Vec::new(),
             history_forward: Vec::new(),
+            history_trail_started_at: None,
             intra_jump_back: Vec::new(),
             intra_jump_forward: Vec::new(),
             marks: std::collections::HashMap::new(),
@@ -169,6 +171,7 @@ impl Pane {
     }
 
     pub fn prepare_for_article_fetch(&mut self, title: &str) {
+        self.history_trail_started_at = None;
         self.is_loading = true;
         self.loading_title = Some(title.to_string());
         self.selected_link_idx = None;

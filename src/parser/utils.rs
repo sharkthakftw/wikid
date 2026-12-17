@@ -37,8 +37,12 @@ pub(crate) fn extract_title_from_href(href: &str) -> Option<String> {
     }
 
     if let Some(anchor) = trimmed.strip_prefix('#') {
-        if anchor.starts_with("cite_note") || anchor.starts_with("cite_ref") {
-            return Some(trimmed.to_string());
+        if anchor.starts_with("cite_note")
+            || anchor.starts_with("cite_ref")
+            || anchor.starts_with("c-")
+            || anchor.starts_with("h-")
+        {
+            return Some(url_decode(&trimmed.replace('+', "%2B")));
         }
         return None;
     }
@@ -75,13 +79,11 @@ pub(crate) fn extract_title_from_href(href: &str) -> Option<String> {
                     | "Wikipedia"
                     | "Template"
                     | "User"
-                    | "Talk"
                     | "Portal"
                     | "Draft"
                     | "MediaWiki"
                     | "Media"
-            ) || prefix.ends_with("_talk")
-            {
+            ) {
                 return None;
             }
         }

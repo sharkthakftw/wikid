@@ -133,6 +133,19 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
 
 fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Sender<NetworkEvent>) {
     match cmd {
+        NetworkCommand::FetchAssociatedPage {
+            request_id,
+            pane_id,
+            title,
+            timeout,
+        } => {
+            let result = super::talk::fetch_associated_page(agent, &title, timeout);
+            let _ = ev_tx.send(NetworkEvent::AssociatedPageResult {
+                request_id,
+                pane_id,
+                result,
+            });
+        }
         NetworkCommand::Search {
             request_id,
             pane_id,

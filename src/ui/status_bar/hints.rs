@@ -202,7 +202,9 @@ pub fn get_center_spans(
                         .add_modifier(Modifier::BOLD),
                 )]
             } else if matches!(active_pane.content, PaneContent::ArticleText { .. })
-                && (!active_pane.history_back.is_empty() || !active_pane.history_forward.is_empty())
+                && active_pane
+                    .history_trail_started_at
+                    .is_some_and(|started| started.elapsed() < std::time::Duration::from_secs(2))
             {
                 build_history_trail(active_pane, available_width)
             } else if matches!(active_pane.content, PaneContent::Empty) {
