@@ -32,3 +32,22 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+[package.metadata.deb]
+maintainer = "sharkthakftw <sharkthakftw@gmail.com>"
+copyright = "2026, sharkthakftw <sharkthakftw@gmail.com>"
+license-file = ["LICENSE", "0"]
+extended-description = """\
+A feature-rich terminal Wikipedia client built with ratatui. \
+Supports tabs and splits, inline images, spoken audio playback, \
+custom saved lists, and MediaWiki OAuth login."""
+depends = "$auto"
+suggests = "mpv | ffmpeg | vlc"
+section = "utils"
+priority = "optional"
+assets = [
+    ["target/release/wikid", "usr/bin/", "755"],
+    ["man/wikid.1", "usr/share/man/man1/wikid.1", "644"],
+    ["completions/wikid.fish", "usr/share/fish/vendor_completions.d/wikid.fish", "644"],
+    ["extras/wikid.desktop", "usr/share/applications/wikid.desktop", "644"],
+]

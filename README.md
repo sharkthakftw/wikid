@@ -27,7 +27,15 @@ a feature-rich terminal wikipedia client.
 
 ### pre-built binaries
 
-download standalone pre-compiled binaries for linux (x86_64), macos (apple silicon), and windows from [GitHub Releases](https://github.com/sharkthakftw/wikid/releases).
+download standalone pre-compiled binaries and `.deb` packages for linux (x86_64), macos (apple silicon), and windows from [GitHub Releases](https://github.com/sharkthakftw/wikid/releases).
+
+### debian / ubuntu (via .deb)
+
+download `wikid_<version>-1_amd64.deb` from [GitHub Releases](https://github.com/sharkthakftw/wikid/releases) and install with `apt`:
+
+```bash
+sudo apt install ./wikid_<version>-1_amd64.deb
+```
 
 ### from crates.io
 
@@ -74,6 +82,8 @@ cd wikid
 # build and install the binary locally via cargo
 make install
 ```
+
+> on debian / ubuntu, install `libdbus-1-dev` and `pkg-config` before building from source or installing via `cargo install wikid`.
 
 ## keybindings
 
