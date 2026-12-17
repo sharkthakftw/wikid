@@ -40,6 +40,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes libdbus-1-dev pkg-config
 
+      - name: install cargo-deb
+        if: runner.os == 'Linux'
+        uses: taiki-e/install-action@cargo-deb
+
       - name: build binary
         run: cargo build --release --target ${{ matrix.target }}
 
@@ -47,6 +51,12 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           tar -czf ${{ matrix.archive_name }} -C target/${{ matrix.target }}/release wikid -C $GITHUB_WORKSPACE README.md LICENSE man/wikid.1
+
+      - name: package deb
+        if: runner.os == 'Linux'
+        run: |
+          cargo deb --no-build --target ${{ matrix.target }}
+          cp target/${{ matrix.target }}/debian/*.deb .
 
       - name: package windows archive
         if: runner.os == 'Windows'
@@ -58,7 +68,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
-          path: ${{ matrix.archive_name }}
+          path: |
+            ${{ matrix.archive_name }}
+            *.deb
 
   publish:
     name: publish
