@@ -81,6 +81,7 @@ pub fn is_article_link(title: &str) -> bool {
     const MEDIA_EXTENSIONS: &[&str] = &[".jpg", ".png", ".svg", ".gif", ".jpeg", ".webp"];
     let lower = title.to_lowercase();
     !lower.starts_with("http://")
+        && !lower.starts_with('#')
         && !lower.starts_with("https://")
         && !MEDIA_EXTENSIONS.iter().any(|ext| lower.ends_with(ext))
 }

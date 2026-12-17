@@ -89,6 +89,8 @@ impl App {
         anchor_y: u16,
     ) {
         if title.starts_with("#cite_ref")
+            || title.starts_with("#c-")
+            || title.starts_with("#h-")
             || title.starts_with("cite_ref")
             || raw_target.trim() == "^"
         {

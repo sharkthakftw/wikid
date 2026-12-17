@@ -422,7 +422,17 @@ fn handle_text_and_style_tag<'a>(
                 current_style.fg(theme::BLUE)
             };
             if let Some(href) = href {
-                if let Some(title) = extract_title_from_href(href.as_ref()) {
+                let target = if class_attr.is_some_and(|classes| {
+                    classes
+                        .split_whitespace()
+                        .any(|class| class == "ext-discussiontools-init-timestamplink")
+                }) {
+                    href.split_once('#')
+                        .and_then(|(_, anchor)| extract_title_from_href(&format!("#{anchor}")))
+                } else {
+                    extract_title_from_href(href.as_ref())
+                };
+                if let Some(title) = target {
                     let is_external = title.starts_with("http://") || title.starts_with("https://");
                     if is_external {
                         current_style = current_style.fg(theme::TEAL);
@@ -559,6 +569,11 @@ fn process_tag_node<'a>(
     if doc.headings.is_empty()
         && is_talk_page_boilerplate(class_attr.as_deref(), id_attr.as_deref())
     {
+        if !current_tokens.is_empty() {
+            ctx.append_block(current_tokens, doc);
+            current_tokens.clear();
+        }
+        super::discussion::append_archives(tag, ctx, doc);
         return;
     }
 
@@ -617,7 +632,10 @@ fn process_tag_node<'a>(
     }
 
     if let Some(ref id_str) = id_attr
-        && (id_str.starts_with("cite_note") || id_str.starts_with("cite_ref"))
+        && (id_str.starts_with("cite_note")
+            || id_str.starts_with("cite_ref")
+            || id_str.starts_with("c-")
+            || id_str.starts_with("h-"))
     {
         doc.reference_targets
             .entry(id_str.clone())

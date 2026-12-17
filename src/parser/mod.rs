@@ -3,6 +3,7 @@ pub mod blocks;
 pub mod categories;
 pub mod codeblocks;
 mod controls;
+mod discussion;
 pub mod elements;
 pub mod images;
 mod links;
