@@ -21,6 +21,7 @@ a feature-rich terminal wikipedia client.
 - **link preview cards (`p` / `ctrl-hover`)**: peek at Wikipedia article summary cards.
 - **spoken audio player & sleep timer (`a` / `:sleep`)**: stream [spoken](https://en.wikipedia.org/wiki/Wikipedia:WikiProject_Spoken_Wikipedia) Wikipedia articles with background caching, live progress bar, and configurable sleep timer.
 - **live settings (`,`)**: in-app settings modal with instant hot-reloading.
+- **themes**: dark presets and custom colors via `config.toml`, applied live across the UI and article rendering.
 - **instant qr code (`:qr`)**: scan terminal qr code to hand off reading to mobile.
 
 ## installation
@@ -185,7 +186,58 @@ cache_lifetime = 24 # cache expiration lifetime in hours (1-168)
 [input]
 mouse_support = true # enable/disable mouse clicks, tab switching, and scroll wheel
 scroll_speed = 3 # number of lines to scroll per mouse wheel tick (1-20)
+
+[theme]
+preset = "default"
 ```
+
+### themes
+
+open settings with `,`, select **set theme** under `[theme]`.
+
+all built-in presets are dark. use these exact names for `[theme].preset`:
+
+| theme | preset |
+| :--- | :--- |
+| Default | `default` |
+| Dracula | `dracula` |
+| Catppuccin Mocha | `catppuccin-mocha` |
+| Nord | `nord` |
+| Gruvbox Dark | `gruvbox-dark` |
+| Tokyo Night | `tokyo-night` |
+| Catppuccin Frappé | `catppuccin-frappe` |
+| Catppuccin Macchiato | `catppuccin-macchiato` |
+| Tokyo Night Storm | `tokyo-night-storm` |
+| Tokyo Night Moon | `tokyo-night-moon` |
+| Kanagawa Wave | `kanagawa-wave` |
+| Rosé Pine | `rose-pine` |
+| Oxocarbon | `oxocarbon` |
+
+### custom colors
+
+custom colors are configured only in `config.toml`; `custom` is not an option in the settings selector. set `theme.preset = "custom"` and edit the following colors:
+
+```toml
+[theme]
+preset = "custom"
+bg = "#1a1b1f"
+mid_bg = "#202124"
+light_bg = "#2a2b2f"
+dark_grey = "#3b3c3f"
+grey = "#7f8083"
+fg = "#dadbdd"
+beige = "#cbb6a0"
+red = "#d04a3b"
+pink = "#c75465"
+orange = "#d37838"
+yellow = "#d9a72c"
+lime = "#65ad5f"
+teal = "#5bcbb2"
+blue = "#4993c6"
+violet = "#8f63cc"
+```
+
+custom color fields are used only when `preset = "custom"`.
 
 ## cli usage
 

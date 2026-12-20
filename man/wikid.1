@@ -1,4 +1,4 @@
-.TH WIKID 1 "November 2026" "wikid 3.2.3" "User Commands"
+.TH WIKID 1 "December 2026" "wikid 4.0.1" "User Commands"
 .SH NAME
 wikid \- feature-rich terminal Wikipedia client
 .SH SYNOPSIS
@@ -45,7 +45,7 @@ dashboard, tabs and split panes, vim-style navigation, a table of contents
 modal, personalized article feed, inline images (Kitty graphics protocol with
 Unicode halfblock fallback), custom saved lists, link summary previews,
 spoken Wikipedia audio playback with sleep timer, command palette, and QR code
-handoff.
+handoff. It includes dark theme presets and configurable custom colors.
 .PP
 Invoked with a subcommand,
 .B wikid
@@ -364,7 +364,68 @@ cache_lifetime = 24             # hours (1-168)
 [input]
 mouse_support = true
 scroll_speed = 3                # lines per wheel tick (1-20)
+
+[theme]
+preset = "default"
 .EE
+.SS Themes
+Open settings with
+.B ,
+and select "set theme" under [theme]. Use h/l or the left/right arrow keys
+to cycle presets; Enter or Space advances to the next preset. Press r to
+restore the default preset. Changes apply immediately and are saved.
+.PP
+All built-in presets are dark. Valid values for [theme].preset are:
+.PP
+.nf
+default
+dracula
+catppuccin-mocha
+nord
+gruvbox-dark
+tokyo-night
+catppuccin-frappe
+catppuccin-macchiato
+tokyo-night-storm
+tokyo-night-moon
+kanagawa-wave
+rose-pine
+oxocarbon
+.fi
+.PP
+Custom colors are configured only in config.toml. The settings selector does
+not offer a custom entry. Set preset = "custom" in the existing [theme]
+section and edit any color fields. The following example uses the default
+palette:
+.PP
+.EX
+[theme]
+preset = "custom"
+bg = "#1a1b1f"
+mid_bg = "#202124"
+light_bg = "#2a2b2f"
+dark_grey = "#3b3c3f"
+grey = "#7f8083"
+fg = "#dadbdd"
+beige = "#cbb6a0"
+red = "#d04a3b"
+pink = "#c75465"
+orange = "#d37838"
+yellow = "#d9a72c"
+lime = "#65ad5f"
+teal = "#5bcbb2"
+blue = "#4993c6"
+violet = "#8f63cc"
+.EE
+.PP
+Colors accept six hexadecimal digits with an optional leading #, in either
+letter case. Omitted or invalid color values fall back individually to the
+default palette. Unknown preset names also use the default palette.
+.PP
+Custom color fields apply only when preset = "custom". Selecting a built-in
+preset preserves these fields. Saving the configuration reloads the theme,
+including existing article styles and cached tab colors. Image pixels keep
+their original colors.
 .SH ENVIRONMENT
 .TP
 .B XDG_CONFIG_HOME
