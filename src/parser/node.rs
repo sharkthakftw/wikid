@@ -397,7 +397,7 @@ fn handle_text_and_style_tag<'a>(
             current_style = current_style.add_modifier(Modifier::ITALIC);
         }
         "code" | "kbd" | "samp" | "tt" => {
-            current_style = current_style.fg(theme::ORANGE);
+            current_style = current_style.fg(theme::current().orange);
         }
         "abbr" => {
             current_style = current_style.add_modifier(Modifier::UNDERLINED);
@@ -417,9 +417,11 @@ fn handle_text_and_style_tag<'a>(
                 .as_ref()
                 .is_some_and(|href| super::controls::is_user_page_link(href.as_ref()))
             {
-                current_style.fg(theme::TEAL).add_modifier(Modifier::BOLD)
+                current_style
+                    .fg(theme::current().teal)
+                    .add_modifier(Modifier::BOLD)
             } else {
-                current_style.fg(theme::BLUE)
+                current_style.fg(theme::current().blue)
             };
             if let Some(href) = href {
                 let target = if class_attr.is_some_and(|classes| {
@@ -435,7 +437,7 @@ fn handle_text_and_style_tag<'a>(
                 if let Some(title) = target {
                     let is_external = title.starts_with("http://") || title.starts_with("https://");
                     if is_external {
-                        current_style = current_style.fg(theme::TEAL);
+                        current_style = current_style.fg(theme::current().teal);
                     }
                     current_link = Some(title);
                 }
@@ -456,7 +458,7 @@ fn handle_text_and_style_tag<'a>(
             };
             current_tokens.push(StyledToken {
                 text: prefix,
-                style: Style::default().fg(theme::GREY),
+                style: Style::default().fg(theme::current().grey),
                 link_target: None,
             });
         }
@@ -520,7 +522,7 @@ fn process_tag_node<'a>(
     {
         current_tokens.push(StyledToken {
             text: " · ".to_string(),
-            style: Style::default().fg(theme::GREY),
+            style: Style::default().fg(theme::current().grey),
             link_target: None,
         });
     }

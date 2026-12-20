@@ -27,12 +27,12 @@ pub(super) fn append_archives(tag: &tl::HTMLTag, ctx: &ParserContext, doc: &mut 
                     } else {
                         " · ".into()
                     },
-                    style: Style::default().fg(theme::GREY),
+                    style: Style::default().fg(theme::current().grey),
                     link_target: None,
                 });
                 tokens.push(StyledToken {
                     text: label,
-                    style: Style::default().fg(theme::BLUE),
+                    style: Style::default().fg(theme::current().blue),
                     link_target: Some(title),
                 });
             }

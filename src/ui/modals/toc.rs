@@ -25,7 +25,14 @@ pub fn render_toc_modal(
 ) {
     let icon = if show_icons { "≡" } else { "" };
     let toc_area = compute_toc_modal_area(container_rect);
-    let toc_block = render_modal_frame_at(f, toc_area, icon, "contents", theme::LIME, rounded);
+    let toc_block = render_modal_frame_at(
+        f,
+        toc_area,
+        icon,
+        "contents",
+        theme::current().lime,
+        rounded,
+    );
 
     let current_scroll = pane.scroll_offset;
     let active_heading_idx = parsed_doc
@@ -56,18 +63,18 @@ pub fn render_toc_modal(
 
         let prefix = if is_selected { " ▶ " } else { "   " };
         let text_style = if is_selected {
-            Style::default().fg(theme::YELLOW).bold()
+            Style::default().fg(theme::current().yellow).bold()
         } else {
-            Style::default().fg(theme::FG)
+            Style::default().fg(theme::current().fg)
         };
         let num_style = if is_selected {
-            Style::default().fg(theme::YELLOW).dim()
+            Style::default().fg(theme::current().yellow).dim()
         } else {
-            Style::default().fg(theme::GREY)
+            Style::default().fg(theme::current().grey)
         };
 
         let mut spans = vec![
-            Span::styled(prefix, Style::default().fg(theme::LIME)),
+            Span::styled(prefix, Style::default().fg(theme::current().lime)),
             Span::raw(indent),
         ];
 

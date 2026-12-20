@@ -34,16 +34,16 @@ pub fn render_table<'a>(
 
     if let Some(cap) = &grid.caption {
         let icon_span = if show_icons {
-            Span::styled(" 📋 ", Style::default().fg(theme::VIOLET))
+            Span::styled(" 📋 ", Style::default().fg(theme::current().violet))
         } else {
-            Span::styled(" ", Style::default().fg(theme::GREY))
+            Span::styled(" ", Style::default().fg(theme::current().grey))
         };
         doc.lines.push(Line::from(vec![
             icon_span,
             Span::styled(
                 cap.clone(),
                 Style::default()
-                    .fg(theme::BEIGE)
+                    .fg(theme::current().beige)
                     .add_modifier(Modifier::BOLD),
             ),
         ]));

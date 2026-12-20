@@ -33,7 +33,7 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "marks",
-        theme::YELLOW,
+        theme::current().yellow,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -44,7 +44,7 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
     let lines = if entries.is_empty() {
         vec![Line::from(Span::styled(
             " no marks set (ctrl-m <a-z> to set)",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         ))]
     } else {
         let max_rows = inner.height as usize;
@@ -83,17 +83,21 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
                     Span::styled(
                         format!(" {}: ", k),
                         Style::default()
-                            .fg(theme::YELLOW)
+                            .fg(theme::current().yellow)
                             .bold()
                             .add_modifier(underline),
                     ),
                     Span::styled(
                         format!("{} ", line_idx + 1),
-                        Style::default().fg(theme::TEAL).add_modifier(underline),
+                        Style::default()
+                            .fg(theme::current().teal)
+                            .add_modifier(underline),
                     ),
                     Span::styled(
                         preview,
-                        Style::default().fg(theme::FG).add_modifier(underline),
+                        Style::default()
+                            .fg(theme::current().fg)
+                            .add_modifier(underline),
                     ),
                 ])
             })
@@ -101,7 +105,7 @@ pub fn render_marks_modal(f: &mut Frame, app: &App, size: Rect) {
     };
 
     f.render_widget(
-        Paragraph::new(lines).style(Style::default().bg(theme::BG)),
+        Paragraph::new(lines).style(Style::default().bg(theme::current().bg)),
         inner,
     );
 }

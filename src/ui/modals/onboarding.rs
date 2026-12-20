@@ -25,14 +25,14 @@ pub fn render_category_onboarding_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "welcome to wikid feed",
-        theme::VIOLET,
+        theme::current().violet,
         app.user_data.config.ui.rounded_borders,
     );
 
     let mut lines = vec![
         Line::from(Span::styled(
             " pick some categories to get started (optional)",
-            Style::default().fg(theme::FG).italic(),
+            Style::default().fg(theme::current().fg).italic(),
         )),
         Line::from(""),
     ];
@@ -52,14 +52,14 @@ pub fn render_category_onboarding_modal(f: &mut Frame, app: &App, size: Rect) {
             is_focused,
             is_checked,
             None,
-            theme::VIOLET,
+            theme::current().violet,
         ));
     }
 
     lines.push(Line::from(""));
     lines.push(Line::from(vec![Span::styled(
         " j/k: navigate | space: toggle | enter: start feed",
-        Style::default().fg(theme::GREY).italic(),
+        Style::default().fg(theme::current().grey).italic(),
     )]));
 
     let p = Paragraph::new(lines).block(block);

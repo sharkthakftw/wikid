@@ -32,7 +32,21 @@ pub fn compute_zen_area(size: ratatui::layout::Rect) -> ratatui::layout::Rect {
 }
 
 pub fn draw(f: &mut Frame, app: &mut App) {
+    let palette = crate::theme::Palette::from_config(&app.user_data.config.theme);
+    crate::theme::with_palette(palette, || draw_with_palette(f, app));
+}
+
+fn draw_with_palette(f: &mut Frame, app: &mut App) {
     let size = f.size();
+    let palette = crate::theme::current();
+    f.render_widget(
+        ratatui::widgets::Block::default().style(
+            ratatui::style::Style::default()
+                .fg(palette.fg)
+                .bg(palette.bg),
+        ),
+        size,
+    );
 
     if app.user_data.feed.active {
         let chunks = Layout::default()

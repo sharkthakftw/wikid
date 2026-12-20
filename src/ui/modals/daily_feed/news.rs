@@ -47,7 +47,7 @@ pub fn render_news_modal(
     if feed.news.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no news stories available.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     } else {
         let avail_w = (modal_area.width as usize).saturating_sub(4);
@@ -104,12 +104,12 @@ pub fn render_news_modal(
             for (line_idx, line_words) in cached_item.wrapped_lines.iter().enumerate() {
                 let (prefix, prefix_style) = if line_idx == 0 {
                     if is_selected {
-                        (" ▶ ", Style::default().fg(theme::BLUE).bold())
+                        (" ▶ ", Style::default().fg(theme::current().blue).bold())
                     } else {
-                        ("   ", Style::default().fg(theme::GREY))
+                        ("   ", Style::default().fg(theme::current().grey))
                     }
                 } else {
-                    ("   ", Style::default().fg(theme::GREY))
+                    ("   ", Style::default().fg(theme::current().grey))
                 };
 
                 let mut spans = vec![Span::styled(prefix, prefix_style)];
@@ -128,7 +128,10 @@ pub fn render_news_modal(
             let div_w = avail_w.saturating_sub(2);
             lines.push(Line::from(vec![
                 Span::styled("   ", Style::default()),
-                Span::styled("─".repeat(div_w), Style::default().fg(theme::DARK_GREY)),
+                Span::styled(
+                    "─".repeat(div_w),
+                    Style::default().fg(theme::current().dark_grey),
+                ),
             ]));
             lines.push(Line::from(""));
         }
@@ -137,13 +140,13 @@ pub fn render_news_modal(
             lines.resize(offset, Line::from(""));
             let is_selected = cache_ref.news_wrapped.len() == selected_idx;
             let (prefix, prefix_style) = if is_selected {
-                (" ▶ ", Style::default().fg(theme::BLUE).bold())
+                (" ▶ ", Style::default().fg(theme::current().blue).bold())
             } else {
-                ("   ", Style::default().fg(theme::GREY))
+                ("   ", Style::default().fg(theme::current().grey))
             };
             let mut spans = vec![
                 Span::styled(prefix, prefix_style),
-                Span::styled("Ongoing: ", Style::default().fg(theme::FG).bold()),
+                Span::styled("Ongoing: ", Style::default().fg(theme::current().fg).bold()),
             ];
 
             let ongoing_links = get_ongoing_links(&feed.ongoing);
@@ -156,7 +159,10 @@ pub fn render_news_modal(
             let mut link_counter = 0;
             for (og_idx, og) in feed.ongoing.iter().enumerate() {
                 if og_idx > 0 {
-                    spans.push(Span::styled(" · ", Style::default().fg(theme::GREY)));
+                    spans.push(Span::styled(
+                        " · ",
+                        Style::default().fg(theme::current().grey),
+                    ));
                 }
 
                 let cur_l_idx = link_counter;
@@ -170,13 +176,19 @@ pub fn render_news_modal(
                 for (_sub_target, sub_display) in &og.sub_events {
                     let sub_l_idx = link_counter;
                     link_counter += 1;
-                    spans.push(Span::styled(" (", Style::default().fg(theme::GREY)));
+                    spans.push(Span::styled(
+                        " (",
+                        Style::default().fg(theme::current().grey),
+                    ));
                     let sub_style = super::link_style(
                         is_selected && sub_l_idx == active_link_idx,
                         app.user_data.config.reader.underline_links,
                     );
                     spans.push(Span::styled(sub_display.clone(), sub_style));
-                    spans.push(Span::styled(")", Style::default().fg(theme::GREY)));
+                    spans.push(Span::styled(
+                        ")",
+                        Style::default().fg(theme::current().grey),
+                    ));
                 }
             }
             lines.push(Line::from(spans));
@@ -188,13 +200,16 @@ pub fn render_news_modal(
             let is_selected = cache_ref.news_wrapped.len() + usize::from(layout.ongoing.is_some())
                 == selected_idx;
             let (prefix, prefix_style) = if is_selected {
-                (" ▶ ", Style::default().fg(theme::BLUE).bold())
+                (" ▶ ", Style::default().fg(theme::current().blue).bold())
             } else {
-                ("   ", Style::default().fg(theme::GREY))
+                ("   ", Style::default().fg(theme::current().grey))
             };
             let mut spans = vec![
                 Span::styled(prefix, prefix_style),
-                Span::styled("Recent deaths: ", Style::default().fg(theme::FG).bold()),
+                Span::styled(
+                    "Recent deaths: ",
+                    Style::default().fg(theme::current().fg).bold(),
+                ),
             ];
 
             let active_link_idx = if is_selected {
@@ -205,7 +220,10 @@ pub fn render_news_modal(
 
             for (d_idx, death) in feed.recent_deaths.iter().enumerate() {
                 if d_idx > 0 {
-                    spans.push(Span::styled(" · ", Style::default().fg(theme::GREY)));
+                    spans.push(Span::styled(
+                        " · ",
+                        Style::default().fg(theme::current().grey),
+                    ));
                 }
                 let death_style = super::link_style(
                     is_selected && d_idx == active_link_idx,

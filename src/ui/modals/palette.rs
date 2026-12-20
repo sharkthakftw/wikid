@@ -32,7 +32,7 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "command palette",
-        theme::YELLOW,
+        theme::current().yellow,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -46,7 +46,7 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
     let (input_line, divider_line) = create_search_input_lines(
         ">",
         &app.modals.command_palette.query,
-        theme::YELLOW,
+        theme::current().yellow,
         inner_width,
     );
     lines.push(input_line);
@@ -63,7 +63,7 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
     if filtered.is_empty() {
         lines.push(Line::from(Span::styled(
             "  no matching commands",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )));
     } else {
         for (idx, (cmd, match_indices)) in filtered
@@ -76,20 +76,22 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
             let cursor_str = if is_selected { " ▶ " } else { "   " };
             let cursor_style = if is_selected {
                 Style::default()
-                    .fg(theme::YELLOW)
+                    .fg(theme::current().yellow)
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(theme::DARK_GREY)
+                Style::default().fg(theme::current().dark_grey)
             };
 
             let base_style = if is_selected {
-                Style::default().fg(theme::FG).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(theme::current().fg)
+                    .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(theme::FG)
+                Style::default().fg(theme::current().fg)
             };
 
             let highlight_style = Style::default()
-                .fg(theme::YELLOW)
+                .fg(theme::current().yellow)
                 .add_modifier(Modifier::BOLD);
 
             let mut item_spans = vec![Span::styled(cursor_str, cursor_style)];
@@ -110,7 +112,7 @@ pub fn render_palette_modal(f: &mut Frame, app: &App, size: Rect) {
                     item_spans.push(Span::raw(" ".repeat(pad)));
                     item_spans.push(Span::styled(
                         shortcut.to_string(),
-                        Style::default().fg(theme::GREY),
+                        Style::default().fg(theme::current().grey),
                     ));
                 }
             }

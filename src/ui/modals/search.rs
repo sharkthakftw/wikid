@@ -24,28 +24,32 @@ pub fn render_search_modal(f: &mut Frame, app: &App, size: Rect) {
         } else {
             ""
         };
-        (ic, "rename list", theme::VIOLET)
+        (ic, "rename list", theme::current().violet)
     } else if app.input_mode == crate::app::InputMode::CreateNewList {
         let ic = if app.user_data.config.ui.icons {
             "★"
         } else {
             ""
         };
-        (ic, "create new list", theme::VIOLET)
+        (ic, "create new list", theme::current().violet)
     } else if app.input_mode == crate::app::InputMode::SleepTimerPrompt {
         let ic = if app.user_data.config.ui.icons {
             "󰔛"
         } else {
             ""
         };
-        (ic, "sleep timer (minutes, or 'off')", theme::VIOLET)
+        (
+            ic,
+            "sleep timer (minutes, or 'off')",
+            theme::current().violet,
+        )
     } else {
         let ic = if app.user_data.config.ui.icons {
             "󰍉"
         } else {
             ""
         };
-        (ic, "search wikipedia", theme::BEIGE)
+        (ic, "search wikipedia", theme::current().beige)
     };
     let search_block = render_modal_frame_at(
         f,
@@ -80,12 +84,15 @@ pub fn render_search_modal(f: &mut Frame, app: &App, size: Rect) {
         if i == rel_cursor_pos {
             spans.push(Span::styled(
                 ch.to_string(),
-                Style::default().bg(border_color).fg(theme::BG).bold(),
+                Style::default()
+                    .bg(border_color)
+                    .fg(theme::current().bg)
+                    .bold(),
             ));
         } else {
             spans.push(Span::styled(
                 ch.to_string(),
-                Style::default().fg(theme::FG).bold(),
+                Style::default().fg(theme::current().fg).bold(),
             ));
         }
     }

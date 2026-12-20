@@ -66,18 +66,18 @@ fn build_confirm_lines(
     }
     lines.push(Line::from(vec![Span::styled(
         prompt.to_string(),
-        Style::default().fg(theme::FG).bold(),
+        Style::default().fg(theme::current().fg).bold(),
     )]));
     lines.extend(detail_lines);
     lines.push(Line::from(""));
     lines.push(Line::from(vec![
-        Span::styled("[y] ", Style::default().fg(theme::RED).bold()),
+        Span::styled("[y] ", Style::default().fg(theme::current().red).bold()),
         Span::styled(
             format!("{}          ", action_verb),
-            Style::default().fg(theme::FG),
+            Style::default().fg(theme::current().fg),
         ),
-        Span::styled("[esc] ", Style::default().fg(theme::GREY).bold()),
-        Span::styled("cancel", Style::default().fg(theme::FG)),
+        Span::styled("[esc] ", Style::default().fg(theme::current().grey).bold()),
+        Span::styled("cancel", Style::default().fg(theme::current().fg)),
     ]));
     lines
 }
@@ -100,7 +100,7 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         modal_title,
-        theme::RED,
+        theme::current().red,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -118,10 +118,10 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
         Some(crate::app::ConfirmAction::DeleteList { title, .. }) => build_confirm_lines(
             "are you sure you want to delete:",
             vec![Line::from(vec![
-                Span::styled("custom list: ", Style::default().fg(theme::GREY)),
+                Span::styled("custom list: ", Style::default().fg(theme::current().grey)),
                 Span::styled(
                     truncate_title(title),
-                    Style::default().fg(theme::YELLOW).bold(),
+                    Style::default().fg(theme::current().yellow).bold(),
                 ),
             ])],
             "delete",
@@ -129,10 +129,10 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
         Some(crate::app::ConfirmAction::DeleteArticle { title, .. }) => build_confirm_lines(
             "are you sure you want to delete:",
             vec![Line::from(vec![
-                Span::styled("article: ", Style::default().fg(theme::GREY)),
+                Span::styled("article: ", Style::default().fg(theme::current().grey)),
                 Span::styled(
                     truncate_title(title),
-                    Style::default().fg(theme::YELLOW).bold(),
+                    Style::default().fg(theme::current().yellow).bold(),
                 ),
             ])],
             "delete",
@@ -142,12 +142,14 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
             let detail_lines = if inner_width < crate::ui::display_width(detail_text) {
                 crate::ui::pane_view::search::wrap_text(detail_text, inner_width)
                     .into_iter()
-                    .map(|l| Line::from(Span::styled(l, Style::default().fg(theme::GREY))))
+                    .map(|l| {
+                        Line::from(Span::styled(l, Style::default().fg(theme::current().grey)))
+                    })
                     .collect()
             } else {
                 vec![Line::from(Span::styled(
                     detail_text,
-                    Style::default().fg(theme::GREY),
+                    Style::default().fg(theme::current().grey),
                 ))]
             };
             build_confirm_lines(
@@ -167,7 +169,7 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
                 "are you sure you want to quit wikid?",
                 vec![Line::from(Span::styled(
                     subtext,
-                    Style::default().fg(theme::GREY),
+                    Style::default().fg(theme::current().grey),
                 ))],
                 "quit",
             )

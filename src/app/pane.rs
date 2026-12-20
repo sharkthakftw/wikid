@@ -215,6 +215,16 @@ impl Pane {
             if *last_render_options == opts {
                 return None;
             }
+            if *last_render_options
+                == (ArticleRenderOptions {
+                    palette: last_render_options.palette,
+                    ..opts
+                })
+            {
+                **parsed_doc = opts.parse(raw_html);
+                *last_render_options = opts;
+                return None;
+            }
             let old_line_ends = line_end_offsets(parsed_doc);
             let new_doc = opts.parse(raw_html);
             let new_line_ends = line_end_offsets(&new_doc);

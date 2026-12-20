@@ -19,8 +19,13 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
     let border_type = theme::border_type(rounded);
 
     let main_block = Block::bordered()
+        .style(
+            Style::default()
+                .fg(theme::current().fg)
+                .bg(theme::current().bg),
+        )
         .border_type(border_type)
-        .border_style(Style::default().fg(theme::VIOLET))
+        .border_style(Style::default().fg(theme::current().violet))
         .title(Title::from(" wikipedia feed ").alignment(Alignment::Center));
 
     f.render_widget(main_block.clone(), area);
@@ -42,7 +47,7 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
         lines.push(Line::from(vec![
             Span::styled(
                 format!("{} ", spinner),
-                Style::default().fg(theme::LIME).bold(),
+                Style::default().fg(theme::current().lime).bold(),
             ),
             Span::styled(
                 if feed.is_fetching {
@@ -50,7 +55,7 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
                 } else {
                     "feed unavailable; press j to retry"
                 },
-                Style::default().fg(theme::BEIGE).bold(),
+                Style::default().fg(theme::current().beige).bold(),
             ),
         ]));
 
@@ -66,16 +71,16 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
     f.render_widget(Clear, card_area);
 
     let card_border_color = if item.is_liked {
-        theme::LIME
+        theme::current().lime
     } else {
-        theme::PINK
+        theme::current().pink
     };
 
     let like_badge = if item.is_liked { " liked " } else { "" };
     let like_style = if item.is_liked {
-        Style::default().fg(theme::LIME).bold()
+        Style::default().fg(theme::current().lime).bold()
     } else {
-        Style::default().fg(theme::GREY)
+        Style::default().fg(theme::current().grey)
     };
 
     let post_title = if feed.is_fetching {
@@ -90,6 +95,11 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
     };
 
     let card_block = Block::bordered()
+        .style(
+            Style::default()
+                .fg(theme::current().fg)
+                .bg(theme::current().bg),
+        )
         .border_type(border_type)
         .border_style(Style::default().fg(card_border_color))
         .title(Title::from(format!(" {} ", item.title.to_lowercase())).alignment(Alignment::Center))
@@ -113,7 +123,7 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
         card_lines.push(
             Line::from(Span::styled(
                 short_desc.clone(),
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             ))
             .alignment(Alignment::Center),
         );
@@ -123,14 +133,14 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
     if !item.snippet.is_empty() {
         card_lines.push(Line::from(vec![
             Span::styled("   ", Style::default()),
-            Span::styled(&item.snippet, Style::default().fg(theme::FG)),
+            Span::styled(&item.snippet, Style::default().fg(theme::current().fg)),
         ]));
     } else {
         card_lines.push(Line::from(vec![
             Span::styled("   ", Style::default()),
             Span::styled(
                 "press enter to read full article...",
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             ),
         ]));
     }
@@ -140,7 +150,7 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
         let max_display = 3;
         let mut spans = vec![Span::styled(
             "   categories: ",
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         )];
 
         let mut sorted_indices: Vec<usize> = (0..item.categories.len()).collect();
@@ -156,14 +166,17 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
 
         for (i, &idx) in sorted_indices.iter().take(max_display).enumerate() {
             if i > 0 {
-                spans.push(Span::styled(" · ", Style::default().fg(theme::GREY)));
+                spans.push(Span::styled(
+                    " · ",
+                    Style::default().fg(theme::current().grey),
+                ));
             }
             let cat = &item.categories[idx];
             let is_matched = feed.profile.score_for_categories(std::slice::from_ref(cat)) > 0;
             let cat_color = if is_matched {
-                theme::VIOLET
+                theme::current().violet
             } else {
-                theme::BEIGE
+                theme::current().beige
             };
             spans.push(Span::styled(cat.as_str(), Style::default().fg(cat_color)));
         }
@@ -172,7 +185,7 @@ pub fn render_feed_view(f: &mut Frame, feed: &FeedState, area: Rect, rounded: bo
             let remaining = item.categories.len() - max_display;
             spans.push(Span::styled(
                 format!(" (+{} more)", remaining),
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             ));
         }
 

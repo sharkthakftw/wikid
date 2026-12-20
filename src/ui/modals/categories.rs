@@ -37,15 +37,15 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
     let block = create_modal_block(
         icon,
         &modal_title,
-        theme::TEAL,
+        theme::current().teal,
         app.user_data.config.ui.rounded_borders,
     );
     f.render_widget(block, container_area);
 
     let left_border_color = if !app.modals.categories_modal.focus_right {
-        theme::TEAL
+        theme::current().teal
     } else {
-        theme::GREY
+        theme::current().grey
     };
     let left_block = create_modal_block(
         "",
@@ -64,7 +64,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
     if categories.is_empty() {
         cat_lines.push(Line::from(vec![Span::styled(
             "  no categories found for this article.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     } else {
         for (idx, cat) in categories.iter().enumerate() {
@@ -73,7 +73,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
                 cat,
                 is_selected,
                 !app.modals.categories_modal.focus_right,
-                theme::TEAL,
+                theme::current().teal,
                 None,
             ));
         }
@@ -91,9 +91,9 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
         format!("articles in {}", selected_category.to_lowercase())
     };
     let right_border_color = if app.modals.categories_modal.focus_right {
-        theme::TEAL
+        theme::current().teal
     } else {
-        theme::GREY
+        theme::current().grey
     };
     let right_block = create_modal_block(
         "",
@@ -109,7 +109,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
     if categories.is_empty() {
         article_lines.push(Line::from(vec![Span::styled(
             "  no category selected.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     } else if app
         .modals
@@ -119,7 +119,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
     {
         article_lines.push(Line::from(vec![Span::styled(
             "  fetching articles in category...",
-            Style::default().fg(theme::YELLOW).italic(),
+            Style::default().fg(theme::current().yellow).italic(),
         )]));
     } else if let Some(members) = app
         .modals
@@ -130,7 +130,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
         if members.is_empty() {
             article_lines.push(Line::from(vec![Span::styled(
                 "  no articles found in this category.",
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             )]));
         } else {
             total_members = members.len();
@@ -146,7 +146,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
                     member,
                     is_selected,
                     app.modals.categories_modal.focus_right,
-                    theme::TEAL,
+                    theme::current().teal,
                     None,
                 ));
             }
@@ -154,7 +154,7 @@ pub fn render_categories_modal(f: &mut Frame, app: &App, size: Rect) {
     } else {
         article_lines.push(Line::from(vec![Span::styled(
             "  articles unavailable; reselect category to retry",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     }
 

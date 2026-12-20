@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ArticleRenderOptions {
+    pub palette: crate::theme::Palette,
     pub width: usize,
     pub show_footnotes: bool,
     pub show_external_links: bool,
@@ -19,6 +20,7 @@ impl ArticleRenderOptions {
     pub(crate) fn from_config(config: &crate::config::Config, width: usize) -> Self {
         let reader = &config.reader;
         Self {
+            palette: crate::theme::Palette::from_config(&config.theme),
             width,
             show_footnotes: reader.show_footnotes,
             show_external_links: reader.show_external_links,
@@ -31,17 +33,19 @@ impl ArticleRenderOptions {
     }
 
     pub(crate) fn parse(self, html: &str) -> ParsedDocument {
-        super::parse_wikipedia_html(
-            html,
-            self.width,
-            self.show_footnotes,
-            self.show_external_links,
-            self.heading_marker,
-            self.code_line_numbers,
-            self.show_icons,
-            self.show_images,
-            self.max_image_height,
-        )
+        crate::theme::with_palette(self.palette, || {
+            super::parse_wikipedia_html(
+                html,
+                self.width,
+                self.show_footnotes,
+                self.show_external_links,
+                self.heading_marker,
+                self.code_line_numbers,
+                self.show_icons,
+                self.show_images,
+                self.max_image_height,
+            )
+        })
     }
 }
 

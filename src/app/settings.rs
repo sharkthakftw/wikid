@@ -31,6 +31,7 @@ pub enum SettingItem {
     CacheLifetime,
     MouseSupport,
     ScrollSpeed,
+    Theme,
 }
 
 impl SettingItem {
@@ -62,6 +63,7 @@ impl SettingItem {
         SettingItem::CacheLifetime,
         SettingItem::MouseSupport,
         SettingItem::ScrollSpeed,
+        SettingItem::Theme,
     ];
 
     fn metadata(&self) -> (&'static str, &'static str, &'static str) {
@@ -196,6 +198,11 @@ impl SettingItem {
                 "input",
                 "mouse scroll speed",
                 "number of lines to scroll per mouse wheel tick (1-20)",
+            ),
+            SettingItem::Theme => (
+                "theme",
+                "set theme",
+                "choose from presets or use custom colors (config.toml)",
             ),
         }
     }
@@ -450,6 +457,19 @@ impl App {
                     };
                     self.user_data.config.input.scroll_speed = new_val as usize;
                 }
+                SettingItem::Theme => {
+                    let presets = crate::theme::PRESETS;
+                    let current = presets
+                        .iter()
+                        .position(|preset| preset.name == self.user_data.config.theme.preset);
+                    let next = match current {
+                        Some(index) if delta < 0 => (index + presets.len() - 1) % presets.len(),
+                        Some(index) => (index + 1) % presets.len(),
+                        None if delta < 0 => presets.len() - 1,
+                        None => 0,
+                    };
+                    self.user_data.config.theme.preset = presets[next].name.to_string();
+                }
             }
             self.user_data.config.save();
             self.user_data.config.update_mtime();
@@ -562,6 +582,9 @@ impl App {
                 }
                 SettingItem::ScrollSpeed => {
                     self.user_data.config.input.scroll_speed = default_config.input.scroll_speed;
+                }
+                SettingItem::Theme => {
+                    self.user_data.config.theme.preset = default_config.theme.preset;
                 }
             }
             self.user_data.config.save();

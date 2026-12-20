@@ -67,7 +67,7 @@ pub fn parse_wikipedia_html(
             process_node(
                 node,
                 &mut ctx,
-                Style::default().fg(crate::theme::FG),
+                Style::default().fg(crate::theme::current().fg),
                 None,
                 &mut current_block_tokens,
                 &mut doc,

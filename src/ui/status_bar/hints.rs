@@ -8,29 +8,29 @@ use super::history::build_history_trail;
 
 pub fn get_mode_badge(app: &App) -> (&'static str, Color) {
     if app.user_data.feed.active {
-        (" FEED ", theme::PINK)
+        (" FEED ", theme::current().pink)
     } else if app.workspace.pending_mark == Some(crate::app::PendingMark::Jump) {
-        (" MARKS ", theme::YELLOW)
+        (" MARKS ", theme::current().yellow)
     } else {
         match app.input_mode {
-            InputMode::Normal => (" NORMAL ", theme::LIME),
-            InputMode::Search => (" SEARCH ", theme::BEIGE),
-            InputMode::LocalSearch => (" FIND ", theme::YELLOW),
-            InputMode::CategoryOnboarding => (" SETUP ", theme::VIOLET),
+            InputMode::Normal => (" NORMAL ", theme::current().lime),
+            InputMode::Search => (" SEARCH ", theme::current().beige),
+            InputMode::LocalSearch => (" FIND ", theme::current().yellow),
+            InputMode::CategoryOnboarding => (" SETUP ", theme::current().violet),
             InputMode::SaveToList
             | InputMode::SavedListsViewer
             | InputMode::CreateNewList
-            | InputMode::RenameList => (" LISTS ", theme::VIOLET),
-            InputMode::Settings => (" CONFIG ", theme::ORANGE),
-            InputMode::Help => (" HELP ", theme::GREY),
-            InputMode::Confirm => (" PROMPT ", theme::RED),
-            InputMode::Categories => (" CATEGORIES ", theme::TEAL),
-            InputMode::DailyFeedModal => (" DAILY ", theme::TEAL),
-            InputMode::CommandPalette => (" COMMAND ", theme::YELLOW),
-            InputMode::QrModal => (" QR CODE ", theme::PINK),
-            InputMode::ImageModal => (" IMAGE ", theme::PINK),
-            InputMode::LinkPeek => (" PEEK ", theme::PINK),
-            InputMode::SleepTimerPrompt => (" SLEEP ", theme::VIOLET),
+            | InputMode::RenameList => (" LISTS ", theme::current().violet),
+            InputMode::Settings => (" CONFIG ", theme::current().orange),
+            InputMode::Help => (" HELP ", theme::current().grey),
+            InputMode::Confirm => (" PROMPT ", theme::current().red),
+            InputMode::Categories => (" CATEGORIES ", theme::current().teal),
+            InputMode::DailyFeedModal => (" DAILY ", theme::current().teal),
+            InputMode::CommandPalette => (" COMMAND ", theme::current().yellow),
+            InputMode::QrModal => (" QR CODE ", theme::current().pink),
+            InputMode::ImageModal => (" IMAGE ", theme::current().pink),
+            InputMode::LinkPeek => (" PEEK ", theme::current().pink),
+            InputMode::SleepTimerPrompt => (" SLEEP ", theme::current().violet),
         }
     }
 }
@@ -44,7 +44,7 @@ pub fn get_center_spans(
         InputMode::Search => vec![Span::styled(
             "type query · enter search · esc cancel",
             Style::default()
-                .fg(theme::BEIGE)
+                .fg(theme::current().beige)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::LocalSearch => {
@@ -63,56 +63,58 @@ pub fn get_center_spans(
                     active_pane.search.query, matches_info
                 ),
                 Style::default()
-                    .fg(theme::YELLOW)
+                    .fg(theme::current().yellow)
                     .add_modifier(Modifier::BOLD),
             )]
         }
         InputMode::CategoryOnboarding => vec![Span::styled(
             "j/k navigate · space toggle · enter start feed",
             Style::default()
-                .fg(theme::VIOLET)
+                .fg(theme::current().violet)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Help => vec![Span::styled(
             "esc/q/? close",
             Style::default()
-                .fg(theme::PINK)
+                .fg(theme::current().pink)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::SaveToList => vec![Span::styled(
             "j/k navigate · space toggle · c new list · esc done",
             Style::default()
-                .fg(theme::VIOLET)
+                .fg(theme::current().violet)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::CreateNewList | InputMode::RenameList | InputMode::SleepTimerPrompt => {
             vec![Span::styled(
                 "enter confirm · esc cancel",
                 Style::default()
-                    .fg(theme::VIOLET)
+                    .fg(theme::current().violet)
                     .add_modifier(Modifier::BOLD),
             )]
         }
         InputMode::SavedListsViewer => vec![Span::styled(
             "h/l pane · j/k navigate · enter open · y copy · n new · r rename · d delete · esc close",
             Style::default()
-                .fg(theme::VIOLET)
+                .fg(theme::current().violet)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Confirm => vec![Span::styled(
             "y/enter confirm · n/esc cancel",
-            Style::default().fg(theme::RED).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(theme::current().red)
+                .add_modifier(Modifier::BOLD),
         )],
         InputMode::Settings => vec![Span::styled(
             "j/k navigate · space/enter toggle · h/l adjust · r reset · esc close",
             Style::default()
-                .fg(theme::ORANGE)
+                .fg(theme::current().orange)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Categories => vec![Span::styled(
             "j/k navigate · enter open category · y copy URL · esc close",
             Style::default()
-                .fg(theme::TEAL)
+                .fg(theme::current().teal)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::DailyFeedModal => {
@@ -121,21 +123,21 @@ pub fn get_center_spans(
                     vec![Span::styled(
                         "1-4 category · j/k navigate · tab links · enter read · esc close",
                         Style::default()
-                            .fg(theme::BLUE)
+                            .fg(theme::current().blue)
                             .add_modifier(Modifier::BOLD),
                     )]
                 } else if modal.kind == crate::ui::modals::DailyFeedKind::News {
                     vec![Span::styled(
                         "j/k navigate · tab links · enter read · esc close",
                         Style::default()
-                            .fg(theme::BLUE)
+                            .fg(theme::current().blue)
                             .add_modifier(Modifier::BOLD),
                     )]
                 } else {
                     vec![Span::styled(
                         "j/k navigate · enter read · esc close",
                         Style::default()
-                            .fg(theme::BLUE)
+                            .fg(theme::current().blue)
                             .add_modifier(Modifier::BOLD),
                     )]
                 }
@@ -143,7 +145,7 @@ pub fn get_center_spans(
                 vec![Span::styled(
                     "j/k navigate · enter read · esc close",
                     Style::default()
-                        .fg(theme::BLUE)
+                        .fg(theme::current().blue)
                         .add_modifier(Modifier::BOLD),
                 )]
             }
@@ -151,25 +153,25 @@ pub fn get_center_spans(
         InputMode::CommandPalette => vec![Span::styled(
             "type to search · up/down navigate · enter run · esc close",
             Style::default()
-                .fg(theme::YELLOW)
+                .fg(theme::current().yellow)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::QrModal => vec![Span::styled(
             "esc/q close · y copy link",
             Style::default()
-                .fg(theme::PINK)
+                .fg(theme::current().pink)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::ImageModal => vec![Span::styled(
             "esc/q close · y copy url",
             Style::default()
-                .fg(theme::PINK)
+                .fg(theme::current().pink)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::LinkPeek => vec![Span::styled(
             "enter open · esc/p close",
             Style::default()
-                .fg(theme::PINK)
+                .fg(theme::current().pink)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Normal => {
@@ -177,7 +179,7 @@ pub fn get_center_spans(
                 vec![Span::styled(
                     "j/k navigate · enter/a-z jump · d delete · esc close",
                     Style::default()
-                        .fg(theme::YELLOW)
+                        .fg(theme::current().yellow)
                         .add_modifier(Modifier::BOLD),
                 )]
             } else if app.audio_player.is_active() {
@@ -185,20 +187,20 @@ pub fn get_center_spans(
             } else if app.user_data.feed.active {
                 vec![Span::styled(
                     "j/k browse · l like · y copy URL · enter read · t tab · r reset · esc exit",
-                    Style::default().fg(theme::GREY),
+                    Style::default().fg(theme::current().grey),
                 )]
             } else if active_pane.show_toc || active_pane.toc_focused {
                 vec![Span::styled(
                     "j/k navigate contents · enter jump · esc/o close",
                     Style::default()
-                        .fg(theme::LIME)
+                        .fg(theme::current().lime)
                         .add_modifier(Modifier::BOLD),
                 )]
             } else if let Some(link) = active_pane.focused_link().filter(|l| l.is_external()) {
                 vec![Span::styled(
                     format!("↗ external {} · enter/y copy URL", link.title),
                     Style::default()
-                        .fg(theme::TEAL)
+                        .fg(theme::current().teal)
                         .add_modifier(Modifier::BOLD),
                 )]
             } else if matches!(active_pane.content, PaneContent::ArticleText { .. })
@@ -216,13 +218,13 @@ pub fn get_center_spans(
                             env!("CARGO_PKG_VERSION")
                         ),
                         Style::default()
-                            .fg(theme::YELLOW)
+                            .fg(theme::current().yellow)
                             .add_modifier(Modifier::BOLD),
                     )]
                 } else {
                     vec![Span::styled(
                         "ctrl-s search · F feed · , settings · ? help · q quit",
-                        Style::default().fg(theme::GREY),
+                        Style::default().fg(theme::current().grey),
                     )]
                 }
             } else {
@@ -235,12 +237,12 @@ pub fn get_center_spans(
                 if has_spoken {
                     vec![Span::styled(
                         "ctrl-s search · a listen · r random · F feed · , settings · ? help",
-                        Style::default().fg(theme::GREY),
+                        Style::default().fg(theme::current().grey),
                     )]
                 } else {
                     vec![Span::styled(
                         "ctrl-s search · r random · F feed · , settings · ? help · q quit",
-                        Style::default().fg(theme::GREY),
+                        Style::default().fg(theme::current().grey),
                     )]
                 }
             }

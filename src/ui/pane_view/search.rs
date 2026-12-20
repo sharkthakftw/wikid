@@ -133,11 +133,11 @@ pub fn render_search_pane(
         }
         let no_res_style = if should_dim {
             Style::default()
-                .fg(theme::RED)
+                .fg(theme::current().red)
                 .bold()
                 .add_modifier(Modifier::DIM)
         } else {
-            Style::default().fg(theme::RED).bold()
+            Style::default().fg(theme::current().red).bold()
         };
         lines.push(Line::from(Span::styled(
             format!("no search results found for \"{}\"", query),
@@ -192,23 +192,32 @@ pub fn render_search_pane(
                 let mut title_spans = vec![
                     Span::styled(
                         badge_str,
-                        Style::default().bg(theme::LIME).fg(theme::BG).bold(),
+                        Style::default()
+                            .bg(theme::current().lime)
+                            .fg(theme::current().bg)
+                            .bold(),
                     ),
-                    Span::styled(" ", Style::default().bg(theme::LIGHT_BG)),
+                    Span::styled(" ", Style::default().bg(theme::current().light_bg)),
                     Span::styled(
                         title_lower,
-                        Style::default().bg(theme::LIGHT_BG).fg(theme::LIME).bold(),
+                        Style::default()
+                            .bg(theme::current().light_bg)
+                            .fg(theme::current().lime)
+                            .bold(),
                     ),
                 ];
                 if !audio_str.is_empty() {
                     title_spans.push(Span::styled(
                         audio_str,
-                        Style::default().bg(theme::LIGHT_BG).fg(theme::PINK).bold(),
+                        Style::default()
+                            .bg(theme::current().light_bg)
+                            .fg(theme::current().pink)
+                            .bold(),
                     ));
                 }
                 title_spans.push(Span::styled(
                     " ".repeat(pad_1),
-                    Style::default().bg(theme::LIGHT_BG),
+                    Style::default().bg(theme::current().light_bg),
                 ));
                 item_lines.push(Line::from(title_spans));
 
@@ -218,12 +227,17 @@ pub fn render_search_pane(
                         let s_w = unicode_width::UnicodeWidthStr::width(s_line.as_str());
                         let pad_s = inner_width.saturating_sub(3 + s_w);
                         item_lines.push(Line::from(vec![
-                            Span::styled("   ", Style::default().bg(theme::LIGHT_BG)),
+                            Span::styled("   ", Style::default().bg(theme::current().light_bg)),
                             Span::styled(
                                 s_line,
-                                Style::default().bg(theme::LIGHT_BG).fg(theme::GREY),
+                                Style::default()
+                                    .bg(theme::current().light_bg)
+                                    .fg(theme::current().grey),
                             ),
-                            Span::styled(" ".repeat(pad_s), Style::default().bg(theme::LIGHT_BG)),
+                            Span::styled(
+                                " ".repeat(pad_s),
+                                Style::default().bg(theme::current().light_bg),
+                            ),
                         ]));
                     }
                 }
@@ -231,12 +245,15 @@ pub fn render_search_pane(
                 let mut title_spans = vec![
                     Span::styled(
                         format!(" {:>2} ", i + 1),
-                        Style::default().fg(theme::DARK_GREY),
+                        Style::default().fg(theme::current().dark_grey),
                     ),
-                    Span::styled(title_lower, Style::default().fg(theme::FG).bold()),
+                    Span::styled(title_lower, Style::default().fg(theme::current().fg).bold()),
                 ];
                 if !audio_str.is_empty() {
-                    title_spans.push(Span::styled(audio_str, Style::default().fg(theme::PINK)));
+                    title_spans.push(Span::styled(
+                        audio_str,
+                        Style::default().fg(theme::current().pink),
+                    ));
                 }
                 item_lines.push(Line::from(title_spans));
 
@@ -245,7 +262,7 @@ pub fn render_search_pane(
                     for s_line in wrap_text(&snippet_lower, wrap_w) {
                         item_lines.push(Line::from(vec![
                             Span::raw("    "),
-                            Span::styled(s_line, Style::default().fg(theme::GREY)),
+                            Span::styled(s_line, Style::default().fg(theme::current().grey)),
                         ]));
                     }
                 }

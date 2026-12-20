@@ -78,7 +78,7 @@ pub fn render_grid(
         }
     }
 
-    let border_style = Style::default().fg(theme::DARK_GREY);
+    let border_style = Style::default().fg(theme::current().dark_grey);
 
     let mut top_spans = vec![Span::styled("┌", border_style)];
     let mut c = 0;

@@ -21,12 +21,12 @@ pub struct ArticleBanner {
 impl BannerType {
     pub fn color(&self) -> Color {
         match self {
-            BannerType::Delete => theme::RED,
-            BannerType::Content => theme::ORANGE,
-            BannerType::Style => theme::YELLOW,
-            BannerType::Notice => theme::BLUE,
-            BannerType::Move => theme::VIOLET,
-            BannerType::Protection => theme::LIME,
+            BannerType::Delete => theme::current().red,
+            BannerType::Content => theme::current().orange,
+            BannerType::Style => theme::current().yellow,
+            BannerType::Notice => theme::current().blue,
+            BannerType::Move => theme::current().violet,
+            BannerType::Protection => theme::current().lime,
         }
     }
 
@@ -176,7 +176,7 @@ pub(crate) fn render_ambox_banner(
     let fill_top = box_width.saturating_sub(2 + header_width);
 
     let border_style = ratatui::style::Style::default().fg(color);
-    let text_style = ratatui::style::Style::default().fg(theme::FG);
+    let text_style = ratatui::style::Style::default().fg(theme::current().fg);
     doc.lines.push(Line::from(vec![
         Span::raw(left_padding.clone()),
         Span::styled("┌", border_style),

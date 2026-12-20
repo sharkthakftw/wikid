@@ -31,7 +31,7 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
         return vec![Span::styled(
             truncate_trail_title(cur_title, available_width),
             Style::default()
-                .fg(theme::LIME)
+                .fg(theme::current().lime)
                 .add_modifier(Modifier::BOLD),
         )];
     }
@@ -41,35 +41,50 @@ pub fn build_history_trail(pane: &crate::app::Pane, available_width: usize) -> V
     let cur_max = (budget - side_max * side_item_count).min(45);
 
     if start_idx > 0 {
-        spans.push(Span::styled("…", Style::default().fg(theme::GREY)));
-        spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
+        spans.push(Span::styled(
+            "…",
+            Style::default().fg(theme::current().grey),
+        ));
+        spans.push(Span::styled(
+            " › ",
+            Style::default().fg(theme::current().grey),
+        ));
     }
 
     for title in back_items {
         spans.push(Span::styled(
             truncate_trail_title(title, side_max),
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         ));
-        spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
+        spans.push(Span::styled(
+            " › ",
+            Style::default().fg(theme::current().grey),
+        ));
     }
 
     spans.push(Span::styled(
         truncate_trail_title(cur_title, cur_max),
         Style::default()
-            .fg(theme::LIME)
+            .fg(theme::current().lime)
             .add_modifier(Modifier::BOLD),
     ));
 
     for title in fwd_items {
-        spans.push(Span::styled(" › ", Style::default().fg(theme::GREY)));
+        spans.push(Span::styled(
+            " › ",
+            Style::default().fg(theme::current().grey),
+        ));
         spans.push(Span::styled(
             truncate_trail_title(title, side_max),
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         ));
     }
 
     if pane.history_forward.len() > 2 {
-        spans.push(Span::styled(" › …", Style::default().fg(theme::GREY)));
+        spans.push(Span::styled(
+            " › …",
+            Style::default().fg(theme::current().grey),
+        ));
     }
 
     spans

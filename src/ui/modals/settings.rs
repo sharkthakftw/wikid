@@ -25,7 +25,7 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "settings (config.toml)",
-        theme::ORANGE,
+        theme::current().orange,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -39,9 +39,9 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 lines.push(Line::from(""));
             }
             lines.push(Line::from(vec![
-                Span::styled(" [", Style::default().fg(theme::GREY)),
-                Span::styled(section, Style::default().fg(theme::ORANGE).bold()),
-                Span::styled("]", Style::default().fg(theme::GREY)),
+                Span::styled(" [", Style::default().fg(theme::current().grey)),
+                Span::styled(section, Style::default().fg(theme::current().orange).bold()),
+                Span::styled("]", Style::default().fg(theme::current().grey)),
             ]));
             current_section = section;
         }
@@ -49,16 +49,16 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
         let is_focused = idx == app.modals.settings_modal.cursor_idx;
         let prefix = if is_focused { " ▶ " } else { "   " };
         let prefix_style = if is_focused {
-            Style::default().fg(theme::YELLOW).bold()
+            Style::default().fg(theme::current().yellow).bold()
         } else {
-            Style::default().fg(theme::GREY)
+            Style::default().fg(theme::current().grey)
         };
 
         let label = item.label();
         let label_style = if is_focused {
-            Style::default().fg(theme::YELLOW).bold()
+            Style::default().fg(theme::current().yellow).bold()
         } else {
-            Style::default().fg(theme::FG)
+            Style::default().fg(theme::current().fg)
         };
 
         let value_span = match item {
@@ -83,14 +83,14 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 };
                 Span::styled(
                     format!("◄  {:>8}  ►", text),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::ShowRecent => {
                 let val = app.user_data.config.general.show_recent;
                 Span::styled(
                     format!("◄  {:>1}  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::RoundedBorders => {
@@ -121,7 +121,7 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 let val = app.user_data.config.reader.scroll_lines;
                 Span::styled(
                     format!("◄  {:>2} lines  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::UnderlineLinks => {
@@ -157,7 +157,7 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 };
                 Span::styled(
                     format!("◄  {:>10}  ►", text),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::HalfblockFilter => {
@@ -171,28 +171,28 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 };
                 Span::styled(
                     format!("◄  {:>10}  ►", text),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::SeekSecs => {
                 let val = app.user_data.config.audio.seek_secs;
                 Span::styled(
                     format!("◄  {:>2} seconds  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::SearchLimit => {
                 let val = app.user_data.config.search.limit;
                 Span::styled(
                     format!("◄  {:>2} items  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::NetworkTimeout => {
                 let val = app.user_data.config.network.timeout;
                 Span::styled(
                     format!("◄  {:>2}s  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::OfflineCache => {
@@ -203,18 +203,22 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
                 let val = app.user_data.config.network.cache_lifetime;
                 Span::styled(
                     format!("◄  {:>3}h  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
             SettingItem::MouseSupport => {
                 let val = app.user_data.config.input.mouse_support;
                 bool_span(val)
             }
+            SettingItem::Theme => Span::styled(
+                format!("◄  {}  ►", app.user_data.config.theme.preset),
+                Style::default().fg(theme::current().teal).bold(),
+            ),
             SettingItem::ScrollSpeed => {
                 let val = app.user_data.config.input.scroll_speed;
                 Span::styled(
                     format!("◄  {:>2} lines  ►", val),
-                    Style::default().fg(theme::TEAL).bold(),
+                    Style::default().fg(theme::current().teal).bold(),
                 )
             }
         };
@@ -225,7 +229,10 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
         lines.push(Line::from(vec![
             Span::styled(prefix, prefix_style),
             Span::styled(label, label_style),
-            Span::styled(format!(" {} ", dots), Style::default().fg(theme::DARK_GREY)),
+            Span::styled(
+                format!(" {} ", dots),
+                Style::default().fg(theme::current().dark_grey),
+            ),
             value_span,
         ]));
     }
@@ -250,7 +257,10 @@ fn compute_settings_layout(inner: Rect, cursor_idx: usize) -> (Rect, Rect, Vec<L
     let div_w = (inner.width as usize).saturating_sub(4);
     footer.push(Line::from(vec![
         Span::styled("  ", Style::default()),
-        Span::styled("─".repeat(div_w), Style::default().fg(theme::DARK_GREY)),
+        Span::styled(
+            "─".repeat(div_w),
+            Style::default().fg(theme::current().dark_grey),
+        ),
     ]));
 
     if let Some(item) = SettingItem::ALL.get(cursor_idx).copied() {
@@ -258,7 +268,10 @@ fn compute_settings_layout(inner: Rect, cursor_idx: usize) -> (Rect, Rect, Vec<L
         for desc_line in crate::ui::wrap_text(item.description(), desc_w) {
             footer.push(Line::from(vec![
                 Span::styled("   ", Style::default()),
-                Span::styled(desc_line, Style::default().fg(theme::BEIGE).italic()),
+                Span::styled(
+                    desc_line,
+                    Style::default().fg(theme::current().beige).italic(),
+                ),
             ]));
         }
     }
@@ -267,7 +280,7 @@ fn compute_settings_layout(inner: Rect, cursor_idx: usize) -> (Rect, Rect, Vec<L
         Span::styled("  ", Style::default()),
         Span::styled(
             "space/enter: toggle  │  h/l: adjust  │  r: reset",
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         ),
     ]));
 
@@ -287,9 +300,9 @@ fn compute_settings_layout(inner: Rect, cursor_idx: usize) -> (Rect, Rect, Vec<L
 
 fn bool_span(val: bool) -> Span<'static> {
     if val {
-        Span::styled("[ ON ] ", Style::default().fg(theme::LIME).bold())
+        Span::styled("[ ON ] ", Style::default().fg(theme::current().lime).bold())
     } else {
-        Span::styled("[ OFF ]", Style::default().fg(theme::GREY))
+        Span::styled("[ OFF ]", Style::default().fg(theme::current().grey))
     }
 }
 

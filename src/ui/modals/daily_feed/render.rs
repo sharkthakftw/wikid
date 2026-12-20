@@ -45,7 +45,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
             "most read".to_string(),
         ),
     };
-    let accent_color = theme::BLUE;
+    let accent_color = theme::current().blue;
 
     let modal_area = compute_daily_feed_modal_area(size, state.kind);
     let modal_block = render_modal_frame_at(
@@ -71,7 +71,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
         lines.push(Line::from(vec![
             Span::styled(
                 format!("{} ", spinner),
-                Style::default().fg(theme::BLUE).bold(),
+                Style::default().fg(theme::current().blue).bold(),
             ),
             Span::styled(
                 if app.daily_feed_error.is_some() {
@@ -79,7 +79,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
                 } else {
                     "fetching daily feed from Wikipedia..."
                 },
-                Style::default().fg(theme::BEIGE).bold(),
+                Style::default().fg(theme::current().beige).bold(),
             ),
         ]));
         let loading_p = Paragraph::new(lines)

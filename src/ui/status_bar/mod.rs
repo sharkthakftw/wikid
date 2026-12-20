@@ -25,7 +25,7 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     let left_spans = vec![Span::styled(
         badge_text,
         Style::default()
-            .fg(theme::BG)
+            .fg(theme::current().bg)
             .bg(badge_color)
             .add_modifier(Modifier::BOLD),
     )];
@@ -39,7 +39,7 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     let right_spans = vec![Span::styled(
         format!(" {} ", right_text),
         Style::default()
-            .fg(theme::GREY)
+            .fg(theme::current().grey)
             .add_modifier(Modifier::ITALIC),
     )];
     let right_width = (crate::ui::display_width(&right_text) + 3) as u16;
@@ -50,7 +50,7 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
         vec![Span::styled(
             msg.to_string(),
             Style::default()
-                .fg(theme::LIME)
+                .fg(theme::current().lime)
                 .add_modifier(Modifier::BOLD),
         )]
     } else {

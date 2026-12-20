@@ -53,22 +53,22 @@ pub fn render_save_to_list_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "save to list",
-        theme::VIOLET,
+        theme::current().violet,
         app.user_data.config.ui.rounded_borders,
     );
 
     let mut lines = vec![
         Line::from(vec![
-            Span::styled(" article: ", Style::default().fg(theme::GREY)),
+            Span::styled(" article: ", Style::default().fg(theme::current().grey)),
             Span::styled(
                 &app.modals.lists_modal.target_title,
-                Style::default().fg(theme::YELLOW).bold(),
+                Style::default().fg(theme::current().yellow).bold(),
             ),
         ]),
         Line::from(""),
         Line::from(Span::styled(
             " select custom lists to save this article into:",
-            Style::default().fg(theme::FG).italic(),
+            Style::default().fg(theme::current().fg).italic(),
         )),
         Line::from(""),
     ];
@@ -94,20 +94,23 @@ pub fn render_save_to_list_modal(f: &mut Frame, app: &App, size: Rect) {
             is_focused,
             is_in_list,
             Some(&suffix),
-            theme::VIOLET,
+            theme::current().violet,
         ));
     }
 
     let is_create_focused = app.modals.lists_modal.save_cursor_idx == list_count;
     let create_cursor = if is_create_focused { " ▶ " } else { "   " };
     let create_style = if is_create_focused {
-        Style::default().fg(theme::YELLOW).bold()
+        Style::default().fg(theme::current().yellow).bold()
     } else {
-        Style::default().fg(theme::BLUE)
+        Style::default().fg(theme::current().blue)
     };
     lines.push(Line::from(""));
     lines.push(Line::from(vec![
-        Span::styled(create_cursor, Style::default().fg(theme::VIOLET).bold()),
+        Span::styled(
+            create_cursor,
+            Style::default().fg(theme::current().violet).bold(),
+        ),
         Span::styled("[+] create new list...", create_style),
     ]));
 

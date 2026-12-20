@@ -89,7 +89,11 @@ pub fn create_modal_block(
     Block::bordered()
         .border_type(border_type)
         .border_style(Style::default().fg(border_color))
-        .style(Style::default().bg(theme::BG))
+        .style(
+            Style::default()
+                .fg(theme::current().fg)
+                .bg(theme::current().bg),
+        )
         .title(
             Title::from(Span::styled(
                 top_title,
@@ -136,17 +140,17 @@ pub fn create_checkbox_line(
     let check_str = if is_checked { "[x] " } else { "[ ] " };
 
     let item_style = if is_focused {
-        Style::default().fg(theme::YELLOW).bold()
+        Style::default().fg(theme::current().yellow).bold()
     } else if is_checked {
-        Style::default().fg(theme::LIME)
+        Style::default().fg(theme::current().lime)
     } else {
-        Style::default().fg(theme::FG)
+        Style::default().fg(theme::current().fg)
     };
 
     let check_style = if is_checked {
-        Style::default().fg(theme::LIME).bold()
+        Style::default().fg(theme::current().lime).bold()
     } else {
-        Style::default().fg(theme::GREY)
+        Style::default().fg(theme::current().grey)
     };
 
     let mut spans = vec![
@@ -158,7 +162,7 @@ pub fn create_checkbox_line(
     if let Some(suf) = suffix {
         spans.push(Span::styled(
             suf.to_string(),
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         ));
     }
 
@@ -174,11 +178,11 @@ pub fn create_selectable_line(
 ) -> ratatui::text::Line<'static> {
     let prefix = if is_selected { " ▶ " } else { "   " };
     let style = if is_selected && is_active {
-        Style::default().fg(theme::YELLOW).bold()
+        Style::default().fg(theme::current().yellow).bold()
     } else if is_selected {
-        Style::default().fg(theme::VIOLET).bold()
+        Style::default().fg(theme::current().violet).bold()
     } else {
-        Style::default().fg(theme::FG)
+        Style::default().fg(theme::current().fg)
     };
 
     let mut spans = vec![
@@ -189,7 +193,7 @@ pub fn create_selectable_line(
     if let Some(suf) = suffix {
         spans.push(Span::styled(
             suf.to_string(),
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
         ));
     }
 
@@ -207,12 +211,15 @@ pub fn create_search_input_lines(
             format!(" {} ", prompt),
             Style::default().fg(prompt_color).bold(),
         ),
-        Span::styled(query.to_string(), Style::default().fg(theme::FG).bold()),
+        Span::styled(
+            query.to_string(),
+            Style::default().fg(theme::current().fg).bold(),
+        ),
         Span::styled("█", Style::default().fg(prompt_color)),
     ]);
     let divider_line = ratatui::text::Line::from(Span::styled(
         "─".repeat(inner_width),
-        Style::default().fg(theme::DARK_GREY),
+        Style::default().fg(theme::current().dark_grey),
     ));
     (input_line, divider_line)
 }

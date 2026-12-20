@@ -69,7 +69,7 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
         area,
         icon,
         &display_title,
-        theme::PINK,
+        theme::current().pink,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -161,7 +161,7 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
                     .alignment(Alignment::Center),
                 );
             }
-            let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
+            let p = Paragraph::new(lines).style(Style::default().bg(theme::current().bg));
             let canvas_rect = Rect::new(inner.x, inner.y, inner.width, canvas_h);
             f.render_widget(p, canvas_rect);
         }
@@ -180,11 +180,11 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
                 } else {
                     "loading image..."
                 },
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             )])
             .alignment(Alignment::Center),
         ];
-        let p = Paragraph::new(loading_lines).style(Style::default().bg(theme::BG));
+        let p = Paragraph::new(loading_lines).style(Style::default().bg(theme::current().bg));
         let canvas_rect = Rect::new(inner.x, inner.y, inner.width, canvas_h);
         f.render_widget(p, canvas_rect);
     }
@@ -196,7 +196,7 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
             footer_lines.push(
                 Line::from(vec![Span::styled(
                     line,
-                    Style::default().fg(theme::FG).italic(),
+                    Style::default().fg(theme::current().fg).italic(),
                 )])
                 .alignment(Alignment::Center),
             );
@@ -207,7 +207,7 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
             inner.width,
             footer_h.min(inner.height.saturating_sub(canvas_h)),
         );
-        let footer_p = Paragraph::new(footer_lines).style(Style::default().bg(theme::BG));
+        let footer_p = Paragraph::new(footer_lines).style(Style::default().bg(theme::current().bg));
         f.render_widget(footer_p, footer_rect);
     }
 }

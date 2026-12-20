@@ -58,6 +58,7 @@ fn tab_title_source<'a>(app: &App, tab: &'a Tab) -> TabTitleSource<'a> {
 
 fn compute_tab_bar_key(app: &App, area_width: u16, sources: &[TabTitleSource<'_>]) -> u64 {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    theme::Palette::from_config(&app.user_data.config.theme).hash(&mut hasher);
     app.workspace.active_tab_idx.hash(&mut hasher);
     app.workspace.tabs.len().hash(&mut hasher);
     area_width.hash(&mut hasher);
@@ -88,7 +89,7 @@ fn build_tab_bar_line(
     if start_idx > 0 {
         tab_spans.push(Span::styled(
             "< ",
-            Style::default().fg(theme::YELLOW).bold(),
+            Style::default().fg(theme::current().yellow).bold(),
         ));
     }
 
@@ -100,10 +101,13 @@ fn build_tab_bar_line(
     {
         let is_active = i == active_idx;
         if is_active {
-            let active_style = Style::default().fg(theme::LIME).bg(theme::LIGHT_BG).bold();
+            let active_style = Style::default()
+                .fg(theme::current().lime)
+                .bg(theme::current().light_bg)
+                .bold();
             tab_spans.push(Span::styled(format!(" {} ", title), active_style));
         } else {
-            let inactive_style = Style::default().fg(theme::GREY);
+            let inactive_style = Style::default().fg(theme::current().grey);
             tab_spans.push(Span::styled(format!(" {} ", title), inactive_style));
         }
         tab_spans.push(Span::raw("  "));
@@ -112,7 +116,7 @@ fn build_tab_bar_line(
     if end_idx + 1 < total_tabs {
         tab_spans.push(Span::styled(
             "> ",
-            Style::default().fg(theme::YELLOW).bold(),
+            Style::default().fg(theme::current().yellow).bold(),
         ));
     }
 
@@ -280,7 +284,10 @@ fn ensure_tab_bar_cache(app: &mut App, area_width: u16) -> &TabBarCache {
             .workspace
             .active_tab_idx
             .min(tab_titles.len().saturating_sub(1));
-        let (new_line, visible_range) = build_tab_bar_line(&tab_titles, active_idx, area_width);
+        let palette = theme::Palette::from_config(&app.user_data.config.theme);
+        let (new_line, visible_range) = theme::with_palette(palette, || {
+            build_tab_bar_line(&tab_titles, active_idx, area_width)
+        });
         app.workspace.tab_bar_cache = Some(TabBarCache {
             key,
             rendered_line: new_line,

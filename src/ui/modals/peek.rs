@@ -95,11 +95,15 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
     let border_type = theme::border_type(app.user_data.config.ui.rounded_borders);
     let block = Block::bordered()
         .border_type(border_type)
-        .border_style(Style::default().fg(theme::PINK))
-        .style(Style::default().bg(theme::BG))
+        .border_style(Style::default().fg(theme::current().pink))
+        .style(
+            Style::default()
+                .fg(theme::current().fg)
+                .bg(theme::current().bg),
+        )
         .title(Span::styled(
             format!(" {} ", display_title),
-            Style::default().fg(theme::PINK).bold(),
+            Style::default().fg(theme::current().pink).bold(),
         ));
 
     let inner = block.inner(area);
@@ -121,11 +125,11 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
             Line::from(vec![
                 Span::styled(
                     format!("{} ", spinner),
-                    Style::default().fg(theme::LIME).bold(),
+                    Style::default().fg(theme::current().lime).bold(),
                 ),
                 Span::styled(
                     "loading summary...",
-                    Style::default().fg(theme::GREY).italic(),
+                    Style::default().fg(theme::current().grey).italic(),
                 ),
             ])
             .alignment(Alignment::Center),
@@ -145,7 +149,7 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
             };
             lines.push(Line::from(Span::styled(
                 desc_text,
-                Style::default().fg(theme::BEIGE).italic(),
+                Style::default().fg(theme::current().beige).italic(),
             )));
         }
 
@@ -168,13 +172,13 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
                     };
                     lines.push(Line::from(Span::styled(
                         text,
-                        Style::default().fg(theme::FG),
+                        Style::default().fg(theme::current().fg),
                     )));
                 }
             } else if lines.is_empty() {
                 lines.push(Line::from(Span::styled(
                     "no summary available",
-                    Style::default().fg(theme::GREY).italic(),
+                    Style::default().fg(theme::current().grey).italic(),
                 )));
             }
         }
@@ -184,6 +188,6 @@ pub fn render_link_peek(f: &mut Frame, app: &App, size: Rect) {
         lines.push(Line::from(""));
     }
 
-    let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
+    let p = Paragraph::new(lines).style(Style::default().bg(theme::current().bg));
     f.render_widget(p, inner);
 }

@@ -184,7 +184,7 @@ pub fn render_on_this_day_modal(
                 let clean_title = crate::ui::truncate_to_width(&title, max_title_w);
                 let footer_line = Line::from(vec![Span::styled(
                     format!(" {}{}: ", icon, clean_title),
-                    Style::default().fg(theme::BLUE).bold(),
+                    Style::default().fg(theme::current().blue).bold(),
                 )]);
                 modal_block = modal_block.title_bottom(footer_line);
             } else {
@@ -197,12 +197,12 @@ pub fn render_on_this_day_modal(
 
                 let mut spans = vec![Span::styled(
                     format!(" {}{}:", icon, title),
-                    Style::default().fg(theme::BLUE).bold(),
+                    Style::default().fg(theme::current().blue).bold(),
                 )];
                 if let Some(cd) = clean_desc {
                     spans.push(Span::styled(
                         format!(" {} ", cd),
-                        Style::default().fg(theme::GREY).italic(),
+                        Style::default().fg(theme::current().grey).italic(),
                     ));
                 }
                 modal_block = modal_block.title_bottom(Line::from(spans));
@@ -217,22 +217,25 @@ pub fn render_on_this_day_modal(
     let mut tab_spans = vec![Span::raw("  ")];
     for (i, (t, num, label, count)) in tabs.iter().enumerate() {
         if i > 0 {
-            tab_spans.push(Span::styled("   ", Style::default().fg(theme::DARK_GREY)));
+            tab_spans.push(Span::styled(
+                "   ",
+                Style::default().fg(theme::current().dark_grey),
+            ));
         }
         let is_active = otd_tab == *t;
         if is_active {
             tab_spans.push(Span::styled(
                 format!("[{}] {} ({})", num, label, count),
-                Style::default().fg(theme::BLUE).bold(),
+                Style::default().fg(theme::current().blue).bold(),
             ));
         } else {
             tab_spans.push(Span::styled(
                 format!("[{}] ", num),
-                Style::default().fg(theme::DARK_GREY),
+                Style::default().fg(theme::current().dark_grey),
             ));
             tab_spans.push(Span::styled(
                 format!("{} ({})", label, count),
-                Style::default().fg(theme::GREY),
+                Style::default().fg(theme::current().grey),
             ));
         }
     }
@@ -240,7 +243,10 @@ pub fn render_on_this_day_modal(
     let div_w = avail_w.saturating_sub(2);
     lines.push(Line::from(vec![
         Span::raw("  "),
-        Span::styled("─".repeat(div_w), Style::default().fg(theme::DARK_GREY)),
+        Span::styled(
+            "─".repeat(div_w),
+            Style::default().fg(theme::current().dark_grey),
+        ),
     ]));
     lines.push(Line::from(""));
 
@@ -249,7 +255,7 @@ pub fn render_on_this_day_modal(
     if events_slice.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no entries available in this category.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     } else {
         for (idx, item) in cache_ref.otd_wrapped.iter().enumerate() {
@@ -267,21 +273,27 @@ pub fn render_on_this_day_modal(
                 if line_idx == 0 {
                     let prefix = if is_selected { " ▶ " } else { "   " };
                     let prefix_style = if is_selected {
-                        Style::default().fg(theme::BLUE).bold()
+                        Style::default().fg(theme::current().blue).bold()
                     } else {
-                        Style::default().fg(theme::GREY)
+                        Style::default().fg(theme::current().grey)
                     };
                     spans.push(Span::styled(prefix, prefix_style));
-                    spans.push(Span::styled("[ ", Style::default().fg(theme::DARK_GREY)));
+                    spans.push(Span::styled(
+                        "[ ",
+                        Style::default().fg(theme::current().dark_grey),
+                    ));
                     spans.push(Span::styled(
                         item.year_str.clone(),
-                        Style::default().fg(theme::BLUE).bold(),
+                        Style::default().fg(theme::current().blue).bold(),
                     ));
-                    spans.push(Span::styled(" ] ", Style::default().fg(theme::DARK_GREY)));
+                    spans.push(Span::styled(
+                        " ] ",
+                        Style::default().fg(theme::current().dark_grey),
+                    ));
                     if !item.elapsed_str.is_empty() {
                         spans.push(Span::styled(
                             item.elapsed_str.clone(),
-                            Style::default().fg(theme::GREY).italic(),
+                            Style::default().fg(theme::current().grey).italic(),
                         ));
                     }
                 } else {

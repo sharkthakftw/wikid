@@ -38,7 +38,7 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
         area,
         icon,
         "qr code",
-        theme::PINK,
+        theme::current().pink,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -82,7 +82,9 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
         qr_lines.push(
             Line::from(vec![Span::styled(
                 row_str,
-                Style::default().fg(theme::PINK).bg(theme::BG),
+                Style::default()
+                    .fg(theme::current().pink)
+                    .bg(theme::current().bg),
             )])
             .alignment(Alignment::Center),
         );
@@ -90,7 +92,7 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
 
     let title_line = Line::from(vec![Span::styled(
         format!(" {} ", qr_state.title.to_lowercase()),
-        Style::default().fg(theme::PINK).bold(),
+        Style::default().fg(theme::current().pink).bold(),
     )])
     .alignment(Alignment::Center);
 
@@ -108,15 +110,15 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
     };
     let url_line = Line::from(vec![Span::styled(
         url_display,
-        Style::default().fg(theme::GREY),
+        Style::default().fg(theme::current().grey),
     )])
     .alignment(Alignment::Center);
 
     let footer_line = Line::from(vec![
-        Span::styled("esc/q", Style::default().fg(theme::YELLOW).bold()),
-        Span::styled(" close   ", Style::default().fg(theme::GREY)),
-        Span::styled("y", Style::default().fg(theme::YELLOW).bold()),
-        Span::styled(" copy link", Style::default().fg(theme::GREY)),
+        Span::styled("esc/q", Style::default().fg(theme::current().yellow).bold()),
+        Span::styled(" close   ", Style::default().fg(theme::current().grey)),
+        Span::styled("y", Style::default().fg(theme::current().yellow).bold()),
+        Span::styled(" copy link", Style::default().fg(theme::current().grey)),
     ])
     .alignment(Alignment::Center);
 
@@ -163,6 +165,6 @@ pub fn render_qr_modal(f: &mut Frame, app: &App, size: Rect) {
         }
     }
 
-    let p = Paragraph::new(lines).style(Style::default().bg(theme::BG));
+    let p = Paragraph::new(lines).style(Style::default().bg(theme::current().bg));
     f.render_widget(p, inner);
 }

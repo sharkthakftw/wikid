@@ -5,36 +5,38 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
 pub(crate) fn pygments_class_style(class_str: &str) -> Style {
-    let style = Style::default().fg(theme::FG);
+    let style = Style::default().fg(theme::current().fg);
     for cls in class_str.split_whitespace() {
         match cls {
             // keywords
             "k" | "kd" | "kn" | "kr" | "kc" | "ow" => {
-                return style.fg(theme::RED).add_modifier(Modifier::BOLD);
+                return style.fg(theme::current().red).add_modifier(Modifier::BOLD);
             }
             // strings
             "s" | "s1" | "s2" | "sb" | "sc" | "sd" | "se" | "sh" | "si" | "sx" | "sr" | "ss" => {
-                return style.fg(theme::LIME);
+                return style.fg(theme::current().lime);
             }
             // comments
             "c" | "c1" | "cm" | "cs" | "cp" | "cpf" | "ch" => {
-                return style.fg(theme::GREY).add_modifier(Modifier::ITALIC);
+                return style
+                    .fg(theme::current().grey)
+                    .add_modifier(Modifier::ITALIC);
             }
             // functions / names / classes
             "nf" | "fm" | "nc" | "nn" | "ne" | "na" => {
-                return style.fg(theme::BLUE).add_modifier(Modifier::BOLD);
+                return style.fg(theme::current().blue).add_modifier(Modifier::BOLD);
             }
             // builtins / variables
             "nb" | "no" | "nv" | "vc" | "vg" | "vi" | "vm" => {
-                return style.fg(theme::TEAL);
+                return style.fg(theme::current().teal);
             }
             // numbers / literals
             "m" | "mi" | "mf" | "mh" | "mo" | "il" | "mb" => {
-                return style.fg(theme::YELLOW);
+                return style.fg(theme::current().yellow);
             }
             // operators / punctuation
             "o" | "p" => {
-                return style.fg(theme::GREY);
+                return style.fg(theme::current().grey);
             }
             _ => {}
         }
@@ -97,7 +99,7 @@ fn collect_code_lines<'a>(
                 .map(|b| b.as_utf8_str())
             {
                 let pygments = pygments_class_style(&cls);
-                if pygments != Style::default().fg(theme::FG) {
+                if pygments != Style::default().fg(theme::current().fg) {
                     style = pygments;
                 }
             }
@@ -123,7 +125,7 @@ pub(crate) fn render_code_block<'a>(
     collect_code_lines(
         &tl::Node::Tag(tag.clone()),
         parser,
-        Style::default().fg(theme::BEIGE),
+        Style::default().fg(theme::current().beige),
         &mut raw_lines,
     );
 
@@ -139,7 +141,7 @@ pub(crate) fn render_code_block<'a>(
         return;
     }
 
-    let border_color = theme::DARK_GREY;
+    let border_color = theme::current().dark_grey;
     let effective_width = max_width.max(20);
     let (prefix_width, gutter_digits) = if code_line_numbers {
         let digits = if raw_lines.len() < 100 {
@@ -162,7 +164,7 @@ pub(crate) fn render_code_block<'a>(
             Span::styled(
                 tag_text,
                 Style::default()
-                    .fg(theme::ORANGE)
+                    .fg(theme::current().orange)
                     .add_modifier(Modifier::BOLD),
             ),
             Span::styled("─".repeat(bar_len), Style::default().fg(border_color)),
@@ -183,7 +185,7 @@ pub(crate) fn render_code_block<'a>(
             let line_num_str = format!("{:>width$} ", line_idx + 1, width = digits);
             prefix_spans.push(Span::styled(
                 line_num_str,
-                Style::default().fg(theme::DARK_GREY),
+                Style::default().fg(theme::current().dark_grey),
             ));
         }
 
@@ -217,7 +219,7 @@ pub(crate) fn render_code_block<'a>(
                                     format!("{:width$}↪ ", "", width = digits.saturating_sub(1));
                                 cont_spans.push(Span::styled(
                                     continuation_gutter,
-                                    Style::default().fg(theme::DARK_GREY),
+                                    Style::default().fg(theme::current().dark_grey),
                                 ));
                             }
                             cur_spans = cont_spans;

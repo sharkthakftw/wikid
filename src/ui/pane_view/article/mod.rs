@@ -243,7 +243,7 @@ pub fn render_article_pane(
                     && let Some(span) = spans.get_mut(span_idx)
                 {
                     span.style = Style::default()
-                        .fg(theme::VIOLET)
+                        .fg(theme::current().violet)
                         .bold()
                         .add_modifier(Modifier::UNDERLINED);
                 }
@@ -259,11 +259,11 @@ pub fn render_article_pane(
                     sm.line_idx == m.line_idx && sm.start_byte_offset == m.start_byte_offset
                 });
                 let bg_color = if is_active {
-                    theme::YELLOW
+                    theme::current().yellow
                 } else {
-                    theme::BEIGE
+                    theme::current().beige
                 };
-                let match_style = Style::default().bg(bg_color).fg(theme::BG).bold();
+                let match_style = Style::default().bg(bg_color).fg(theme::current().bg).bold();
                 line_matches.push((m.start_byte_offset, m.end_byte_offset, match_style));
                 match_ptr += 1;
             }
@@ -291,7 +291,10 @@ pub fn render_article_pane(
             if from < to {
                 let byte_from = char_to_byte_offset(&spans, from);
                 let byte_to = char_to_byte_offset(&spans, to);
-                let sel_style = Style::default().bg(theme::PINK).fg(theme::BG).bold();
+                let sel_style = Style::default()
+                    .bg(theme::current().pink)
+                    .fg(theme::current().bg)
+                    .bold();
                 spans = apply_span_highlights(&spans, &[(byte_from, byte_to, sel_style)]);
             }
         }
@@ -330,8 +333,8 @@ pub fn render_article_pane(
                         f.buffer_mut()
                             .get_mut(gutter_x, y)
                             .set_char(mark_char)
-                            .set_fg(theme::YELLOW)
-                            .set_bg(theme::BG);
+                            .set_fg(theme::current().yellow)
+                            .set_bg(theme::current().bg);
                     }
                 }
             }

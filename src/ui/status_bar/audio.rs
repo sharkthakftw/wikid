@@ -32,11 +32,11 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     };
 
     let fill_bg = if is_buffering {
-        theme::ORANGE
+        theme::current().orange
     } else if is_playing {
-        theme::YELLOW
+        theme::current().yellow
     } else {
-        theme::BEIGE
+        theme::current().beige
     };
 
     let elapsed = app.audio_player.elapsed_secs;
@@ -165,7 +165,9 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
     if let Some(t) = display_title {
         spans.push(Span::styled(
             format!("{}  ", t),
-            Style::default().fg(theme::FG).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(theme::current().fg)
+                .add_modifier(Modifier::BOLD),
         ));
     }
 
@@ -173,7 +175,7 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         spans.push(Span::styled(
             filled_str.to_string(),
             Style::default()
-                .fg(theme::BG)
+                .fg(theme::current().bg)
                 .bg(fill_bg)
                 .add_modifier(Modifier::BOLD),
         ));
@@ -183,8 +185,8 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         spans.push(Span::styled(
             unfilled_str.to_string(),
             Style::default()
-                .fg(theme::FG)
-                .bg(theme::LIGHT_BG)
+                .fg(theme::current().fg)
+                .bg(theme::current().light_bg)
                 .add_modifier(Modifier::BOLD),
         ));
     }
@@ -193,14 +195,17 @@ pub fn build_audio_progress_bar(app: &App, available_width: usize) -> Vec<Span<'
         spans.push(Span::styled(
             sb,
             Style::default()
-                .fg(theme::VIOLET)
+                .fg(theme::current().violet)
                 .add_modifier(Modifier::BOLD),
         ));
     }
 
     if show_hint {
         spans.push(Span::raw("  "));
-        spans.push(Span::styled(hint, Style::default().fg(theme::GREY)));
+        spans.push(Span::styled(
+            hint,
+            Style::default().fg(theme::current().grey),
+        ));
     }
 
     spans

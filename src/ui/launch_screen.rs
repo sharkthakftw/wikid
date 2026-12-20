@@ -79,7 +79,7 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
     for &line in LOGO {
         lines.push(Line::from(vec![
             Span::raw(&pad_str),
-            Span::styled(line, Style::default().fg(theme::PINK).bold()),
+            Span::styled(line, Style::default().fg(theme::current().pink).bold()),
         ]));
     }
 
@@ -89,13 +89,13 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
     if inner_width >= quote_len {
         lines.push(center_styled(
             quote,
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
             inner_width,
         ));
     } else {
         lines.push(center_styled(
             "wikipedia reader for the terminal",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
             inner_width,
         ));
     }
@@ -116,34 +116,34 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
                         icon_art,
                         crate::api::stats::format_metric(app.wiki_stats.articles)
                     ),
-                    Style::default().fg(theme::LIME),
+                    Style::default().fg(theme::current().lime),
                 ),
-                Span::styled("   ·   ", Style::default().fg(theme::DARK_GREY)),
+                Span::styled("   ·   ", Style::default().fg(theme::current().dark_grey)),
                 Span::styled(
                     format!(
                         "{}{} edits",
                         icon_edits,
                         crate::api::stats::format_metric(app.wiki_stats.edits)
                     ),
-                    Style::default().fg(theme::TEAL),
+                    Style::default().fg(theme::current().teal),
                 ),
-                Span::styled("   ·   ", Style::default().fg(theme::DARK_GREY)),
+                Span::styled("   ·   ", Style::default().fg(theme::current().dark_grey)),
                 Span::styled(
                     format!(
                         "{}{} active editors",
                         icon_users,
                         crate::api::stats::format_metric(app.wiki_stats.activeusers)
                     ),
-                    Style::default().fg(theme::YELLOW),
+                    Style::default().fg(theme::current().yellow),
                 ),
-                Span::styled("   ·   ", Style::default().fg(theme::DARK_GREY)),
+                Span::styled("   ·   ", Style::default().fg(theme::current().dark_grey)),
                 Span::styled(
                     format!(
                         "{}{} pages",
                         icon_pages,
                         crate::api::stats::format_metric(app.wiki_stats.pages)
                     ),
-                    Style::default().fg(theme::VIOLET),
+                    Style::default().fg(theme::current().violet),
                 ),
             ]
         } else {
@@ -154,16 +154,16 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
                         icon_art,
                         crate::api::stats::format_metric(app.wiki_stats.articles)
                     ),
-                    Style::default().fg(theme::LIME),
+                    Style::default().fg(theme::current().lime),
                 ),
-                Span::styled("   ·   ", Style::default().fg(theme::DARK_GREY)),
+                Span::styled("   ·   ", Style::default().fg(theme::current().dark_grey)),
                 Span::styled(
                     format!(
                         "{}{} active editors",
                         icon_users,
                         crate::api::stats::format_metric(app.wiki_stats.activeusers)
                     ),
-                    Style::default().fg(theme::YELLOW),
+                    Style::default().fg(theme::current().yellow),
                 ),
             ]
         };
@@ -197,13 +197,22 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
         if idx > 0 {
             action_spans.push(Span::raw("    "));
         }
-        action_spans.push(Span::styled(*label, Style::default().fg(theme::FG)));
-        action_spans.push(Span::styled("[", Style::default().fg(theme::DARK_GREY)));
+        action_spans.push(Span::styled(
+            *label,
+            Style::default().fg(theme::current().fg),
+        ));
+        action_spans.push(Span::styled(
+            "[",
+            Style::default().fg(theme::current().dark_grey),
+        ));
         action_spans.push(Span::styled(
             *key,
-            Style::default().fg(theme::YELLOW).bold(),
+            Style::default().fg(theme::current().yellow).bold(),
         ));
-        action_spans.push(Span::styled("]", Style::default().fg(theme::DARK_GREY)));
+        action_spans.push(Span::styled(
+            "]",
+            Style::default().fg(theme::current().dark_grey),
+        ));
     }
 
     lines.push(center_spans(action_spans, inner_width));
@@ -212,7 +221,7 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
         lines.push(Line::from(""));
         lines.push(center_styled(
             "── continue reading ──",
-            Style::default().fg(theme::GREY),
+            Style::default().fg(theme::current().grey),
             inner_width,
         ));
 
@@ -269,7 +278,10 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
             let mut line_spans = vec![Span::raw(" ".repeat(block_pad))];
 
             if !num_prefix.is_empty() {
-                line_spans.push(Span::styled(num_prefix, Style::default().fg(theme::GREY)));
+                line_spans.push(Span::styled(
+                    num_prefix,
+                    Style::default().fg(theme::current().grey),
+                ));
             }
 
             if let Some(h) = hint {
@@ -277,21 +289,26 @@ pub fn render_launch_screen(f: &mut Frame, app: &App, rect: Rect, block: Block) 
                     if idx == h.char_idx {
                         line_spans.push(Span::styled(
                             ch.to_string(),
-                            Style::default().fg(theme::PINK).bold(),
+                            Style::default().fg(theme::current().pink).bold(),
                         ));
                     } else {
-                        line_spans
-                            .push(Span::styled(ch.to_string(), Style::default().fg(theme::FG)));
+                        line_spans.push(Span::styled(
+                            ch.to_string(),
+                            Style::default().fg(theme::current().fg),
+                        ));
                     }
                 }
             } else {
-                line_spans.push(Span::styled(title, Style::default().fg(theme::FG)));
+                line_spans.push(Span::styled(
+                    title,
+                    Style::default().fg(theme::current().fg),
+                ));
             }
 
             if !time_str.is_empty() {
                 line_spans.push(Span::styled(
                     format!(" · {}", time_str),
-                    Style::default().fg(theme::DARK_GREY),
+                    Style::default().fg(theme::current().dark_grey),
                 ));
             }
             lines.push(Line::from(line_spans));

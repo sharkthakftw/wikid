@@ -32,7 +32,7 @@ pub fn render_most_read_modal(
     if entries.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no entries found.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )]));
     } else {
         let avail_w = (modal_area.width as usize).saturating_sub(8);
@@ -44,7 +44,7 @@ pub fn render_most_read_modal(
                 &title,
                 is_selected,
                 true,
-                theme::BLUE,
+                theme::current().blue,
                 entry.suffix.as_deref(),
             ));
         }

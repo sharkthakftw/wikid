@@ -65,7 +65,7 @@ pub(crate) fn render_image_node(
         };
         let mut line = Line::from(vec![Span::styled(
             content,
-            Style::default().fg(crate::theme::GREY),
+            Style::default().fg(crate::theme::current().grey),
         )]);
         line.alignment = Some(ratatui::layout::Alignment::Center);
         doc.lines.push(line);
@@ -79,7 +79,7 @@ pub(crate) fn render_image_node(
         let mut line = Line::from(vec![Span::styled(
             cap_line,
             Style::default()
-                .fg(crate::theme::GREY)
+                .fg(crate::theme::current().grey)
                 .add_modifier(Modifier::ITALIC),
         )]);
         line.alignment = Some(ratatui::layout::Alignment::Center);

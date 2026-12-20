@@ -29,9 +29,15 @@ pub(crate) fn handle_heading_tag(
     }
 
     let styled = match tag_name {
-        "h1" | "h2" => current_style.fg(theme::RED).add_modifier(Modifier::BOLD),
-        "h3" | "h4" => current_style.fg(theme::ORANGE).add_modifier(Modifier::BOLD),
-        _ => current_style.fg(theme::YELLOW).add_modifier(Modifier::BOLD),
+        "h1" | "h2" => current_style
+            .fg(theme::current().red)
+            .add_modifier(Modifier::BOLD),
+        "h3" | "h4" => current_style
+            .fg(theme::current().orange)
+            .add_modifier(Modifier::BOLD),
+        _ => current_style
+            .fg(theme::current().yellow)
+            .add_modifier(Modifier::BOLD),
     };
 
     if heading_marker {
@@ -94,7 +100,7 @@ pub(crate) fn handle_img_tag(
     Some(StyledToken {
         text: format!(" {} ", label),
         style: Style::default()
-            .fg(theme::BEIGE)
+            .fg(theme::current().beige)
             .add_modifier(Modifier::ITALIC),
         link_target: img_target,
     })
@@ -118,7 +124,9 @@ pub(crate) fn handle_external_link_pill(
             },
             StyledToken {
                 text: pill_text,
-                style: Style::default().fg(theme::GREY).bg(theme::LIGHT_BG),
+                style: Style::default()
+                    .fg(theme::current().grey)
+                    .bg(theme::current().light_bg),
                 link_target: current_link.clone(),
             },
         ]

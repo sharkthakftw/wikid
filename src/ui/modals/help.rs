@@ -21,7 +21,7 @@ fn render_more_indicator(f: &mut Frame, area: Rect) {
         height: 1,
     };
     let text = Paragraph::new(label)
-        .style(Style::default().fg(theme::PINK))
+        .style(Style::default().fg(theme::current().pink))
         .alignment(Alignment::Right);
     f.render_widget(text, row);
 }
@@ -38,7 +38,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
         area,
         icon,
         "keybindings",
-        theme::PINK,
+        theme::current().pink,
         app.user_data.config.ui.rounded_borders,
     );
 
@@ -46,7 +46,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
         let help_text = vec![
             Line::from(vec![Span::styled(
                 " navigation",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   j/k                 scroll down / up"),
             Line::from("   f/b                 scroll page down / up"),
@@ -60,7 +60,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " links & selection",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   tab/backtab         focus next / prev link"),
             Line::from("   enter               open link in current pane"),
@@ -72,7 +72,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " panes & tabs",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   x                   close active pane"),
             Line::from("   u                   reopen last closed tab/pane"),
@@ -87,7 +87,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " search",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   ctrl-s              search wikipedia"),
             Line::from("   0..9                open search result directly"),
@@ -98,14 +98,14 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " custom lists",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   m                   save to custom list"),
             Line::from("   M                   open saved lists viewer"),
             Line::from(""),
             Line::from(vec![Span::styled(
                 " general",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   : / ctrl-p          open command palette"),
             Line::from("   z                   toggle zen mode"),
@@ -140,7 +140,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
         let left_lines = vec![
             Line::from(vec![Span::styled(
                 " navigation",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   j/k                 scroll down / up"),
             Line::from("   f/b                 scroll page down / up"),
@@ -155,7 +155,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " links & selection",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   tab/backtab         focus next / prev link"),
             Line::from("   enter               open link in current pane"),
@@ -167,7 +167,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " general",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   : / ctrl-p          open command palette"),
             Line::from("   z                   toggle zen mode"),
@@ -185,7 +185,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
         let right_lines = vec![
             Line::from(vec![Span::styled(
                 " panes & tabs",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   x                   close active pane"),
             Line::from("   u                   reopen last closed tab/pane"),
@@ -200,7 +200,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " search",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   ctrl-s              search wikipedia (new tab)"),
             Line::from("   0..9                open search result directly"),
@@ -211,7 +211,7 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from(""),
             Line::from(vec![Span::styled(
                 " custom lists",
-                Style::default().fg(theme::VIOLET).bold(),
+                Style::default().fg(theme::current().violet).bold(),
             )]),
             Line::from("   m                   save article to custom list"),
             Line::from("   M                   open saved lists viewer"),

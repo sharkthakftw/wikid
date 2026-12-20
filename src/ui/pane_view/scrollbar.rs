@@ -27,11 +27,11 @@ pub fn render_scroll_indicator(
             .end_symbol(None)
             .track_symbol(Some("│"))
             .thumb_symbol("┃")
-            .track_style(Style::default().fg(theme::DARK_GREY))
+            .track_style(Style::default().fg(theme::current().dark_grey))
             .thumb_style(Style::default().fg(if is_active {
                 border_color
             } else {
-                theme::DARK_GREY
+                theme::current().dark_grey
             }));
 
         let scroll_area = rect.inner(&Margin {

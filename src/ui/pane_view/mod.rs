@@ -86,21 +86,21 @@ fn render_pane_at(
     };
 
     let border_color = if is_image_modal {
-        theme::DARK_GREY
+        theme::current().dark_grey
     } else {
         match &pane.content {
             PaneContent::SearchResults { .. } => {
                 if is_active {
-                    theme::YELLOW
+                    theme::current().yellow
                 } else {
-                    theme::DARK_GREY
+                    theme::current().dark_grey
                 }
             }
             _ => {
                 if is_active {
-                    theme::PINK
+                    theme::current().pink
                 } else {
-                    theme::DARK_GREY
+                    theme::current().dark_grey
                 }
             }
         }
@@ -120,7 +120,7 @@ fn render_pane_at(
     let border_type = app.user_data.config.ui.border_type();
 
     let border_style = if should_dim {
-        Style::default().fg(theme::DARK_GREY).dim()
+        Style::default().fg(theme::current().dark_grey).dim()
     } else {
         Style::default().fg(border_color)
     };
@@ -147,11 +147,11 @@ fn render_pane_at(
         let mut loading_spans = vec![
             Span::styled(
                 format!("{} ", spinner),
-                Style::default().fg(theme::LIME).bold(),
+                Style::default().fg(theme::current().lime).bold(),
             ),
             Span::styled(
                 "loading wikipedia data...",
-                Style::default().fg(theme::BEIGE).bold(),
+                Style::default().fg(theme::current().beige).bold(),
             ),
         ];
         if should_dim {
@@ -200,11 +200,11 @@ fn render_pane_at(
             }
             let err_style = if should_dim {
                 Style::default()
-                    .fg(theme::RED)
+                    .fg(theme::current().red)
                     .bold()
                     .add_modifier(Modifier::DIM)
             } else {
-                Style::default().fg(theme::RED).bold()
+                Style::default().fg(theme::current().red).bold()
             };
             lines.push(Line::from(Span::styled(
                 format!("error: {}", err_msg),

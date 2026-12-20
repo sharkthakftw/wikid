@@ -12,6 +12,7 @@ pub struct Config {
     pub search: SearchConfig,
     pub network: NetworkConfig,
     pub input: InputConfig,
+    pub theme: ColorConfig,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -182,6 +183,50 @@ impl Default for NetworkConfig {
             timeout: 10,
             offline_cache: true,
             cache_lifetime: 24,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ColorConfig {
+    pub preset: String,
+    pub bg: String,
+    pub mid_bg: String,
+    pub light_bg: String,
+    pub dark_grey: String,
+    pub grey: String,
+    pub fg: String,
+    pub beige: String,
+    pub red: String,
+    pub pink: String,
+    pub orange: String,
+    pub yellow: String,
+    pub lime: String,
+    pub teal: String,
+    pub blue: String,
+    pub violet: String,
+}
+
+impl Default for ColorConfig {
+    fn default() -> Self {
+        Self {
+            preset: "default".to_string(),
+            bg: "1a1b1f".to_string(),
+            mid_bg: "202124".to_string(),
+            light_bg: "2a2b2f".to_string(),
+            dark_grey: "3b3c3f".to_string(),
+            grey: "7f8083".to_string(),
+            fg: "dadbdd".to_string(),
+            beige: "cbb6a0".to_string(),
+            red: "d04a3b".to_string(),
+            pink: "c75465".to_string(),
+            orange: "d37838".to_string(),
+            yellow: "d9a72c".to_string(),
+            lime: "65ad5f".to_string(),
+            teal: "5bcbb2".to_string(),
+            blue: "4993c6".to_string(),
+            violet: "8f63cc".to_string(),
         }
     }
 }

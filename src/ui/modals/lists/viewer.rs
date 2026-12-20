@@ -68,15 +68,15 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
     let block = create_modal_block(
         icon,
         "saved lists & articles",
-        theme::VIOLET,
+        theme::current().violet,
         app.user_data.config.ui.rounded_borders,
     );
     f.render_widget(block, container_area);
 
     let left_border_color = if !app.modals.lists_modal.viewer_focus_right {
-        theme::VIOLET
+        theme::current().violet
     } else {
-        theme::GREY
+        theme::current().grey
     };
     let left_block = create_modal_block(
         "",
@@ -89,7 +89,7 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
     if app.user_data.saved_lists.lists.is_empty() {
         list_lines.push(Line::from(Span::styled(
             " no lists created yet.",
-            Style::default().fg(theme::GREY).italic(),
+            Style::default().fg(theme::current().grey).italic(),
         )));
     } else {
         for (idx, list) in app.user_data.saved_lists.lists.iter().enumerate() {
@@ -101,7 +101,7 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
                 &list.name,
                 is_selected,
                 is_active,
-                theme::VIOLET,
+                theme::current().violet,
                 Some(&suffix),
             ));
         }
@@ -117,9 +117,9 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
     );
 
     let right_border_color = if app.modals.lists_modal.viewer_focus_right {
-        theme::YELLOW
+        theme::current().yellow
     } else {
-        theme::GREY
+        theme::current().grey
     };
 
     let selected_list = app
@@ -154,7 +154,7 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
         if list.articles.is_empty() {
             article_lines.push(Line::from(Span::styled(
                 " no articles saved in this list.",
-                Style::default().fg(theme::GREY).italic(),
+                Style::default().fg(theme::current().grey).italic(),
             )));
         } else {
             for (idx, article) in list.articles.iter().enumerate() {
@@ -175,7 +175,7 @@ pub fn render_saved_lists_viewer_modal(f: &mut Frame, app: &App, size: Rect) {
                     article,
                     is_selected,
                     is_active,
-                    theme::VIOLET,
+                    theme::current().violet,
                     suffix,
                 ));
             }

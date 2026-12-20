@@ -74,10 +74,10 @@ pub fn parse_table_into_grid<'a>(
 
                     let default_style = if is_header {
                         Style::default()
-                            .fg(theme::BEIGE)
+                            .fg(theme::current().beige)
                             .add_modifier(Modifier::BOLD)
                     } else {
-                        Style::default().fg(theme::FG)
+                        Style::default().fg(theme::current().fg)
                     };
 
                     let mut tokens = Vec::new();
@@ -198,7 +198,7 @@ fn collect_cell_tokens<'a>(
         "b" | "strong" | "th" => current_style = current_style.add_modifier(Modifier::BOLD),
         "i" | "em" => current_style = current_style.add_modifier(Modifier::ITALIC),
         "a" => {
-            current_style = current_style.fg(theme::BLUE);
+            current_style = current_style.fg(theme::current().blue);
             if let Some(href) = tag
                 .attributes()
                 .get("href")
@@ -217,7 +217,7 @@ fn collect_cell_tokens<'a>(
                 current_link = Some(title_attr.to_string());
             }
         }
-        "code" | "kbd" | "samp" | "tt" => current_style = current_style.fg(theme::ORANGE),
+        "code" | "kbd" | "samp" | "tt" => current_style = current_style.fg(theme::current().orange),
         "abbr" => current_style = current_style.add_modifier(Modifier::UNDERLINED),
         "br" => tokens.push(StyledToken {
             text: "\n".to_string(),
