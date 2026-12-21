@@ -342,6 +342,26 @@ pub const PRESETS: &[ThemePreset] = &[
             violet: Color::Rgb(190, 149, 255), // #be95ff
         },
     },
+    ThemePreset {
+        name: "gruber-darker",
+        palette: Palette {
+            bg: Color::Rgb(24, 24, 24),        // #181818
+            mid_bg: Color::Rgb(16, 16, 16),    // #101010
+            light_bg: Color::Rgb(40, 40, 40),  // #282828
+            dark_grey: Color::Rgb(69, 61, 65), // #453d41
+            grey: Color::Rgb(72, 72, 72),      // #484848
+            fg: Color::Rgb(228, 228, 239),     // #e4e4ef
+            beige: Color::Rgb(149, 169, 159),  // #95a99f
+            red: Color::Rgb(199, 60, 63),      // #c73c3f
+            pink: Color::Rgb(255, 79, 88),     // #ff4f58
+            orange: Color::Rgb(204, 140, 60),  // #cc8c3c
+            yellow: Color::Rgb(255, 221, 51),  // #ffdd33
+            lime: Color::Rgb(115, 201, 54),    // #73c936
+            teal: Color::Rgb(86, 95, 115),     // #565f73
+            blue: Color::Rgb(150, 166, 200),   // #96a6c8
+            violet: Color::Rgb(158, 149, 199), // #9e95c7
+        },
+    },
 ];
 
 pub fn hex_to_rgb(spec: &str) -> Option<Color> {

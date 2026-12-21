@@ -212,6 +212,7 @@ all built-in presets are dark. use these exact names for `[theme].preset`:
 | Kanagawa Wave | `kanagawa-wave` |
 | Rosé Pine | `rose-pine` |
 | Oxocarbon | `oxocarbon` |
+| Gruber Darker | `gruber-darker` |
 
 ### custom colors
 
