@@ -252,7 +252,7 @@ impl App {
                     let current_ver = parse_semver_parts(env!("CARGO_PKG_VERSION"));
                     if remote_ver > current_ver {
                         self.available_update = Some(tag.clone());
-                        self.set_status_message(format!(
+                        self.status_message.set_warning(format!(
                             "update available: {} (current: v{}) · run cargo install wikid",
                             tag,
                             env!("CARGO_PKG_VERSION")

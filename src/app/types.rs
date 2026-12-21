@@ -274,11 +274,18 @@ impl NetworkDispatcher {
 #[derive(Clone, Debug, Default)]
 pub struct StatusMessageState {
     pub message: Option<(String, std::time::Instant)>,
+    pub is_warning: bool,
 }
 
 impl StatusMessageState {
     pub fn set(&mut self, msg: impl Into<String>) {
         self.message = Some((msg.into(), std::time::Instant::now()));
+        self.is_warning = false;
+    }
+
+    pub fn set_warning(&mut self, msg: impl Into<String>) {
+        self.set(msg);
+        self.is_warning = true;
     }
 
     pub fn get(&self) -> Option<&str> {

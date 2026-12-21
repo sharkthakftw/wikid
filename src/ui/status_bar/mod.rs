@@ -47,11 +47,14 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     let center_width = (area.width as usize).saturating_sub((left_width + right_width) as usize);
 
     let center_spans = if let Some(msg) = app.status_message.get() {
+        let color = if app.status_message.is_warning {
+            theme::current().yellow
+        } else {
+            theme::current().lime
+        };
         vec![Span::styled(
             msg.to_string(),
-            Style::default()
-                .fg(theme::current().lime)
-                .add_modifier(Modifier::BOLD),
+            Style::default().fg(color).add_modifier(Modifier::BOLD),
         )]
     } else {
         get_center_spans(app, active_pane, center_width)
