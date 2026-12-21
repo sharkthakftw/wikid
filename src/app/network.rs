@@ -7,8 +7,13 @@ impl App {
     }
 
     pub fn send_fetch_article(&mut self, pane_id: usize, title: String) {
+        let (title, fragment) = match title.split_once('#') {
+            Some((title, fragment)) => (title.to_string(), Some(fragment.to_string())),
+            None => (title, None),
+        };
         let request_id = self.next_request_id();
         if let Some(pane) = self.find_pane_mut(pane_id) {
+            pane.pending_fragment = fragment.map(|fragment| (request_id, fragment));
             pane.current_request_id = request_id;
             pane.loading_title = Some(title.clone());
         }

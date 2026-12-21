@@ -55,7 +55,7 @@ pub fn parse_wiki_target(input: &str) -> Option<WikiTarget> {
         if title.to_ascii_lowercase().starts_with("special:") {
             return None;
         }
-        return (!title.is_empty()).then_some(WikiTarget::Article(title));
+        return (!title.is_empty()).then(|| WikiTarget::Article(with_fragment(title, rest)));
     }
 
     if let Some(idx) = without_scheme.find("wikipedia.org/w/index.php") {
@@ -68,7 +68,8 @@ pub fn parse_wiki_target(input: &str) -> Option<WikiTarget> {
             let raw = rest.split(['&', '#']).next().unwrap_or(rest);
             let decoded = crate::parser::utils::url_decode(raw).replace('_', " ");
             let cleaned = decoded.trim().to_string();
-            return (!cleaned.is_empty()).then_some(WikiTarget::Article(cleaned));
+            return (!cleaned.is_empty())
+                .then(|| WikiTarget::Article(with_fragment(cleaned, query)));
         }
         return None;
     }
@@ -80,6 +81,16 @@ pub fn parse_wiki_target(input: &str) -> Option<WikiTarget> {
     let decoded = crate::parser::utils::url_decode(without_scheme).replace('_', " ");
     let cleaned = decoded.trim().to_string();
     (!cleaned.is_empty()).then_some(WikiTarget::Article(cleaned))
+}
+
+fn with_fragment(title: String, url: &str) -> String {
+    match url.split_once('#') {
+        Some((_, fragment)) => format!(
+            "{title}#{}",
+            crate::parser::utils::url_decode(&fragment.replace('+', "%2B"))
+        ),
+        None => title,
+    }
 }
 
 fn search_param(query: &str) -> Option<WikiTarget> {

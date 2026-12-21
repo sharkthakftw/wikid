@@ -99,14 +99,24 @@ impl App {
                         pane.loading_title = None;
                         pane.toc_focused = false;
                         let parsed_doc = render_opts.parse(&content);
+                        if let Some((fragment_request, fragment)) = pane.pending_fragment.take()
+                            && fragment_request == request_id
+                            && let Some(&line) = parsed_doc.reference_targets.get(&fragment)
+                        {
+                            pane.scroll_offset = line;
+                        }
                         pane.scroll_offset = pane
                             .scroll_offset
                             .min(parsed_doc.lines.len().saturating_sub(1));
-                        let initial_link_idx = if !parsed_doc.links.is_empty() {
-                            Some(0)
-                        } else {
-                            None
-                        };
+                        let initial_link_idx = parsed_doc
+                            .links
+                            .iter()
+                            .position(|link| {
+                                link.span_indices
+                                    .iter()
+                                    .any(|(line, _)| *line >= pane.scroll_offset)
+                            })
+                            .or_else(|| parsed_doc.links.len().checked_sub(1));
                         let image_targets: Vec<(String, usize, usize)> = parsed_doc
                             .images
                             .iter()

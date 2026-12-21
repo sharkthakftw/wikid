@@ -76,6 +76,12 @@ impl App {
         let selected_title = self.active_selected_target();
 
         if let Some(target) = selected_title {
+            let target = match target.split_once('#') {
+                Some((title, anchor)) if self.active_pane().title_ref() == Some(title) => {
+                    format!("#{anchor}")
+                }
+                _ => target,
+            };
             if let Some(anchor) = target.strip_prefix('#') {
                 let pane = self.active_pane_mut();
                 if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
@@ -85,6 +91,9 @@ impl App {
                         .or_else(|| parsed_doc.reference_targets.get(&target))
                         .copied()
                         .or_else(|| {
+                            if !anchor.starts_with("cite_") {
+                                return None;
+                            }
                             parsed_doc.reference_targets.iter().find_map(|(k, &line)| {
                                 if k == anchor || k.ends_with(anchor) || anchor.ends_with(k) {
                                     Some(line)
@@ -94,6 +103,9 @@ impl App {
                             })
                         })
                         .or_else(|| {
+                            if !anchor.starts_with("cite_") {
+                                return None;
+                            }
                             parsed_doc.links.iter().find_map(|l| {
                                 if l.title == target || l.title == anchor {
                                     l.span_indices.first().map(|(line, _)| *line)
@@ -120,9 +132,13 @@ impl App {
                             "jumped to reference (ctrl-o to return)"
                         } else if anchor.starts_with("c-") || anchor.starts_with("h-") {
                             "jumped to discussion (ctrl-o to return)"
-                        } else {
+                        } else if anchor.starts_with("cite_ref") {
                             "jumped to citation (ctrl-o to return)"
+                        } else {
+                            "jumped to heading (ctrl-o to return)"
                         });
+                    } else {
+                        self.set_status_message("heading or anchor not found");
                     }
                 }
             } else if target.starts_with("http://")
@@ -159,10 +175,21 @@ impl App {
         }
     }
 
-    pub fn activate_selected_in_new_tab(&mut self) {
-        let selected_title = self.active_selected_target();
+    fn selected_article_target(&self) -> Option<String> {
+        let target = self.active_selected_target()?;
+        if target.starts_with('#') {
+            return self
+                .active_pane()
+                .title_ref()
+                .map(|title| format!("{title}{target}"));
+        }
+        is_article_link(&target).then_some(target)
+    }
 
-        if let Some(title) = selected_title.filter(|t| is_article_link(t)) {
+    pub fn activate_selected_in_new_tab(&mut self) {
+        let selected_title = self.selected_article_target();
+
+        if let Some(title) = selected_title {
             self.new_tab();
             let pane_id = self.active_pane().id;
             let active_pane = self.active_pane_mut();
@@ -172,17 +199,17 @@ impl App {
     }
 
     pub fn activate_selected_in_background_tab(&mut self) {
-        let selected_title = self.active_selected_target();
+        let selected_title = self.selected_article_target();
 
-        if let Some(title) = selected_title.filter(|t| is_article_link(t)) {
+        if let Some(title) = selected_title {
             self.open_article_in_background_tab(&title);
         }
     }
 
     pub fn activate_selected_in_split(&mut self, direction: SplitDirection) {
-        let selected_title = self.active_selected_target();
+        let selected_title = self.selected_article_target();
 
-        if let Some(title) = selected_title.filter(|t| is_article_link(t)) {
+        if let Some(title) = selected_title {
             self.split_active_pane(direction);
             let pane_id = self.active_pane().id;
             let active_pane = self.active_pane_mut();

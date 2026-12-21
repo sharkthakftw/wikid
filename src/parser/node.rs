@@ -633,12 +633,7 @@ fn process_tag_node<'a>(
         current_tokens.clear();
     }
 
-    if let Some(ref id_str) = id_attr
-        && (id_str.starts_with("cite_note")
-            || id_str.starts_with("cite_ref")
-            || id_str.starts_with("c-")
-            || id_str.starts_with("h-"))
-    {
+    if let Some(ref id_str) = id_attr {
         doc.reference_targets
             .entry(id_str.clone())
             .or_insert_with(|| doc.lines.len());

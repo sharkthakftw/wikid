@@ -29,22 +29,8 @@ pub(crate) fn extract_title_from_href(href: &str) -> Option<String> {
         return None;
     }
 
-    if let Some(hash_idx) = trimmed.find('#') {
-        let anchor = &trimmed[hash_idx..];
-        if anchor.starts_with("#cite_note") || anchor.starts_with("#cite_ref") {
-            return Some(anchor.to_string());
-        }
-    }
-
-    if let Some(anchor) = trimmed.strip_prefix('#') {
-        if anchor.starts_with("cite_note")
-            || anchor.starts_with("cite_ref")
-            || anchor.starts_with("c-")
-            || anchor.starts_with("h-")
-        {
-            return Some(url_decode(&trimmed.replace('+', "%2B")));
-        }
-        return None;
+    if trimmed.starts_with('#') {
+        return Some(url_decode(&trimmed.replace('+', "%2B")));
     }
 
     const WIKI_PREFIXES: &[&str] = &[
@@ -90,7 +76,12 @@ pub(crate) fn extract_title_from_href(href: &str) -> Option<String> {
         let decoded = url_decode(raw_title).replace('_', " ");
         let cleaned = decoded.trim().to_string();
         if !cleaned.is_empty() {
-            return Some(cleaned);
+            return Some(match path.split_once('#') {
+                Some((_, anchor)) => {
+                    format!("{cleaned}#{}", url_decode(&anchor.replace('+', "%2B")))
+                }
+                None => cleaned,
+            });
         }
     }
 
