@@ -63,6 +63,85 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
             app.input_mode = InputMode::Normal;
             return;
         }
+        let double = LAST_LEFT.with(|last| {
+            let now = Instant::now();
+            let old = last.get();
+            last.set(Some((now, mouse.column, mouse.row)));
+            old.is_some_and(|(at, x, y)| {
+                now.duration_since(at) <= Duration::from_millis(450)
+                    && y == mouse.row
+                    && x.abs_diff(mouse.column) <= 1
+            })
+        });
+        if double {
+            if let Some(state) = app.modals.dictionary.as_ref() {
+                let width = term_width.saturating_sub(4).clamp(34, 68);
+                let x = if state.anchor.0 == 0 {
+                    (term_width.saturating_sub(width)) / 2
+                } else {
+                    state
+                        .anchor
+                        .0
+                        .saturating_sub(2)
+                        .min(term_width.saturating_sub(width + 1))
+                        .max(1)
+                };
+                let height = state
+                    .result
+                    .as_ref()
+                    .and_then(|r| r.as_ref().ok())
+                    .and_then(|r| r.languages.get("en"))
+                    .map(|g| {
+                        g.iter()
+                            .map(|x| x.definitions.len())
+                            .sum::<usize>()
+                            .clamp(1, 8) as u16
+                            + 2
+                    })
+                    .unwrap_or(4);
+                let y = if state.anchor.1 == 0 {
+                    (term_height.saturating_sub(height)) / 2
+                } else if state.anchor.1 + height < term_height {
+                    state.anchor.1 + 1
+                } else {
+                    state.anchor.1.saturating_sub(height).max(1)
+                };
+                let row = usize::from(mouse.row.saturating_sub(y + 1));
+                let col = usize::from(mouse.column.saturating_sub(x + 1));
+                let word = state
+                    .result
+                    .as_ref()
+                    .and_then(|r| r.as_ref().ok())
+                    .and_then(|r| r.languages.get("en"))
+                    .and_then(|groups| {
+                        groups
+                            .iter()
+                            .flat_map(|g| g.definitions.iter())
+                            .flat_map(|d| {
+                                crate::ui::wrap_text(&d.text(), width.saturating_sub(4) as usize)
+                            })
+                            .nth(row)
+                    })
+                    .and_then(|line| {
+                        line.char_indices().nth(col).map(|(b, _)| {
+                            let a = line[..b]
+                                .char_indices()
+                                .rev()
+                                .find(|(_, c)| !c.is_alphanumeric())
+                                .map_or(0, |(i, c)| i + c.len_utf8());
+                            let e = line[b..]
+                                .char_indices()
+                                .find(|(_, c)| !c.is_alphanumeric())
+                                .map_or(line.len(), |(i, _)| b + i);
+                            line.get(a..e).unwrap_or("").to_string()
+                        })
+                    });
+                if let Some(word) = word.filter(|w| !w.is_empty()) {
+                    let anchor = state.anchor;
+                    app.lookup_word_at(&word, anchor.0, anchor.1);
+                }
+            }
+        }
     }
     match mouse.kind {
         MouseEventKind::ScrollUp => {
