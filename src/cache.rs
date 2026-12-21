@@ -19,9 +19,19 @@ pub fn evict_expired_cache(lifetime_hours: u64) {
     let images_dir = crate::paths::image_cache_dir();
     let audio_dir = crate::paths::audio_cache_dir();
 
-    clean_directory(&articles_dir, max_age, |path| {
-        path.extension().and_then(|e| e.to_str()) == Some("html")
-    });
+    let saved = crate::saved_lists::SavedListsStore::try_load();
+    if saved.is_some() || !crate::saved_lists::SavedListsStore::file_path().exists() {
+        let protected: std::collections::HashSet<String> = saved
+            .iter()
+            .flat_map(|store| &store.lists)
+            .flat_map(|list| &list.articles)
+            .filter_map(|title| article_cache_key(&crate::api::article::cache_file_path(title)))
+            .collect();
+        clean_directory(&articles_dir, max_age, |path| {
+            path.extension().and_then(|e| e.to_str()) == Some("html")
+                && !article_cache_key(path).is_some_and(|key| protected.contains(&key))
+        });
+    }
 
     clean_directory(&images_dir, max_age, |_| true);
 
@@ -55,6 +65,12 @@ pub fn evict_expired_cache(lifetime_hours: u64) {
             false
         }
     });
+}
+
+fn article_cache_key(path: &Path) -> Option<String> {
+    let stem = path.file_stem()?.to_str()?;
+    let (title, _) = stem.rsplit_once('_')?;
+    Some(title.to_lowercase())
 }
 
 fn clean_directory<F>(dir: &Path, max_age: Duration, filter: F)

@@ -180,7 +180,7 @@ limit = 20 # maximum number of search results returned from wikipedia (5-50)
 
 [network]
 timeout = 10 # network request timeout in seconds
-offline_cache = true # enable/disable caching downloaded articles
+offline_cache = true # enable/disable caching downloaded articles, also exempt saved lists from expiration
 cache_lifetime = 24 # cache expiration lifetime in hours (1-168)
 
 [input]

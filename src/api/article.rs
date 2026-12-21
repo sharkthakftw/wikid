@@ -60,6 +60,21 @@ pub fn cache_file_path(title: &str) -> PathBuf {
 
 pub fn get_cached_article(title: &str, lifetime_hours: u64) -> Option<String> {
     let path = cache_file_path(title);
+    let saved = crate::saved_lists::SavedListsStore::try_load();
+    let normalized = normalize_title(title).to_lowercase();
+    let preserve = saved.as_ref().is_some_and(|store| {
+        store
+            .lists
+            .iter()
+            .flat_map(|list| &list.articles)
+            .any(|saved_title| normalize_title(saved_title).to_lowercase() == normalized)
+    }) || (saved.is_none()
+        && crate::saved_lists::SavedListsStore::file_path().exists());
+    if preserve {
+        return std::fs::read_to_string(&path)
+            .ok()
+            .filter(|content| !content.trim().is_empty());
+    }
     if let Ok(metadata) = std::fs::metadata(&path)
         && let Ok(modified) = metadata.modified()
         && let Ok(elapsed) = modified.elapsed()
