@@ -16,6 +16,54 @@ use std::time::{Duration, Instant};
 thread_local! { static LAST_LEFT: std::cell::Cell<Option<(Instant,u16,u16)>> = const { std::cell::Cell::new(None) }; }
 
 pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, term_height: u16) {
+    if app.input_mode == InputMode::Dictionary
+        && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+    {
+        let state = app.modals.dictionary.as_ref();
+        let inside = state.is_some_and(|state| {
+            let width = term_width.saturating_sub(4).clamp(34, 68);
+            let height = state
+                .result
+                .as_ref()
+                .and_then(|r| r.as_ref().ok())
+                .and_then(|r| r.languages.get("en"))
+                .map(|groups| {
+                    groups
+                        .iter()
+                        .map(|g| g.definitions.len())
+                        .sum::<usize>()
+                        .clamp(1, 8) as u16
+                        + 2
+                })
+                .unwrap_or(4);
+            let x = if state.anchor.0 == 0 {
+                (term_width.saturating_sub(width)) / 2
+            } else {
+                state
+                    .anchor
+                    .0
+                    .saturating_sub(2)
+                    .min(term_width.saturating_sub(width + 1))
+                    .max(1)
+            };
+            let y = if state.anchor.1 == 0 {
+                (term_height.saturating_sub(height)) / 2
+            } else if state.anchor.1 + height < term_height {
+                state.anchor.1 + 1
+            } else {
+                state.anchor.1.saturating_sub(height).max(1)
+            };
+            mouse.column >= x
+                && mouse.column < x + width
+                && mouse.row >= y
+                && mouse.row < y + height
+        });
+        if !inside {
+            app.modals.dictionary = None;
+            app.input_mode = InputMode::Normal;
+            return;
+        }
+    }
     match mouse.kind {
         MouseEventKind::ScrollUp => {
             handle_scroll(app, -1, mouse.column, mouse.row, term_width, term_height);
