@@ -29,13 +29,17 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
             .bg(badge_color)
             .add_modifier(Modifier::BOLD),
     )];
-    let left_width = (crate::ui::display_width(badge_text) + 2) as u16;
-
-    let right_text = app
-        .auth
-        .username()
-        .map(|username| format!("as {username}"))
-        .unwrap_or_else(|| get_right_segment(active_pane));
+    let pane_status = get_right_segment(active_pane);
+    let status_width = crate::ui::display_width(&pane_status);
+    let left_width = (crate::ui::display_width(badge_text) + 2)
+        .min((area.width as usize).saturating_sub(status_width + 3)) as u16;
+    let remaining = (area.width - left_width) as usize;
+    let right_budget = (remaining / 2).max(status_width + 3).min(remaining);
+    let right_text = format_right_segment(
+        &pane_status,
+        app.auth.username(),
+        right_budget.saturating_sub(3),
+    );
     let right_spans = vec![Span::styled(
         format!(" {} ", right_text),
         Style::default()
@@ -81,6 +85,21 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
         Paragraph::new(Line::from(right_spans)).alignment(Alignment::Right),
         chunks[2],
     );
+}
+
+fn format_right_segment(status: &str, username: Option<&str>, width: usize) -> String {
+    let status = crate::ui::truncate_to_width(status, width);
+    if let Some(username) = username {
+        let separator = if status.is_empty() { "" } else { " · " };
+        let username_width = width.saturating_sub(
+            crate::ui::display_width(&status) + crate::ui::display_width(separator) + 3,
+        );
+        if username_width >= 2 {
+            let username = crate::ui::truncate_with_ellipsis(username, username_width, "…");
+            return format!("as {username}{separator}{status}");
+        }
+    }
+    status
 }
 
 fn get_right_segment(active_pane: &crate::app::Pane) -> String {
