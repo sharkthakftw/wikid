@@ -1,5 +1,6 @@
 pub mod categories;
 pub mod daily_feed;
+pub mod dictionary;
 pub mod help;
 pub mod image;
 pub mod lists;

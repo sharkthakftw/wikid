@@ -301,6 +301,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('/') => {
                 app.enter_local_search_mode();
             }
+            KeyCode::Char('d') if !app.active_pane().search.matches.is_empty() => {
+                app.define_local_match();
+            }
             KeyCode::Char('n') => {
                 if matches!(app.active_pane().content, crate::app::PaneContent::Empty) {
                     app.open_daily_feed_modal(crate::ui::modals::DailyFeedKind::News);

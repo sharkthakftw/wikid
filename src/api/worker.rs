@@ -133,6 +133,14 @@ pub fn run_worker(cmd_rx: Receiver<NetworkCommand>, ev_tx: Sender<NetworkEvent>)
 
 fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Sender<NetworkEvent>) {
     match cmd {
+        NetworkCommand::FetchDefinitions {
+            request_id,
+            word,
+            timeout,
+        } => {
+            let result = super::wiktionary::fetch_definitions(agent, &word, timeout);
+            let _ = ev_tx.send(NetworkEvent::DefinitionsResult { request_id, result });
+        }
         NetworkCommand::FetchAssociatedPage {
             request_id,
             pane_id,

@@ -12,6 +12,8 @@ pub use types::ScrollDragTarget;
 
 use crate::app::{App, InputMode};
 use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use std::time::{Duration, Instant};
+thread_local! { static LAST_LEFT: std::cell::Cell<Option<(Instant,u16,u16)>> = const { std::cell::Cell::new(None) }; }
 
 pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, term_height: u16) {
     match mouse.kind {
@@ -22,6 +24,51 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
             handle_scroll(app, 1, mouse.column, mouse.row, term_width, term_height);
         }
         MouseEventKind::Down(MouseButton::Left) => {
+            let double = LAST_LEFT.with(|last| {
+                let now = Instant::now();
+                let old = last.get();
+                last.set(Some((now, mouse.column, mouse.row)));
+                old.is_some_and(|(at, x, y)| {
+                    now.duration_since(at) <= Duration::from_millis(450)
+                        && y == mouse.row
+                        && x.abs_diff(mouse.column) <= 1
+                })
+            });
+            if double && app.input_mode == InputMode::Normal {
+                let rect =
+                    ratatui::layout::Rect::new(0, 1, term_width, term_height.saturating_sub(2));
+                let tab = app.active_tab();
+                let rects = tab.layout_root.compute_rects(rect);
+                let idx = tab.active_pane_idx;
+                if let Some((_, r)) = rects.iter().find(|(i, _)| *i == idx)
+                    && let Some((line, col)) = selection::get_char_coord_in_article_pane(
+                        &tab.panes[idx],
+                        *r,
+                        mouse.column,
+                        mouse.row,
+                    )
+                    && let crate::app::PaneContent::ArticleText { parsed_doc, .. } =
+                        &tab.panes[idx].content
+                    && let Some(row) = parsed_doc.lines.get(line)
+                {
+                    let text: String = row.spans.iter().map(|s| s.content.as_ref()).collect();
+                    if let Some(byte) = text.char_indices().nth(col).map(|(i, _)| i) {
+                        let a = text[..byte]
+                            .char_indices()
+                            .rev()
+                            .find(|(_, c)| !c.is_alphanumeric())
+                            .map_or(0, |(i, c)| i + c.len_utf8());
+                        let b = text[byte..]
+                            .char_indices()
+                            .find(|(_, c)| !c.is_alphanumeric())
+                            .map_or(text.len(), |(i, _)| byte + i);
+                        if let Some(word) = text.get(a..b).filter(|w| !w.is_empty()) {
+                            app.lookup_word_at(word, mouse.column, mouse.row);
+                            return;
+                        }
+                    }
+                }
+            }
             if !handle_scrollbar_down(app, mouse.column, mouse.row, term_width, term_height) {
                 let alt = mouse
                     .modifiers

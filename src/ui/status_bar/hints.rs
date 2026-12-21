@@ -26,6 +26,7 @@ pub fn get_mode_badge(app: &App) -> (&'static str, Color) {
             InputMode::Confirm => (" PROMPT ", theme::current().red),
             InputMode::Categories => (" CATEGORIES ", theme::current().teal),
             InputMode::DailyFeedModal => (" DAILY ", theme::current().teal),
+            InputMode::Dictionary => (" DEFINE ", theme::current().teal),
             InputMode::CommandPalette => (" COMMAND ", theme::current().yellow),
             InputMode::QrModal => (" QR CODE ", theme::current().pink),
             InputMode::ImageModal => (" IMAGE ", theme::current().pink),
@@ -150,6 +151,10 @@ pub fn get_center_spans(
                 )]
             }
         }
+        InputMode::Dictionary => vec![Span::styled(
+            "y copy URL · esc close",
+            Style::default().fg(theme::current().teal),
+        )],
         InputMode::CommandPalette => vec![Span::styled(
             "type to search · up/down navigate · enter run · esc close",
             Style::default()

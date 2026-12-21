@@ -10,6 +10,7 @@ pub mod stats;
 pub mod summary;
 pub mod talk;
 pub mod updates;
+pub mod wiktionary;
 mod worker;
 pub use worker::run_worker;
 
@@ -64,6 +65,11 @@ pub struct SearchResultItem {
 }
 
 pub enum NetworkCommand {
+    FetchDefinitions {
+        request_id: u64,
+        word: String,
+        timeout: u64,
+    },
     FetchAssociatedPage {
         request_id: u64,
         pane_id: usize,
@@ -147,6 +153,10 @@ pub enum BackgroundRequest {
 
 #[derive(Debug)]
 pub enum NetworkEvent {
+    DefinitionsResult {
+        request_id: u64,
+        result: Result<wiktionary::WordLookup, ApiError>,
+    },
     AssociatedPageResult {
         request_id: u64,
         pane_id: usize,

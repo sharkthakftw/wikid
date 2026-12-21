@@ -1,6 +1,7 @@
 pub mod categories;
 pub mod confirm;
 pub mod daily_feed;
+pub mod dictionary;
 pub mod help;
 pub mod image;
 pub mod lists;
@@ -43,6 +44,7 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent, term_width: u16, term_heig
         InputMode::DailyFeedModal => {
             daily_feed::handle_daily_feed_mode(app, key, term_width, term_height)
         }
+        InputMode::Dictionary => dictionary::handle_key(app, key),
         InputMode::CommandPalette => palette::handle_palette_mode(app, key),
         InputMode::QrModal => qr::handle_qr_mode(app, key),
         InputMode::ImageModal => image::handle_image_modal_mode(app, key),

@@ -1,4 +1,5 @@
 pub mod audio_ctrl;
+pub mod dictionary;
 pub mod events;
 pub mod feed_ctrl;
 mod halfblock_cache;
@@ -31,6 +32,7 @@ use crate::api::NetworkCommand;
 use std::sync::mpsc::Sender;
 
 pub struct ModalStateRegistry {
+    pub dictionary: Option<dictionary::DictionaryState>,
     pub search_modal: SearchModalState,
     pub onboarding: OnboardingModalState,
     pub lists_modal: ListsModalState,
@@ -157,6 +159,7 @@ impl App {
                 settings_modal: SettingsModalState::default(),
                 categories_modal: CategoriesModalState::default(),
                 daily_feed_modal: None,
+                dictionary: None,
                 command_palette: crate::app::types::CommandPaletteState::default(),
                 qr_modal: None,
                 image_modal: None,

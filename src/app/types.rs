@@ -33,6 +33,7 @@ pub enum InputMode {
     Settings,
     Categories,
     DailyFeedModal,
+    Dictionary,
     CommandPalette,
     QrModal,
     ImageModal,

@@ -8,6 +8,13 @@ use crate::parser::ArticleRenderOptions;
 impl App {
     pub fn handle_network_event(&mut self, ev: NetworkEvent) {
         match ev {
+            NetworkEvent::DefinitionsResult { request_id, result } => {
+                if let Some(state) = &mut self.modals.dictionary
+                    && state.request_id == request_id
+                {
+                    state.result = Some(result);
+                }
+            }
             NetworkEvent::AssociatedPageResult {
                 request_id,
                 pane_id,

@@ -43,6 +43,20 @@ pub fn handle_palette_mode(app: &mut App, key: KeyEvent) {
             }
         }
         KeyCode::Enter => {
+            let query = app
+                .modals
+                .command_palette
+                .query
+                .trim()
+                .trim_start_matches(':')
+                .trim();
+            if let Some(word) = query.strip_prefix("define ") {
+                let word = word.trim().to_string();
+                if !word.is_empty() {
+                    app.lookup_word(&word);
+                }
+                return;
+            }
             let filtered = crate::palette::filter_commands(&app.modals.command_palette.query);
             if let Some((cmd, _)) = filtered.get(app.modals.command_palette.selected_idx) {
                 let action = cmd.execute;
