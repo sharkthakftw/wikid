@@ -123,26 +123,6 @@ pub const PRESETS: &[ThemePreset] = &[
         },
     },
     ThemePreset {
-        name: "catppuccin-mocha",
-        palette: Palette {
-            bg: Color::Rgb(30, 30, 46),        // #1e1e2e
-            mid_bg: Color::Rgb(24, 24, 37),    // #181825
-            light_bg: Color::Rgb(49, 50, 68),  // #313244
-            dark_grey: Color::Rgb(69, 71, 90), // #45475a
-            grey: Color::Rgb(147, 153, 178),   // #9399b2
-            fg: Color::Rgb(205, 214, 244),     // #cdd6f4
-            beige: Color::Rgb(245, 224, 220),  // #f5e0dc
-            red: Color::Rgb(243, 139, 168),    // #f38ba8
-            pink: Color::Rgb(245, 194, 231),   // #f5c2e7
-            orange: Color::Rgb(250, 179, 135), // #fab387
-            yellow: Color::Rgb(249, 226, 175), // #f9e2af
-            lime: Color::Rgb(166, 227, 161),   // #a6e3a1
-            teal: Color::Rgb(148, 226, 213),   // #94e2d5
-            blue: Color::Rgb(137, 180, 250),   // #89b4fa
-            violet: Color::Rgb(203, 166, 247), // #cba6f7
-        },
-    },
-    ThemePreset {
         name: "nord",
         palette: Palette {
             bg: Color::Rgb(46, 52, 64),         // #2e3440
@@ -183,26 +163,6 @@ pub const PRESETS: &[ThemePreset] = &[
         },
     },
     ThemePreset {
-        name: "tokyo-night",
-        palette: Palette {
-            bg: Color::Rgb(26, 27, 38),        // #1a1b26
-            mid_bg: Color::Rgb(22, 22, 30),    // #16161e
-            light_bg: Color::Rgb(41, 46, 66),  // #292e42
-            dark_grey: Color::Rgb(59, 66, 97), // #3b4261
-            grey: Color::Rgb(115, 122, 162),   // #737aa2
-            fg: Color::Rgb(192, 202, 245),     // #c0caf5
-            beige: Color::Rgb(169, 177, 214),  // #a9b1d6
-            red: Color::Rgb(247, 118, 142),    // #f7768e
-            pink: Color::Rgb(187, 154, 247),   // #bb9af7
-            orange: Color::Rgb(255, 158, 100), // #ff9e64
-            yellow: Color::Rgb(224, 175, 104), // #e0af68
-            lime: Color::Rgb(158, 206, 106),   // #9ece6a
-            teal: Color::Rgb(115, 218, 202),   // #73daca
-            blue: Color::Rgb(122, 162, 247),   // #7aa2f7
-            violet: Color::Rgb(157, 124, 216), // #9d7cd8
-        },
-    },
-    ThemePreset {
         name: "catppuccin-frappe",
         palette: Palette {
             bg: Color::Rgb(48, 52, 70),         // #303446
@@ -240,6 +200,46 @@ pub const PRESETS: &[ThemePreset] = &[
             teal: Color::Rgb(139, 213, 202),    // #8bd5ca
             blue: Color::Rgb(138, 173, 244),    // #8aadf4
             violet: Color::Rgb(198, 160, 246),  // #c6a0f6
+        },
+    },
+    ThemePreset {
+        name: "catppuccin-mocha",
+        palette: Palette {
+            bg: Color::Rgb(30, 30, 46),        // #1e1e2e
+            mid_bg: Color::Rgb(24, 24, 37),    // #181825
+            light_bg: Color::Rgb(49, 50, 68),  // #313244
+            dark_grey: Color::Rgb(69, 71, 90), // #45475a
+            grey: Color::Rgb(147, 153, 178),   // #9399b2
+            fg: Color::Rgb(205, 214, 244),     // #cdd6f4
+            beige: Color::Rgb(245, 224, 220),  // #f5e0dc
+            red: Color::Rgb(243, 139, 168),    // #f38ba8
+            pink: Color::Rgb(245, 194, 231),   // #f5c2e7
+            orange: Color::Rgb(250, 179, 135), // #fab387
+            yellow: Color::Rgb(249, 226, 175), // #f9e2af
+            lime: Color::Rgb(166, 227, 161),   // #a6e3a1
+            teal: Color::Rgb(148, 226, 213),   // #94e2d5
+            blue: Color::Rgb(137, 180, 250),   // #89b4fa
+            violet: Color::Rgb(203, 166, 247), // #cba6f7
+        },
+    },
+    ThemePreset {
+        name: "tokyo-night",
+        palette: Palette {
+            bg: Color::Rgb(26, 27, 38),        // #1a1b26
+            mid_bg: Color::Rgb(22, 22, 30),    // #16161e
+            light_bg: Color::Rgb(41, 46, 66),  // #292e42
+            dark_grey: Color::Rgb(59, 66, 97), // #3b4261
+            grey: Color::Rgb(115, 122, 162),   // #737aa2
+            fg: Color::Rgb(192, 202, 245),     // #c0caf5
+            beige: Color::Rgb(169, 177, 214),  // #a9b1d6
+            red: Color::Rgb(247, 118, 142),    // #f7768e
+            pink: Color::Rgb(187, 154, 247),   // #bb9af7
+            orange: Color::Rgb(255, 158, 100), // #ff9e64
+            yellow: Color::Rgb(224, 175, 104), // #e0af68
+            lime: Color::Rgb(158, 206, 106),   // #9ece6a
+            teal: Color::Rgb(115, 218, 202),   // #73daca
+            blue: Color::Rgb(122, 162, 247),   // #7aa2f7
+            violet: Color::Rgb(157, 124, 216), // #9d7cd8
         },
     },
     ThemePreset {
