@@ -1,7 +1,7 @@
 use crate::config::HalfblockFilter;
 use ratatui::text::Line;
 use std::cell::Cell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -16,6 +16,7 @@ struct CachedImage {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct HalfblockCache {
     images: HashMap<String, CachedImage>,
+    failures: HashSet<(String, usize, usize, HalfblockFilter)>,
 }
 
 impl HalfblockCache {
@@ -37,7 +38,13 @@ impl HalfblockCache {
         Some(lines.as_slice())
     }
 
-    pub fn contains(&self, url: &str, cols: usize, rows: usize, filter: HalfblockFilter) -> bool {
+    pub fn has_result(&self, url: &str, cols: usize, rows: usize, filter: HalfblockFilter) -> bool {
+        if self
+            .failures
+            .contains(&(url.to_owned(), cols, rows, filter))
+        {
+            return true;
+        }
         self.images.get(url).is_some_and(|image| {
             image
                 .variants
@@ -54,6 +61,7 @@ impl HalfblockCache {
         filter: HalfblockFilter,
         lines: HalfblockLines,
     ) {
+        self.failures.remove(&(url.clone(), cols, rows, filter));
         if !self.images.contains_key(&url) && self.images.len() >= Self::MAX_URLS {
             let oldest = self
                 .images
@@ -80,7 +88,17 @@ impl HalfblockCache {
         }
     }
 
+    pub fn mark_failed(&mut self, url: String, cols: usize, rows: usize, filter: HalfblockFilter) {
+        self.failures.insert((url, cols, rows, filter));
+    }
+
+    pub fn clear_failures_for(&mut self, url: &str) {
+        self.failures
+            .retain(|(failed_url, _, _, _)| failed_url != url);
+    }
+
     pub fn clear(&mut self) {
+        self.failures.clear();
         self.images.clear();
     }
 }

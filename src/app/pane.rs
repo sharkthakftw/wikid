@@ -107,14 +107,14 @@ impl Pane {
         self.halfblock_cache.get(url, cols, rows, filter)
     }
 
-    pub fn contains_halfblock(
+    pub fn has_halfblock_result(
         &self,
         url: &str,
         cols: usize,
         rows: usize,
         filter: crate::config::HalfblockFilter,
     ) -> bool {
-        self.halfblock_cache.contains(url, cols, rows, filter)
+        self.halfblock_cache.has_result(url, cols, rows, filter)
     }
 
     pub fn insert_halfblock(

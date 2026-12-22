@@ -144,7 +144,7 @@ impl App {
                                 crate::graphics::cache::get_cached_image_path(&img_url)
                             {
                                 if resolved_proto.is_halfblocks() {
-                                    if !pane.contains_halfblock(&img_url, cols, rows, filter)
+                                    if !pane.has_halfblock_result(&img_url, cols, rows, filter)
                                         && pane.pending_image_decodes.insert((
                                             img_url.clone(),
                                             cols,

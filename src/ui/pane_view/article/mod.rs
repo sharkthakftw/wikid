@@ -65,7 +65,7 @@ pub fn render_article_pane(
                 let cols = img.width_cols;
                 let rows = img.height_lines;
                 let filter = app.user_data.config.reader.halfblock_filter;
-                if !pane.contains_halfblock(&img.url, cols, rows, filter)
+                if !pane.has_halfblock_result(&img.url, cols, rows, filter)
                     && let Some(path) = path
                     && pane
                         .pending_image_decodes

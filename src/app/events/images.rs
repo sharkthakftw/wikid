@@ -17,13 +17,14 @@ impl App {
         let mut to_decode = Vec::new();
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
+                pane.halfblock_cache.clear_failures_for(&url);
                 pane.loaded_images.insert(url.clone(), path.clone());
                 if resolved_proto.is_halfblocks()
                     && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
                 {
                     for img in &parsed_doc.images {
                         if img.url == url
-                            && !pane.contains_halfblock(
+                            && !pane.has_halfblock_result(
                                 &url,
                                 img.width_cols,
                                 img.height_lines,
@@ -92,8 +93,13 @@ impl App {
     ) {
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
-                pane.pending_image_decodes
-                    .remove(&(url.to_owned(), cols, rows, filter));
+                if pane
+                    .pending_image_decodes
+                    .remove(&(url.to_owned(), cols, rows, filter))
+                {
+                    pane.halfblock_cache
+                        .mark_failed(url.to_owned(), cols, rows, filter);
+                }
             }
         }
     }
