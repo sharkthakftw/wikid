@@ -166,7 +166,8 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
             f.render_widget(p, canvas_rect);
         }
     } else {
-        if !modal.requested && !modal.failed {
+        let images_enabled = app.user_data.config.reader.show_images;
+        if images_enabled && !modal.requested && !modal.failed {
             app.send_fetch_image(modal.url.clone());
             if let Some(state) = &mut app.modals.image_modal {
                 state.requested = true;
@@ -177,6 +178,8 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
             Line::from(vec![Span::styled(
                 if modal.failed {
                     "image unavailable; reopen to retry"
+                } else if !images_enabled && !modal.requested {
+                    "image loading disabled in settings"
                 } else {
                     "loading image..."
                 },
