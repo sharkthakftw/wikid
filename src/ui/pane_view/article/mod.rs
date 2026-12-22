@@ -3,12 +3,16 @@ use super::scrollbar::render_scroll_indicator;
 use crate::app::App;
 use crate::theme;
 use crate::ui::modals::render_toc_modal;
-use highlighting::{apply_span_highlights, char_to_byte_offset};
+mod geometry;
+mod hit_test;
+mod images;
+mod lines;
+pub use geometry::{VisibleImageBounds, calculate_visible_image_bounds};
+pub use hit_test::{get_image_at_coord, get_link_at_coord};
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Modifier, Style, Stylize},
-    text::{Line, Span},
+    style::Modifier,
     widgets::{Block, Paragraph},
 };
 
@@ -52,257 +56,21 @@ pub fn render_article_pane(
         })
         .collect();
 
-    let resolved_proto =
-        crate::graphics::resolve_protocol(app.user_data.config.reader.image_protocol);
-    if resolved_proto.is_halfblocks() && !image_range.is_empty() {
-        let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
-        if let crate::app::PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
-            let mut to_request = Vec::new();
-            for (img, path) in parsed_doc.images[image_range.clone()]
-                .iter()
-                .zip(&image_paths)
-            {
-                let cols = img.width_cols;
-                let rows = img.height_lines;
-                let filter = app.user_data.config.reader.halfblock_filter;
-                if !pane.has_halfblock_result(&img.url, cols, rows, filter)
-                    && let Some(path) = path
-                    && pane
-                        .pending_image_decodes
-                        .insert((img.url.clone(), cols, rows, filter))
-                {
-                    to_request.push((img.url.clone(), path.clone(), cols, rows));
-                }
-            }
-            for (url, path, cols, rows) in to_request {
-                app.send_decode_halfblock_image(url, path, cols, rows);
-            }
-        }
-    }
+    images::schedule_decodes(app, tab_idx, pane_idx, image_range.clone(), &image_paths);
 
     let pane = &app.workspace.tabs[tab_idx].panes[pane_idx];
     let crate::app::PaneContent::ArticleText { parsed_doc, .. } = &pane.content else {
         return;
     };
 
-    let (has_underline, first_link_idx) = if app.user_data.config.reader.underline_links {
-        let first_idx = parsed_doc.first_link_ending_at_or_after(view_start);
-        let has = parsed_doc.links[first_idx..]
-            .iter()
-            .take_while(|link| {
-                link.span_indices
-                    .first()
-                    .is_some_and(|&(first_line, _)| first_line < view_end)
-            })
-            .any(|link| {
-                !link.is_citation()
-                    && link
-                        .span_indices
-                        .last()
-                        .is_some_and(|&(last_line, _)| last_line >= view_start)
-            });
-        (has, first_idx)
-    } else {
-        (false, 0)
-    };
-
-    let selected_link = pane
-        .selected_link_idx
-        .and_then(|idx| parsed_doc.links.get(idx));
-
-    let matches = &pane.search.matches;
-    let mut match_ptr = if matches.is_empty() || pane.search.query.trim().is_empty() {
-        matches.len()
-    } else {
-        matches.partition_point(|m| m.line_idx < view_start)
-    };
-    let has_search_matches = matches
-        .get(match_ptr)
-        .is_some_and(|m| m.line_idx < view_end);
-
-    let mut rendered_lines: Vec<Line<'_>> = Vec::with_capacity(view_len);
-
-    let mut link_ptr = first_link_idx;
-    let selected_match = pane
-        .search
-        .selected_match_idx
-        .and_then(|idx| matches.get(idx));
-
+    let mut rendered_lines = lines::build_lines(
+        app,
+        pane,
+        view_start..view_end,
+        image_range.clone(),
+        &image_paths,
+    );
     let visible_images = &parsed_doc.images[image_range];
-    let mut remaining_images = visible_images.iter().zip(&image_paths).peekable();
-    for (local_idx, orig_line) in parsed_doc.lines[view_start..view_end].iter().enumerate() {
-        let line_idx = view_start + local_idx;
-
-        let mut image_override = None;
-        while let Some(&(img, path)) = remaining_images.peek() {
-            if line_idx < img.line_idx {
-                break;
-            }
-            if line_idx >= img.line_idx + img.height_lines {
-                remaining_images.next();
-                continue;
-            }
-            if resolved_proto.is_halfblocks() {
-                let rel_row = line_idx - img.line_idx;
-                let cols = img.width_cols;
-                let rows = img.height_lines;
-                if let Some(hb_lines) = pane.get_halfblock(
-                    &img.url,
-                    cols,
-                    rows,
-                    app.user_data.config.reader.halfblock_filter,
-                ) && let Some(hb_line) = hb_lines.get(rel_row)
-                {
-                    image_override = Some(hb_line.clone());
-                }
-            } else if resolved_proto.is_kitty() && path.is_some() {
-                image_override = Some(Line::from(""));
-            }
-            break;
-        }
-
-        if let Some(line) = image_override {
-            rendered_lines.push(line);
-            continue;
-        }
-
-        let needs_underline = has_underline && link_ptr < parsed_doc.links.len();
-        let needs_selected_link = selected_link
-            .is_some_and(|l| l.span_indices.iter().any(|(l_idx, _)| *l_idx == line_idx));
-        let needs_search = has_search_matches
-            && matches
-                .get(match_ptr)
-                .is_some_and(|m| m.line_idx == line_idx);
-        let needs_selection = pane
-            .selection
-            .text_selection
-            .as_ref()
-            .is_some_and(|s| s.contains_line(line_idx));
-
-        if !needs_underline && !needs_selected_link && !needs_search && !needs_selection {
-            let mut line = Line::from(
-                orig_line
-                    .spans
-                    .iter()
-                    .map(|span| Span::styled(span.content.as_ref(), span.style))
-                    .collect::<Vec<_>>(),
-            );
-            line.alignment = orig_line.alignment;
-            rendered_lines.push(line);
-            continue;
-        }
-
-        let mut spans: Vec<Span<'_>> = orig_line
-            .spans
-            .iter()
-            .map(|s| Span::styled(s.content.as_ref(), s.style))
-            .collect();
-
-        if has_underline {
-            let mut curr_ptr = link_ptr;
-            while curr_ptr < parsed_doc.links.len() {
-                let link = &parsed_doc.links[curr_ptr];
-                let Some(&(first_line, _)) = link.span_indices.first() else {
-                    curr_ptr += 1;
-                    continue;
-                };
-                let last_line = link
-                    .span_indices
-                    .last()
-                    .map(|&(l, _)| l)
-                    .unwrap_or(first_line);
-                if first_line > line_idx {
-                    break;
-                }
-                if last_line < line_idx {
-                    curr_ptr += 1;
-                    link_ptr = curr_ptr;
-                    continue;
-                }
-                if !link.is_citation() {
-                    for &(l_idx, span_idx) in &link.span_indices {
-                        if l_idx == line_idx
-                            && let Some(span) = spans.get_mut(span_idx)
-                        {
-                            span.style = span.style.add_modifier(Modifier::UNDERLINED);
-                        }
-                    }
-                }
-                if last_line == line_idx {
-                    curr_ptr += 1;
-                    link_ptr = curr_ptr;
-                } else {
-                    curr_ptr += 1;
-                }
-            }
-        }
-
-        if let Some(link) = selected_link {
-            for &(l_idx, span_idx) in &link.span_indices {
-                if l_idx == line_idx
-                    && let Some(span) = spans.get_mut(span_idx)
-                {
-                    span.style = Style::default()
-                        .fg(theme::current().violet)
-                        .bold()
-                        .add_modifier(Modifier::UNDERLINED);
-                }
-            }
-        }
-
-        if has_search_matches {
-            let mut line_matches = Vec::new();
-            while let Some(m) = matches.get(match_ptr)
-                && m.line_idx == line_idx
-            {
-                let is_active = selected_match.is_some_and(|sm| {
-                    sm.line_idx == m.line_idx && sm.start_byte_offset == m.start_byte_offset
-                });
-                let bg_color = if is_active {
-                    theme::current().yellow
-                } else {
-                    theme::current().beige
-                };
-                let match_style = Style::default().bg(bg_color).fg(theme::current().bg).bold();
-                line_matches.push((m.start_byte_offset, m.end_byte_offset, match_style));
-                match_ptr += 1;
-            }
-
-            if !line_matches.is_empty() {
-                spans = apply_span_highlights(&spans, &line_matches);
-            }
-        }
-
-        if let Some(selection) = &pane.selection.text_selection
-            && selection.contains_line(line_idx)
-        {
-            let (start, end) = selection.normalized();
-            let line_len: usize = spans.iter().map(|s| s.content.chars().count()).sum();
-            let from = if line_idx == start.0 {
-                start.1.min(line_len)
-            } else {
-                0
-            };
-            let to = if line_idx == end.0 {
-                end.1.min(line_len)
-            } else {
-                line_len
-            };
-            if from < to {
-                let byte_from = char_to_byte_offset(&spans, from);
-                let byte_to = char_to_byte_offset(&spans, to);
-                let sel_style = Style::default()
-                    .bg(theme::current().pink)
-                    .fg(theme::current().bg)
-                    .bold();
-                spans = apply_span_highlights(&spans, &[(byte_from, byte_to, sel_style)]);
-            }
-        }
-
-        let mut line = Line::from(spans);
-        line.alignment = orig_line.alignment;
-        rendered_lines.push(line);
-    }
 
     if super::should_dim_pane(app, tab_idx, is_active) {
         for line in &mut rendered_lines {
@@ -341,42 +109,15 @@ pub fn render_article_pane(
         }
     }
 
-    for (img, img_path) in visible_images.iter().zip(image_paths) {
-        if let Some(path) = img_path {
-            if resolved_proto.is_kitty()
-                && let Some(bounds) = calculate_visible_image_bounds(
-                    img.line_idx,
-                    img.height_lines,
-                    img.width_cols,
-                    view_start,
-                    inner_rect,
-                )
-            {
-                let overlaps_peek = app.modals.link_peek.as_ref().is_some_and(|peek| {
-                    let peek_area = crate::ui::modals::compute_link_peek_area(peek, f.size());
-                    !(bounds.screen_x >= peek_area.x + peek_area.width
-                        || bounds.screen_x + bounds.visible_cols <= peek_area.x
-                        || bounds.screen_y >= peek_area.y + peek_area.height
-                        || bounds.screen_y + bounds.visible_rows <= peek_area.y)
-                });
-                if !overlaps_peek {
-                    app.graphics
-                        .pending_image_renders
-                        .push(crate::app::ImageRenderTask {
-                            path,
-                            screen_x: bounds.screen_x,
-                            screen_y: bounds.screen_y,
-                            cols: bounds.visible_cols,
-                            rows: bounds.visible_rows,
-                            crop_top_lines: bounds.top_clipped,
-                            crop_bot_lines: bounds.bot_clipped,
-                        });
-                }
-            }
-        } else {
-            app.send_fetch_image(img.url.clone());
-        }
-    }
+    let image_tasks = images::render_tasks(
+        app,
+        visible_images,
+        &image_paths,
+        view_start,
+        inner_rect,
+        f.size(),
+    );
+    app.graphics.pending_image_renders.extend(image_tasks);
 
     render_scroll_indicator(
         f,
@@ -400,146 +141,5 @@ pub fn render_article_pane(
             app.user_data.config.ui.rounded_borders,
             app.user_data.config.ui.icons,
         );
-    }
-}
-
-pub fn get_link_at_coord(
-    parsed_doc: &crate::parser::ParsedDocument,
-    scroll_offset: usize,
-    pane_rect: Rect,
-    col: u16,
-    row: u16,
-) -> Option<usize> {
-    if pane_rect.width < 3 || pane_rect.height < 3 {
-        return None;
-    }
-    let inner_x = pane_rect.x + 1;
-    let inner_y = pane_rect.y + 1;
-    let inner_w = pane_rect.width.saturating_sub(2);
-    let inner_h = pane_rect.height.saturating_sub(2);
-
-    if col < inner_x || col >= inner_x + inner_w || row < inner_y || row >= inner_y + inner_h {
-        return None;
-    }
-
-    let row_in_pane = (row - inner_y) as usize;
-    let line_idx = scroll_offset + row_in_pane;
-    let line = parsed_doc.lines.get(line_idx)?;
-
-    let target_x = (col - inner_x) as usize;
-    let mut cur_x = 0;
-    let mut target_span_idx = None;
-
-    for (span_idx, span) in line.spans.iter().enumerate() {
-        let span_w = unicode_width::UnicodeWidthStr::width(span.content.as_ref());
-        if target_x >= cur_x && target_x < cur_x + span_w {
-            target_span_idx = Some(span_idx);
-            break;
-        }
-        cur_x += span_w;
-    }
-
-    let span_idx = target_span_idx?;
-    let target = (line_idx, span_idx);
-
-    let upper = parsed_doc.links.partition_point(|link| {
-        link.span_indices
-            .first()
-            .is_some_and(|&first| first <= target)
-    });
-
-    for (rev_offset, link) in parsed_doc.links[..upper].iter().rev().enumerate() {
-        if link.span_indices.contains(&target) {
-            return Some(upper - 1 - rev_offset);
-        }
-    }
-
-    None
-}
-
-pub fn get_image_at_coord(
-    parsed_doc: &crate::parser::ParsedDocument,
-    scroll_offset: usize,
-    pane_rect: Rect,
-    col: u16,
-    row: u16,
-) -> Option<crate::parser::ImageBlock> {
-    if pane_rect.width < 3 || pane_rect.height < 3 {
-        return None;
-    }
-    let inner_x = pane_rect.x + 1;
-    let inner_y = pane_rect.y + 1;
-    let inner_w = pane_rect.width.saturating_sub(2);
-    let inner_h = pane_rect.height.saturating_sub(2);
-
-    if col < inner_x || col >= inner_x + inner_w || row < inner_y || row >= inner_y + inner_h {
-        return None;
-    }
-
-    let row_in_pane = (row - inner_y) as usize;
-    let line_idx = scroll_offset + row_in_pane;
-
-    parsed_doc
-        .images
-        .iter()
-        .find(|img| line_idx >= img.line_idx && line_idx < img.line_idx + img.height_lines)
-        .cloned()
-}
-
-pub struct VisibleImageBounds {
-    pub screen_x: u16,
-    pub screen_y: u16,
-    pub visible_cols: u16,
-    pub visible_rows: u16,
-    pub top_clipped: u16,
-    pub bot_clipped: u16,
-}
-
-pub fn calculate_visible_image_bounds(
-    img_top: usize,
-    img_height: usize,
-    img_width: usize,
-    view_start: usize,
-    inner_rect: Rect,
-) -> Option<VisibleImageBounds> {
-    let (screen_y, visible_rows, top_clipped, bot_clipped) = if img_top < view_start {
-        let top_clipped = view_start - img_top;
-        let rows = img_height.saturating_sub(top_clipped);
-        let visible = (rows as u16).min(inner_rect.height);
-        let bot_clipped = rows.saturating_sub(visible as usize);
-        (
-            inner_rect.y,
-            visible,
-            top_clipped as u16,
-            bot_clipped as u16,
-        )
-    } else {
-        let rel_line = img_top - view_start;
-        let max_rows = inner_rect.height.saturating_sub(rel_line as u16);
-        let visible = (img_height as u16).min(max_rows);
-        let bot_clipped = img_height.saturating_sub(visible as usize);
-        (
-            inner_rect.y + (rel_line as u16),
-            visible,
-            0,
-            bot_clipped as u16,
-        )
-    };
-
-    let visible_cols = (img_width as u16).min(inner_rect.width);
-    let left_pad = inner_rect.width.saturating_sub(img_width as u16) / 2;
-    let screen_x = inner_rect.x + left_pad;
-
-    if visible_rows > 0 && visible_cols > 0 {
-        Some(VisibleImageBounds {
-            screen_x,
-            screen_y,
-            visible_cols,
-            visible_rows,
-            top_clipped,
-            bot_clipped,
-        })
-    } else {
-        None
     }
 }
