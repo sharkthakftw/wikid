@@ -42,8 +42,11 @@ impl App {
         });
     }
 
-    pub fn send_fetch_feed_batch(&self) {
+    pub fn send_fetch_feed_batch(&mut self) {
+        let request_id = self.next_request_id();
+        self.user_data.feed.pending_request_id = Some(request_id);
         self.network.send(NetworkCommand::FetchFeedBatch {
+            request_id,
             timeout: self.user_data.config.network.timeout,
         });
     }

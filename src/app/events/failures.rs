@@ -4,7 +4,13 @@ use crate::app::App;
 impl App {
     pub(super) fn handle_background_failure(&mut self, request: BackgroundRequest, error: String) {
         match request {
-            BackgroundRequest::FeedBatch => self.user_data.feed.is_fetching = false,
+            BackgroundRequest::FeedBatch(request_id) => {
+                if self.user_data.feed.pending_request_id != Some(request_id) {
+                    return;
+                }
+                self.user_data.feed.pending_request_id = None;
+                self.user_data.feed.is_fetching = false;
+            }
             BackgroundRequest::DailyFeed => {
                 self.daily_feed_fetching = false;
                 self.daily_feed_error = Some(error.clone());

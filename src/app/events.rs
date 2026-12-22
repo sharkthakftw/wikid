@@ -205,7 +205,11 @@ impl App {
                     pane.content = PaneContent::Error(error.to_string());
                 }
             }
-            NetworkEvent::FeedBatchLoaded { items } => {
+            NetworkEvent::FeedBatchLoaded { request_id, items } => {
+                if self.user_data.feed.pending_request_id != Some(request_id) {
+                    return;
+                }
+                self.user_data.feed.pending_request_id = None;
                 self.user_data.feed.is_fetching = false;
                 let read_titles: std::collections::HashSet<String> = self
                     .user_data

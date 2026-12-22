@@ -11,6 +11,7 @@ pub struct FeedState {
     pub active_idx: usize,
     pub profile: FeedProfile,
     pub is_fetching: bool,
+    pub pending_request_id: Option<u64>,
 }
 
 impl Default for FeedState {
@@ -21,6 +22,7 @@ impl Default for FeedState {
             active_idx: 0,
             profile: FeedProfile::load(),
             is_fetching: false,
+            pending_request_id: None,
         }
     }
 }
@@ -40,6 +42,7 @@ impl FeedState {
         self.items.clear();
         self.active_idx = 0;
         self.is_fetching = false;
+        self.pending_request_id = None;
     }
 
     pub fn add_item(&mut self, item: FeedItem) {

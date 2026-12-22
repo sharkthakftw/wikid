@@ -99,6 +99,7 @@ pub enum NetworkCommand {
         cache_lifetime: u64,
     },
     FetchFeedBatch {
+        request_id: u64,
         timeout: u64,
     },
     FetchDailyFeed {
@@ -142,7 +143,7 @@ pub enum NetworkCommand {
 
 #[derive(Debug)]
 pub enum BackgroundRequest {
-    FeedBatch,
+    FeedBatch(u64),
     DailyFeed,
     Stats,
     Image(String),
@@ -179,6 +180,7 @@ pub enum NetworkEvent {
         content: String,
     },
     FeedBatchLoaded {
+        request_id: u64,
         items: Vec<FeedItem>,
     },
     DailyFeedLoaded(Box<DailyFeed>),

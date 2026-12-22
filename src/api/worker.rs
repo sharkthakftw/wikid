@@ -232,13 +232,16 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
                 });
             }
         },
-        NetworkCommand::FetchFeedBatch { timeout } => {
+        NetworkCommand::FetchFeedBatch {
+            request_id,
+            timeout,
+        } => {
             if let Some(items) = report_background_result(
                 feed::fetch_feed_batch(agent, timeout),
-                BackgroundRequest::FeedBatch,
+                BackgroundRequest::FeedBatch(request_id),
                 ev_tx,
             ) {
-                let _ = ev_tx.send(NetworkEvent::FeedBatchLoaded { items });
+                let _ = ev_tx.send(NetworkEvent::FeedBatchLoaded { request_id, items });
             }
         }
         NetworkCommand::FetchDailyFeed {
