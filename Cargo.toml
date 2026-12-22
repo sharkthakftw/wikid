@@ -1,6 +1,6 @@
 [package]
 name = "wikid"
-version = "4.1.0"
+version = "4.1.1"
 edition = "2024"
 authors = ["sharkthakftw"]
 description = "feature-rich terminal wikipedia client"
