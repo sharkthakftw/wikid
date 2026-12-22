@@ -168,9 +168,11 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
     } else {
         let images_enabled = app.user_data.config.reader.show_images;
         if images_enabled && !modal.requested && !modal.failed {
-            app.send_fetch_image(modal.url.clone());
+            let request_id = app.next_request_id();
+            app.send_fetch_image_request(modal.url.clone(), Some(request_id));
             if let Some(state) = &mut app.modals.image_modal {
                 state.requested = true;
+                state.request_id = Some(request_id);
             }
         }
         let loading_lines = vec![

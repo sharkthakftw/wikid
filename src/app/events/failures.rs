@@ -28,7 +28,15 @@ impl App {
                     .fetching_categories
                     .remove(&category);
             }
-            BackgroundRequest::Summary(title) => {
+            BackgroundRequest::Summary(title, request_id) => {
+                if !self
+                    .modals
+                    .link_peek
+                    .as_ref()
+                    .is_some_and(|peek| peek.request_id == Some(request_id))
+                {
+                    return;
+                }
                 if let Some(peek) = &mut self.modals.link_peek
                     && crate::app::types::normalize_summary_title(&peek.title)
                         .eq_ignore_ascii_case(&crate::app::types::normalize_summary_title(&title))
@@ -37,9 +45,20 @@ impl App {
                     peek.extract = Some("summary unavailable; reopen to retry".to_string());
                 }
             }
-            BackgroundRequest::Image(url) => {
+            BackgroundRequest::Image(url, request_id) => {
+                if request_id.is_some()
+                    && !self
+                        .modals
+                        .image_modal
+                        .as_ref()
+                        .is_some_and(|modal| modal.request_id == request_id)
+                {
+                    return;
+                }
                 if let Some(modal) = &mut self.modals.image_modal
                     && modal.url == url
+                    && request_id.is_some()
+                    && modal.request_id == request_id
                 {
                     modal.failed = true;
                 }

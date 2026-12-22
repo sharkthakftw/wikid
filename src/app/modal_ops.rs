@@ -65,6 +65,7 @@ impl App {
         path: Option<std::path::PathBuf>,
     ) {
         self.modals.image_modal = Some(crate::app::types::ImageModalState {
+            request_id: None,
             preview_cache: Default::default(),
             requested: false,
             failed: false,
@@ -159,6 +160,7 @@ impl App {
                 format!("Citation {}", raw_target.trim())
             };
             self.modals.link_peek = Some(crate::app::types::LinkPeekState {
+                request_id: None,
                 title: display_title,
                 raw_target,
                 description: None,
@@ -184,6 +186,7 @@ impl App {
         let clean_title = crate::app::types::normalize_summary_title(&title);
         if let Some((desc, extract)) = self.user_data.summary_cache.get(&clean_title) {
             self.modals.link_peek = Some(crate::app::types::LinkPeekState {
+                request_id: None,
                 title: clean_title,
                 raw_target,
                 description: desc.clone(),
@@ -194,6 +197,7 @@ impl App {
             });
         } else {
             self.modals.link_peek = Some(crate::app::types::LinkPeekState {
+                request_id: None,
                 title: clean_title.clone(),
                 raw_target,
                 description: None,

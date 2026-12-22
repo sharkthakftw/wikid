@@ -2,9 +2,15 @@ use super::App;
 use crate::app::PaneContent;
 
 impl App {
-    pub(super) fn handle_image_loaded(&mut self, url: String, path: std::path::PathBuf) {
+    pub(super) fn handle_image_loaded(
+        &mut self,
+        url: String,
+        path: std::path::PathBuf,
+        request_id: Option<u64>,
+    ) {
         if let Some(modal) = &mut self.modals.image_modal
             && modal.url == url
+            && modal.request_id == request_id
         {
             modal.preview_cache = Default::default();
         }

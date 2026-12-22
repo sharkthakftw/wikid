@@ -113,6 +113,7 @@ pub enum NetworkCommand {
         timeout: u64,
     },
     FetchImage {
+        request_id: Option<u64>,
         url: String,
         timeout: u64,
     },
@@ -136,6 +137,7 @@ pub enum NetworkCommand {
         timeout: u64,
     },
     FetchSummary {
+        request_id: u64,
         title: String,
         timeout: u64,
     },
@@ -146,10 +148,10 @@ pub enum BackgroundRequest {
     FeedBatch(u64),
     DailyFeed,
     Stats,
-    Image(String),
+    Image(String, Option<u64>),
     Category(String),
     ShortenUrl,
-    Summary(String),
+    Summary(String, u64),
 }
 
 #[derive(Debug)]
@@ -189,6 +191,7 @@ pub enum NetworkEvent {
         latest_tag: Result<String, String>,
     },
     ImageLoaded {
+        request_id: Option<u64>,
         url: String,
         path: std::path::PathBuf,
     },
@@ -214,6 +217,7 @@ pub enum NetworkEvent {
         short_url: String,
     },
     SummaryLoaded {
+        request_id: u64,
         title: String,
         description: Option<String>,
         extract: Option<String>,

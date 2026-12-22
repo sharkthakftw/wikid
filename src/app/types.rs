@@ -50,6 +50,7 @@ pub(crate) fn normalize_summary_title(title: &str) -> String {
 
 #[derive(Clone, Debug)]
 pub struct LinkPeekState {
+    pub request_id: Option<u64>,
     pub title: String,
     pub raw_target: String,
     pub description: Option<String>,
@@ -61,6 +62,7 @@ pub struct LinkPeekState {
 
 #[derive(Clone, Debug)]
 pub struct ImageModalState {
+    pub request_id: Option<u64>,
     pub(crate) preview_cache: crate::ui::modals::image::cache::ImagePreviewCache,
     pub requested: bool,
     pub failed: bool,

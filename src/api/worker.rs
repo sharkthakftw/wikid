@@ -269,13 +269,21 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             let res = updates::check_latest_release(agent, timeout).map_err(|e| e.to_string());
             let _ = ev_tx.send(NetworkEvent::UpdateCheckResult { latest_tag: res });
         }
-        NetworkCommand::FetchImage { url, timeout } => {
+        NetworkCommand::FetchImage {
+            url,
+            timeout,
+            request_id,
+        } => {
             if let Some(path) = report_background_result(
                 images::fetch_and_cache_image(agent, &url, timeout),
-                BackgroundRequest::Image(url.clone()),
+                BackgroundRequest::Image(url.clone(), request_id),
                 ev_tx,
             ) {
-                let _ = ev_tx.send(NetworkEvent::ImageLoaded { url, path });
+                let _ = ev_tx.send(NetworkEvent::ImageLoaded {
+                    url,
+                    path,
+                    request_id,
+                });
             }
         }
         NetworkCommand::FetchCategoryMembers {
@@ -303,13 +311,18 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
                 });
             }
         }
-        NetworkCommand::FetchSummary { title, timeout } => {
+        NetworkCommand::FetchSummary {
+            title,
+            timeout,
+            request_id,
+        } => {
             if let Some((res_title, description, extract)) = report_background_result(
                 summary::fetch_summary(agent, &title, timeout),
-                BackgroundRequest::Summary(title.clone()),
+                BackgroundRequest::Summary(title.clone(), request_id),
                 ev_tx,
             ) {
                 let _ = ev_tx.send(NetworkEvent::SummaryLoaded {
+                    request_id,
                     title: res_title,
                     description,
                     extract,

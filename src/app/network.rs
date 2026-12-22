@@ -79,8 +79,13 @@ impl App {
     }
 
     pub fn send_fetch_image(&self, url: String) {
+        self.send_fetch_image_request(url, None);
+    }
+
+    pub fn send_fetch_image_request(&self, url: String, request_id: Option<u64>) {
         if self.user_data.config.reader.show_images {
             self.network.send(NetworkCommand::FetchImage {
+                request_id,
                 url,
                 timeout: self.user_data.config.network.timeout,
             });

@@ -288,8 +288,13 @@ impl App {
         self.set_status_message(format!("inline images {}", status));
     }
 
-    pub fn send_fetch_summary(&self, title: String) {
+    pub fn send_fetch_summary(&mut self, title: String) {
+        let request_id = self.next_request_id();
+        if let Some(peek) = &mut self.modals.link_peek {
+            peek.request_id = Some(request_id);
+        }
         self.network.send(crate::api::NetworkCommand::FetchSummary {
+            request_id,
             title,
             timeout: self.user_data.config.network.timeout,
         });

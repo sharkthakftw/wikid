@@ -174,8 +174,12 @@ impl App {
                     }
                 }
             }
-            NetworkEvent::ImageLoaded { url, path } => {
-                self.handle_image_loaded(url, path);
+            NetworkEvent::ImageLoaded {
+                url,
+                path,
+                request_id,
+            } => {
+                self.handle_image_loaded(url, path, request_id);
             }
             NetworkEvent::HalfblockImageDecoded {
                 url,
@@ -321,6 +325,7 @@ impl App {
                 }
             }
             NetworkEvent::SummaryLoaded {
+                request_id,
                 title,
                 description,
                 extract,
@@ -329,7 +334,9 @@ impl App {
                 self.user_data
                     .summary_cache
                     .insert(clean_title.clone(), (description.clone(), extract.clone()));
-                if let Some(peek) = &mut self.modals.link_peek {
+                if let Some(peek) = &mut self.modals.link_peek
+                    && peek.request_id == Some(request_id)
+                {
                     let peek_clean = crate::app::types::normalize_summary_title(&peek.title);
                     if peek_clean.eq_ignore_ascii_case(&clean_title)
                         || peek.title.eq_ignore_ascii_case(&title)
