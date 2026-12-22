@@ -12,6 +12,8 @@ pub mod navigation;
 pub mod network;
 pub mod pane;
 pub mod recent;
+mod request;
+pub use request::RequestState;
 pub mod search;
 pub mod settings;
 pub mod status;
@@ -86,8 +88,7 @@ pub struct App {
     pub wiki_stats: crate::api::WikiStatistics,
     pub daily_feed: Option<crate::api::DailyFeed>,
     pub pending_open_tfa: std::collections::HashMap<usize, u64>,
-    pub daily_feed_error: Option<String>,
-    pub daily_feed_fetching: bool,
+    pub daily_feed_request: RequestState,
     pub launch_quote_idx: usize,
     pub audio_player: crate::audio::AudioPlayer,
     pub graphics: GraphicsState,
@@ -132,8 +133,7 @@ impl App {
             wiki_stats: crate::api::WikiStatistics::default(),
             daily_feed: cached_feed,
             pending_open_tfa: std::collections::HashMap::new(),
-            daily_feed_error: None,
-            daily_feed_fetching: false,
+            daily_feed_request: RequestState::Idle,
             launch_quote_idx: quote_idx,
             audio_player: crate::audio::AudioPlayer::new(),
             graphics: GraphicsState::default(),

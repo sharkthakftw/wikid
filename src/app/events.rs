@@ -244,8 +244,7 @@ impl App {
                 }
             }
             NetworkEvent::DailyFeedLoaded(feed) => {
-                self.daily_feed_fetching = false;
-                self.daily_feed_error = None;
+                self.daily_feed_request = crate::app::RequestState::Complete(());
                 self.daily_feed = Some(*feed);
                 if let Some(modal) = &mut self.modals.daily_feed_modal {
                     modal.cache.get_mut().invalidate_feed_data();

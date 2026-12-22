@@ -63,7 +63,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
         for _ in 0..vertical_offset {
             lines.push(Line::from(""));
         }
-        let spinner = if app.daily_feed_error.is_some() {
+        let spinner = if app.daily_feed_request.is_failed() {
             ""
         } else {
             crate::ui::current_spinner_frame()
@@ -74,7 +74,7 @@ pub fn render_daily_feed_modal(f: &mut Frame, app: &App, size: Rect) {
                 Style::default().fg(theme::current().blue).bold(),
             ),
             Span::styled(
-                if app.daily_feed_error.is_some() {
+                if app.daily_feed_request.is_failed() {
                     "daily feed unavailable; reopen to retry"
                 } else {
                     "fetching daily feed from Wikipedia..."

@@ -242,7 +242,7 @@ fn run_app(
 
         let has_loading = app.user_data.feed.is_fetching
             || app.audio_player.is_playing()
-            || (app.modals.daily_feed_modal.is_some() && app.daily_feed_fetching)
+            || (app.modals.daily_feed_modal.is_some() && app.daily_feed_request.is_pending())
             || app
                 .workspace
                 .tabs

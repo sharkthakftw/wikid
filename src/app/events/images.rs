@@ -10,9 +10,12 @@ impl App {
     ) {
         if let Some(modal) = &mut self.modals.image_modal
             && modal.url == url
-            && modal.request_id == request_id
+            && modal.request.id() == request_id
         {
             modal.preview_cache = Default::default();
+            if let Some(id) = request_id {
+                modal.request = crate::app::RequestState::Complete(id);
+            }
         }
         let resolved_proto =
             crate::graphics::resolve_protocol(self.user_data.config.reader.image_protocol);

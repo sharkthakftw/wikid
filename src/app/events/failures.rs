@@ -12,8 +12,10 @@ impl App {
                 self.user_data.feed.is_fetching = false;
             }
             BackgroundRequest::DailyFeed => {
-                self.daily_feed_fetching = false;
-                self.daily_feed_error = Some(error.clone());
+                self.daily_feed_request = crate::app::RequestState::Failed {
+                    id: (),
+                    error: error.clone(),
+                };
                 for (pane_id, request_id) in std::mem::take(&mut self.pending_open_tfa) {
                     if let Some(pane) = self.find_pane_mut(pane_id)
                         && pane.current_request_id == request_id
@@ -51,16 +53,21 @@ impl App {
                         .modals
                         .image_modal
                         .as_ref()
-                        .is_some_and(|modal| modal.request_id == request_id)
+                        .is_some_and(|modal| modal.request.id() == request_id)
                 {
                     return;
                 }
                 if let Some(modal) = &mut self.modals.image_modal
                     && modal.url == url
                     && request_id.is_some()
-                    && modal.request_id == request_id
+                    && modal.request.id() == request_id
                 {
-                    modal.failed = true;
+                    if let Some(id) = request_id {
+                        modal.request = crate::app::RequestState::Failed {
+                            id,
+                            error: error.clone(),
+                        };
+                    }
                 }
             }
             BackgroundRequest::Stats | BackgroundRequest::ShortenUrl => {}

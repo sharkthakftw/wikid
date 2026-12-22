@@ -167,20 +167,19 @@ pub fn render_image_modal(f: &mut Frame, app: &mut App, size: Rect) {
         }
     } else {
         let images_enabled = app.user_data.config.reader.show_images;
-        if images_enabled && !modal.requested && !modal.failed {
+        if images_enabled && modal.request.is_idle() {
             let request_id = app.next_request_id();
             app.send_fetch_image_request(modal.url.clone(), Some(request_id));
             if let Some(state) = &mut app.modals.image_modal {
-                state.requested = true;
-                state.request_id = Some(request_id);
+                state.request = crate::app::RequestState::Pending(request_id);
             }
         }
         let loading_lines = vec![
             Line::from(""),
             Line::from(vec![Span::styled(
-                if modal.failed {
+                if modal.request.is_failed() {
                     "image unavailable; reopen to retry"
-                } else if !images_enabled && !modal.requested {
+                } else if !images_enabled && modal.request.is_idle() {
                     "image loading disabled in settings"
                 } else {
                     "loading image..."
