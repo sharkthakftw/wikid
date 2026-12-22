@@ -4,6 +4,7 @@
 [![Rust](https://img.shields.io/badge/built_with-Rust-dca282.svg?logo=rust)](https://www.rust-lang.org/)
 
 a feature-rich terminal wikipedia client.
+pronounced /ˈwɪk.ɪd/
 
 ## features
 
