@@ -1,3 +1,4 @@
+mod value;
 use super::utils::{centered_rect, render_modal_container_at};
 use crate::app::{App, SettingItem};
 use crate::theme;
@@ -61,167 +62,7 @@ pub fn render_settings_modal(f: &mut Frame, app: &App, size: Rect) {
             Style::default().fg(theme::current().fg)
         };
 
-        let value_span = match item {
-            SettingItem::LikedReadonly => {
-                let val = app.user_data.config.general.liked_readonly;
-                bool_span(val)
-            }
-            SettingItem::AutoRestoreSession => {
-                let val = app.user_data.config.general.auto_restore_session;
-                bool_span(val)
-            }
-            SettingItem::ConfirmQuit => {
-                let val = app.user_data.config.general.confirm_quit;
-                bool_span(val)
-            }
-            SettingItem::HintMode => {
-                let val = app.user_data.config.general.hint_mode;
-                let text = match val {
-                    crate::config::HintMode::Semantic => "semantic",
-                    crate::config::HintMode::Numbered => "numbered",
-                    crate::config::HintMode::None => "none",
-                };
-                Span::styled(
-                    format!("◄  {:>8}  ►", text),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::ShowRecent => {
-                let val = app.user_data.config.general.show_recent;
-                Span::styled(
-                    format!("◄  {:>1}  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::RoundedBorders => {
-                let val = app.user_data.config.ui.rounded_borders;
-                bool_span(val)
-            }
-            SettingItem::Icons => {
-                let val = app.user_data.config.ui.icons;
-                bool_span(val)
-            }
-            SettingItem::ScrollIndicator => {
-                let val = app.user_data.config.ui.scroll_indicator;
-                bool_span(val)
-            }
-            SettingItem::Stats => {
-                let val = app.user_data.config.ui.stats;
-                bool_span(val)
-            }
-            SettingItem::DimInactivePanes => {
-                let val = app.user_data.config.ui.dim_inactive_panes;
-                bool_span(val)
-            }
-            SettingItem::HeadingMarker => {
-                let val = app.user_data.config.reader.heading_marker;
-                bool_span(val)
-            }
-            SettingItem::ScrollLines => {
-                let val = app.user_data.config.reader.scroll_lines;
-                Span::styled(
-                    format!("◄  {:>2} lines  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::UnderlineLinks => {
-                let val = app.user_data.config.reader.underline_links;
-                bool_span(val)
-            }
-            SettingItem::ShowFootnotes => {
-                let val = app.user_data.config.reader.show_footnotes;
-                bool_span(val)
-            }
-            SettingItem::ShowExternalLinks => {
-                let val = app.user_data.config.reader.show_external_links;
-                bool_span(val)
-            }
-            SettingItem::TocSectionNumbers => {
-                let val = app.user_data.config.reader.toc_section_numbers;
-                bool_span(val)
-            }
-            SettingItem::CodeLineNumbers => {
-                let val = app.user_data.config.reader.code_line_numbers;
-                bool_span(val)
-            }
-            SettingItem::ShowImages => {
-                let val = app.user_data.config.reader.show_images;
-                bool_span(val)
-            }
-            SettingItem::ImageProtocol => {
-                let val = app.user_data.config.reader.image_protocol;
-                let text = match val {
-                    crate::config::ImageProtocol::Auto => "auto",
-                    crate::config::ImageProtocol::Kitty => "kitty",
-                    crate::config::ImageProtocol::Halfblocks => "halfblocks",
-                };
-                Span::styled(
-                    format!("◄  {:>10}  ►", text),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::HalfblockFilter => {
-                let val = app.user_data.config.reader.halfblock_filter;
-                let text = match val {
-                    crate::config::HalfblockFilter::Nearest => "nearest",
-                    crate::config::HalfblockFilter::Triangle => "triangle",
-                    crate::config::HalfblockFilter::Catmullrom => "catmullrom",
-                    crate::config::HalfblockFilter::Gaussian => "gaussian",
-                    crate::config::HalfblockFilter::Lanczos3 => "lanczos3",
-                };
-                Span::styled(
-                    format!("◄  {:>10}  ►", text),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::SeekSecs => {
-                let val = app.user_data.config.audio.seek_secs;
-                Span::styled(
-                    format!("◄  {:>2} seconds  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::SearchLimit => {
-                let val = app.user_data.config.search.limit;
-                Span::styled(
-                    format!("◄  {:>2} items  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::NetworkTimeout => {
-                let val = app.user_data.config.network.timeout;
-                Span::styled(
-                    format!("◄  {:>2}s  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::OfflineCache => {
-                let val = app.user_data.config.network.offline_cache;
-                bool_span(val)
-            }
-            SettingItem::CacheLifetime => {
-                let val = app.user_data.config.network.cache_lifetime;
-                Span::styled(
-                    format!("◄  {:>3}h  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-            SettingItem::MouseSupport => {
-                let val = app.user_data.config.input.mouse_support;
-                bool_span(val)
-            }
-            SettingItem::Theme => Span::styled(
-                format!("◄  {}  ►", app.user_data.config.theme.preset),
-                Style::default().fg(theme::current().teal).bold(),
-            ),
-            SettingItem::ScrollSpeed => {
-                let val = app.user_data.config.input.scroll_speed;
-                Span::styled(
-                    format!("◄  {:>2} lines  ►", val),
-                    Style::default().fg(theme::current().teal).bold(),
-                )
-            }
-        };
+        let value_span = value::format_value(item, &app.user_data.config);
 
         let pad_len = 34_usize.saturating_sub(crate::ui::display_width(label));
         let dots = ".".repeat(pad_len.max(2));
@@ -296,14 +137,6 @@ fn compute_settings_layout(inner: Rect, cursor_idx: usize) -> (Rect, Rect, Vec<L
         Rect::new(inner.x, inner.y + list_h, inner.width, footer_h),
         footer,
     )
-}
-
-fn bool_span(val: bool) -> Span<'static> {
-    if val {
-        Span::styled("[ ON ] ", Style::default().fg(theme::current().lime).bold())
-    } else {
-        Span::styled("[ OFF ]", Style::default().fg(theme::current().grey))
-    }
 }
 
 pub fn get_item_line_index(item_idx: usize) -> usize {
