@@ -335,7 +335,8 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                     } else {
                         let request_id = app.next_request_id();
                         app.active_pane_mut().current_request_id = request_id;
-                        app.pending_open_tfa = Some((app.active_pane().id, request_id));
+                        let pane_id = app.active_pane().id;
+                        app.pending_open_tfa.insert(pane_id, request_id);
                         app.active_pane_mut().is_loading = true;
                         app.send_fetch_daily_feed();
                     }

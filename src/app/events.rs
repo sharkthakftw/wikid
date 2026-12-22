@@ -242,7 +242,7 @@ impl App {
                 if let Some(modal) = &mut self.modals.daily_feed_modal {
                     modal.cache.get_mut().invalidate_feed_data();
                 }
-                if let Some((pane_id, request_id)) = self.pending_open_tfa.take() {
+                for (pane_id, request_id) in std::mem::take(&mut self.pending_open_tfa) {
                     let title = self
                         .daily_feed
                         .as_ref()

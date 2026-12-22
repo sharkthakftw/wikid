@@ -8,11 +8,12 @@ impl App {
             BackgroundRequest::DailyFeed => {
                 self.daily_feed_fetching = false;
                 self.daily_feed_error = Some(error.clone());
-                if let Some((pane_id, request_id)) = self.pending_open_tfa.take()
-                    && let Some(pane) = self.find_pane_mut(pane_id)
-                    && pane.current_request_id == request_id
-                {
-                    pane.is_loading = false;
+                for (pane_id, request_id) in std::mem::take(&mut self.pending_open_tfa) {
+                    if let Some(pane) = self.find_pane_mut(pane_id)
+                        && pane.current_request_id == request_id
+                    {
+                        pane.is_loading = false;
+                    }
                 }
             }
             BackgroundRequest::Category(category) => {
