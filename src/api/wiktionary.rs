@@ -1,16 +1,16 @@
 use super::ApiError;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WordLookup {
     pub word: String,
     pub source_url: String,
     pub languages: BTreeMap<String, Vec<DefinitionGroup>>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct DefinitionGroup {
     pub language: String,
     #[serde(rename = "partOfSpeech")]
@@ -18,7 +18,7 @@ pub struct DefinitionGroup {
     pub definitions: Vec<Definition>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Definition {
     #[serde(rename = "definition")]
     pub html: String,
@@ -90,4 +90,48 @@ pub fn fetch_definitions(
         source_url: word_url("https://en.wiktionary.org/wiki/", word)?.to_string(),
         languages,
     })
+}
+
+pub fn fetch_cached_definitions(
+    agent: &ureq::Agent,
+    word: &str,
+    timeout_secs: u64,
+    offline_cache: bool,
+    lifetime_hours: u64,
+) -> Result<WordLookup, ApiError> {
+    let word = word.trim().to_lowercase();
+    let path = crate::paths::cache_dir()
+        .join("definitions")
+        .join(format!("{:016x}.json", crate::cache::fnv1a_hash(&word)));
+    if offline_cache {
+        let fresh = lifetime_hours == 0
+            || std::fs::metadata(&path)
+                .and_then(|metadata| metadata.modified())
+                .ok()
+                .and_then(|modified| modified.elapsed().ok())
+                .is_some_and(|age| age <= Duration::from_secs(lifetime_hours.saturating_mul(3600)));
+        if fresh
+            && let Some(mut cached) = crate::persistence::read_json::<WordLookup>(&path)
+            && cached.word == word
+            && cached.languages.len() == 1
+            && cached.languages.get("en").is_some_and(|groups| {
+                !groups.is_empty()
+                    && groups.iter().all(|group| {
+                        !group.definitions.is_empty()
+                            && group
+                                .definitions
+                                .iter()
+                                .all(|definition| !definition.text().is_empty())
+                    })
+            })
+        {
+            cached.source_url = word_url("https://en.wiktionary.org/wiki/", &word)?.to_string();
+            return Ok(cached);
+        }
+    }
+    let lookup = fetch_definitions(agent, &word, timeout_secs)?;
+    if offline_cache {
+        crate::persistence::write_json(&path, &lookup);
+    }
+    Ok(lookup)
 }

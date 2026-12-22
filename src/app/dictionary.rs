@@ -41,6 +41,8 @@ impl App {
                 request_id,
                 word: word.clone(),
                 timeout: self.user_data.config.network.timeout,
+                offline_cache: self.user_data.config.network.offline_cache,
+                cache_lifetime: self.user_data.config.network.cache_lifetime,
             })
             .err()
             .map(|_| Err(ApiError::Network("network worker unavailable".to_string())));

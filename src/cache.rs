@@ -34,6 +34,9 @@ pub fn evict_expired_cache(lifetime_hours: u64) {
     }
 
     clean_directory(&images_dir, max_age, |_| true);
+    clean_directory(&cache_dir.join("definitions"), max_age, |path| {
+        path.extension().and_then(|extension| extension.to_str()) == Some("json")
+    });
 
     clean_directory(&cache_dir, max_age, |path| {
         if let Some(name) = path.file_name().and_then(|n| n.to_str()) {

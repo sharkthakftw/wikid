@@ -70,6 +70,8 @@ pub enum NetworkCommand {
         request_id: u64,
         word: String,
         timeout: u64,
+        offline_cache: bool,
+        cache_lifetime: u64,
     },
     FetchAssociatedPage {
         request_id: u64,

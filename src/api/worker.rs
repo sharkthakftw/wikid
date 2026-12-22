@@ -137,8 +137,16 @@ fn handle_network_command(cmd: NetworkCommand, agent: &ureq::Agent, ev_tx: &Send
             request_id,
             word,
             timeout,
+            offline_cache,
+            cache_lifetime,
         } => {
-            let result = super::wiktionary::fetch_definitions(agent, &word, timeout);
+            let result = super::wiktionary::fetch_cached_definitions(
+                agent,
+                &word,
+                timeout,
+                offline_cache,
+                cache_lifetime,
+            );
             let _ = ev_tx.send(NetworkEvent::DefinitionsResult { request_id, result });
         }
         NetworkCommand::FetchAssociatedPage {
