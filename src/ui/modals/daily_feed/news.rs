@@ -44,7 +44,7 @@ pub fn render_news_modal(
 
     let mut lines = Vec::new();
     let mut news_layout = None;
-    if feed.news.is_empty() {
+    if feed.news.is_empty() && feed.ongoing.is_empty() && feed.recent_deaths.is_empty() {
         lines.push(Line::from(vec![Span::styled(
             "  no news stories available.",
             Style::default().fg(theme::current().grey).italic(),
@@ -129,7 +129,11 @@ pub fn render_news_modal(
             lines.push(Line::from(vec![
                 Span::styled("   ", Style::default()),
                 Span::styled(
-                    "─".repeat(div_w),
+                    if feed.news.is_empty() {
+                        "no news stories available.".to_string()
+                    } else {
+                        "─".repeat(div_w)
+                    },
                     Style::default().fg(theme::current().dark_grey),
                 ),
             ]));
