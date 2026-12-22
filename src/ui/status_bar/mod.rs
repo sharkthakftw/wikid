@@ -48,7 +48,8 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     )];
     let right_width = (crate::ui::display_width(&right_text) + 3) as u16;
 
-    let center_width = (area.width as usize).saturating_sub((left_width + right_width) as usize);
+    let side_width = left_width.max(right_width);
+    let center_width = (area.width as usize).saturating_sub(side_width as usize * 2);
 
     let center_spans = if let Some(msg) = app.status_message.get() {
         let color = if app.status_message.is_warning {
@@ -67,9 +68,9 @@ pub fn render(f: &mut Frame, app: &App, area: Rect) {
     let chunks = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
-            Constraint::Length(left_width),
+            Constraint::Length(side_width),
             Constraint::Min(0),
-            Constraint::Length(right_width),
+            Constraint::Length(side_width),
         ])
         .split(area);
 
