@@ -230,7 +230,11 @@ impl Pane {
             let old_line_ends = line_end_offsets(parsed_doc);
             let new_doc = opts.parse(raw_html);
             let new_line_ends = line_end_offsets(&new_doc);
+            let text_unchanged = rendered_text_bytes(parsed_doc).eq(rendered_text_bytes(&new_doc));
             let remap_line = |line_idx: usize| {
+                if !text_unchanged {
+                    return line_idx.min(new_doc.lines.len().saturating_sub(1));
+                }
                 let offset = line_idx
                     .checked_sub(1)
                     .and_then(|idx| old_line_ends.get(idx))
@@ -368,6 +372,13 @@ impl Pane {
             _ => 0,
         }
     }
+}
+
+fn rendered_text_bytes(doc: &ParsedDocument) -> impl Iterator<Item = u8> + '_ {
+    doc.lines
+        .iter()
+        .flat_map(|line| line.spans.iter())
+        .flat_map(|span| span.content.bytes())
 }
 
 fn line_end_offsets(doc: &ParsedDocument) -> Vec<usize> {
