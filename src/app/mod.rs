@@ -100,9 +100,10 @@ pub struct App {
 
 impl App {
     pub fn new(cmd_tx: Sender<NetworkCommand>) -> Self {
+        let network = NetworkDispatcher::new(cmd_tx);
         let config = crate::config::Config::load();
         if config.ui.stats {
-            let _ = cmd_tx.send(NetworkCommand::FetchStats {
+            network.send(NetworkCommand::FetchStats {
                 timeout: config.network.timeout,
             });
         }
@@ -136,7 +137,7 @@ impl App {
             launch_quote_idx: quote_idx,
             audio_player: crate::audio::AudioPlayer::new(),
             graphics: GraphicsState::default(),
-            network: NetworkDispatcher::new(cmd_tx),
+            network,
 
             workspace: Workspace {
                 tabs: Vec::new(),

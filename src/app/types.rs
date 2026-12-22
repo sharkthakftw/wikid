@@ -251,6 +251,7 @@ impl std::ops::DerefMut for ConfigManager {
 }
 
 pub struct NetworkDispatcher {
+    dispatch_failures: std::cell::RefCell<Vec<crate::api::NetworkEvent>>,
     pub next_request_id: u64,
     pub cmd_tx: std::sync::mpsc::Sender<crate::api::NetworkCommand>,
 }
@@ -258,6 +259,7 @@ pub struct NetworkDispatcher {
 impl NetworkDispatcher {
     pub fn new(cmd_tx: std::sync::mpsc::Sender<crate::api::NetworkCommand>) -> Self {
         Self {
+            dispatch_failures: std::cell::RefCell::new(Vec::new()),
             next_request_id: 1,
             cmd_tx,
         }
@@ -269,8 +271,16 @@ impl NetworkDispatcher {
         req_id
     }
 
+    pub fn take_dispatch_failures(&self) -> Vec<crate::api::NetworkEvent> {
+        std::mem::take(&mut *self.dispatch_failures.borrow_mut())
+    }
+
     pub fn send(&self, cmd: crate::api::NetworkCommand) {
-        let _ = self.cmd_tx.send(cmd);
+        if let Err(failed) = self.cmd_tx.send(cmd)
+            && let Some(event) = failed.0.into_dispatch_failure()
+        {
+            self.dispatch_failures.borrow_mut().push(event);
+        }
     }
 }
 

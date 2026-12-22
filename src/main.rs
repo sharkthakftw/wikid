@@ -186,6 +186,7 @@ fn run_app(
             }
         }
 
+        app.handle_dispatch_failures();
         while let Ok(ev) = ev_rx.try_recv() {
             app.handle_network_event(ev);
         }

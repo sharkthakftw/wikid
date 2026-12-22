@@ -1,6 +1,7 @@
 pub mod article;
 pub mod category;
 pub mod daily_feed;
+mod dispatch_failure;
 pub mod feed;
 pub mod images;
 pub mod random;

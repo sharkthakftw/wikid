@@ -2,6 +2,12 @@ use crate::api::NetworkCommand;
 use crate::app::App;
 
 impl App {
+    pub fn handle_dispatch_failures(&mut self) {
+        for event in self.network.take_dispatch_failures() {
+            self.handle_network_event(event);
+        }
+    }
+
     pub fn next_request_id(&mut self) -> u64 {
         self.network.next_request_id()
     }
