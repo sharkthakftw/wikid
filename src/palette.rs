@@ -120,6 +120,18 @@ pub const COMMANDS: &[CommandDef] = &[
         execute: |app| app.open_saved_lists_viewer(),
     },
     CommandDef {
+        id: "highlight_selection",
+        label: "highlight selection",
+        shortcut: Some("h"),
+        execute: |app| app.toggle_highlight(),
+    },
+    CommandDef {
+        id: "highlights_viewer",
+        label: "highlights viewer",
+        shortcut: Some("\""),
+        execute: |app| app.open_highlights_viewer(),
+    },
+    CommandDef {
         id: "split_pane_vertically",
         label: "split pane vertically",
         shortcut: Some("ctrl-w v"),

@@ -59,6 +59,9 @@ pub(super) fn build_lines<'a>(
         .get(match_ptr)
         .is_some_and(|m| m.line_idx < view_end);
 
+    let first_highlight = pane.highlights.partition_point(|h| h.line_idx < view_start);
+    let mut highlights = pane.highlights[first_highlight..].iter().peekable();
+
     let mut rendered_lines: Vec<Line<'_>> = Vec::with_capacity(view_len);
 
     let mut link_ptr = first_link_idx;
@@ -71,6 +74,10 @@ pub(super) fn build_lines<'a>(
     let mut remaining_images = visible_images.iter().zip(image_paths).peekable();
     for (local_idx, orig_line) in parsed_doc.lines[view_start..view_end].iter().enumerate() {
         let line_idx = view_start + local_idx;
+        let mut line_highlights = Vec::new();
+        while let Some(highlight) = highlights.next_if(|h| h.line_idx == line_idx) {
+            line_highlights.push(highlight);
+        }
 
         let mut image_override = None;
         while let Some(&(img, path)) = remaining_images.peek() {
@@ -118,7 +125,12 @@ pub(super) fn build_lines<'a>(
             .as_ref()
             .is_some_and(|s| s.contains_line(line_idx));
 
-        if !needs_underline && !needs_selected_link && !needs_search && !needs_selection {
+        if !needs_underline
+            && !needs_selected_link
+            && !needs_search
+            && !needs_selection
+            && line_highlights.is_empty()
+        {
             let mut line = Line::from(
                 orig_line
                     .spans
@@ -187,6 +199,24 @@ pub(super) fn build_lines<'a>(
                         .add_modifier(Modifier::UNDERLINED);
                 }
             }
+        }
+
+        if !line_highlights.is_empty() {
+            let mut intervals = Vec::new();
+            let mut span_start = 0;
+            for span in &spans {
+                let span_end = span_start + span.content.len();
+                let style = span.style.bg(theme::current().lime).fg(theme::current().bg);
+                for highlight in &line_highlights {
+                    let start = highlight.start_byte.max(span_start);
+                    let end = highlight.end_byte.min(span_end);
+                    if start < end {
+                        intervals.push((start, end, style));
+                    }
+                }
+                span_start = span_end;
+            }
+            spans = apply_span_highlights(&spans, &intervals);
         }
 
         if has_search_matches {

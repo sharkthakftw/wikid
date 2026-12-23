@@ -122,6 +122,10 @@ fn draw_with_palette(f: &mut Frame, app: &mut App) {
         modals::render_categories_modal(f, app, size);
     }
 
+    if app.input_mode == InputMode::Highlights {
+        modals::render_highlights_modal(f, app, size);
+    }
+
     if app.input_mode == InputMode::DailyFeedModal {
         modals::render_daily_feed_modal(f, app, size);
     }

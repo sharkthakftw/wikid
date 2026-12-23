@@ -8,6 +8,7 @@ pub mod clipboard;
 pub mod config;
 pub mod feed;
 pub mod graphics;
+pub mod highlights;
 pub mod ipc;
 pub mod keybinds;
 pub mod layout;

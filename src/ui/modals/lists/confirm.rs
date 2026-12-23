@@ -30,6 +30,7 @@ pub fn get_confirm_button_at(app: &App, area: Rect, col: u16, row: u16) -> Optio
     let action_str = match &app.modals.confirm_action {
         Some(crate::app::ConfirmAction::DeleteList { .. }) => "delete",
         Some(crate::app::ConfirmAction::DeleteArticle { .. }) => "delete",
+        Some(crate::app::ConfirmAction::DeleteHighlights { .. }) => "delete",
         Some(crate::app::ConfirmAction::ResetFeed) => "reset",
         Some(crate::app::ConfirmAction::Quit) => "quit",
         None => return None,
@@ -130,6 +131,20 @@ pub fn render_confirm_modal(f: &mut Frame, app: &App, size: Rect) {
             "are you sure you want to delete:",
             vec![Line::from(vec![
                 Span::styled("article: ", Style::default().fg(theme::current().grey)),
+                Span::styled(
+                    truncate_title(title),
+                    Style::default().fg(theme::current().yellow).bold(),
+                ),
+            ])],
+            "delete",
+        ),
+        Some(crate::app::ConfirmAction::DeleteHighlights { title }) => build_confirm_lines(
+            "are you sure you want to delete:",
+            vec![Line::from(vec![
+                Span::styled(
+                    "all highlights in: ",
+                    Style::default().fg(theme::current().grey),
+                ),
                 Span::styled(
                     truncate_title(title),
                     Style::default().fg(theme::current().yellow).bold(),

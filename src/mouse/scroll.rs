@@ -167,6 +167,12 @@ fn handle_modal_scroll(app: &mut App, delta: i32, col: u16, row: u16, size: Rect
             }
             true
         }
+        InputMode::Highlights => {
+            app.modals
+                .highlights_modal
+                .move_cursor(&app.user_data.highlights, delta.signum() as isize);
+            true
+        }
         InputMode::DailyFeedModal => {
             if let Some(modal) = &mut app.modals.daily_feed_modal {
                 if delta < 0 {

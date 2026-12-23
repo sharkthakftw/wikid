@@ -273,6 +273,33 @@ pub(super) fn handle_modal_left_click(
         return true;
     }
 
+    if app.input_mode == InputMode::Highlights {
+        let (container_area, left_area, right_area) =
+            crate::ui::modals::compute_highlights_modal_areas(size);
+
+        if !rect_contains(container_area, col, row) {
+            app.input_mode = InputMode::Normal;
+            return true;
+        }
+
+        if rect_contains(left_area, col, row) {
+            app.modals.highlights_modal.focus_right = false;
+            if let Some(idx) = crate::ui::modals::get_highlights_item_at(app, false, left_area, row)
+            {
+                app.modals.highlights_modal.article_idx = idx;
+                app.modals.highlights_modal.highlight_idx = 0;
+            }
+        } else if rect_contains(right_area, col, row) {
+            app.modals.highlights_modal.focus_right = true;
+            if let Some(idx) = crate::ui::modals::get_highlights_item_at(app, true, right_area, row)
+            {
+                app.modals.highlights_modal.highlight_idx = idx;
+                app.open_selected_highlight(alt, term_height);
+            }
+        }
+        return true;
+    }
+
     if app.input_mode == InputMode::SaveToList {
         let area = crate::ui::modals::compute_save_to_list_modal_area(size);
         if !rect_contains(area, col, row) {

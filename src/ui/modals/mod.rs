@@ -2,6 +2,7 @@ pub mod categories;
 pub mod daily_feed;
 pub mod dictionary;
 pub mod help;
+pub mod highlights;
 pub mod image;
 pub mod lists;
 pub mod marks;
@@ -24,6 +25,9 @@ pub use daily_feed::{
     get_recent_deaths_links, parse_onthisday_event, parse_story_html, render_daily_feed_modal,
 };
 pub use help::{compute_help_modal_area, render_help_modal};
+pub use highlights::{
+    compute_highlights_modal_areas, get_highlights_item_at, render_highlights_modal,
+};
 pub use image::{compute_image_modal_area, render_image_modal};
 pub use lists::{
     compute_confirm_modal_area, compute_save_to_list_modal_area, compute_saved_lists_viewer_areas,

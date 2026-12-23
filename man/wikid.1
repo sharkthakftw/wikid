@@ -197,6 +197,15 @@ Copy the focused link URL to the system clipboard.
 .TP
 .B Y
 Copy the current article URL to the system clipboard.
+.TP
+.B h
+Highlight the selected text, or remove the highlight that was clicked.
+.TP
+.BR } " / " {
+Jump to the next or previous highlight.
+.TP
+.B \(dq
+Open the highlights viewer to jump to, copy, delete, or restore saved highlights.
 .SS Search
 .TP
 .B ctrl\-s
@@ -451,6 +460,9 @@ User configuration file.
 .TP
 .I $XDG_CONFIG_HOME/wikid/saved_articles.json
 User-defined custom article lists.
+.TP
+.I $XDG_CONFIG_HOME/wikid/highlights.json
+Highlighted article text.
 .TP
 .I $XDG_CONFIG_HOME/wikid/recent_articles.json
 Recently viewed articles shown on the launch dashboard.
