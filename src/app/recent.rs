@@ -219,7 +219,8 @@ impl App {
 
 pub fn compute_semantic_hints(titles: &[String]) -> Vec<Option<SemanticHint>> {
     const RESERVED_KEYS: &[char] = &[
-        'f', 'n', 'd', 't', 'r', 'q', 'M', 'S', 'v', 'x', 'u', ':', '?', ',', '/', '"', '%',
+        'f', 'n', 'd', 't', 'r', 'q', 'a', 'M', 'S', 'v', 'x', 'u', ':', '?', ',', '/', '"', '%',
+        '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
     ];
 
     let is_reserved = |key: char| RESERVED_KEYS.iter().any(|k| k.eq_ignore_ascii_case(&key));
