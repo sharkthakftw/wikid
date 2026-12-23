@@ -11,6 +11,7 @@ pub enum SettingItem {
     Stats,
     DimInactivePanes,
     HeadingMarker,
+    HighlightColor,
     ScrollLines,
     UnderlineLinks,
     ShowFootnotes,
@@ -43,6 +44,7 @@ impl SettingItem {
         SettingItem::Stats,
         SettingItem::DimInactivePanes,
         SettingItem::HeadingMarker,
+        SettingItem::HighlightColor,
         SettingItem::ScrollLines,
         SettingItem::UnderlineLinks,
         SettingItem::ShowFootnotes,
@@ -115,6 +117,9 @@ impl SettingItem {
                 "heading marker",
                 "display colored bar marker (▍) before section headings",
             ),
+            SettingItem::HighlightColor => {
+                ("reader", "highlight color", "color used for highlights")
+            }
             SettingItem::ScrollLines => (
                 "reader",
                 "scroll lines per step",

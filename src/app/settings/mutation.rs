@@ -83,6 +83,19 @@ pub(super) fn adjust(config: &mut Config, item: SettingItem, delta: i32) -> Effe
         SettingItem::HeadingMarker => {
             config.reader.heading_marker = !config.reader.heading_marker;
         }
+        SettingItem::HighlightColor => {
+            let colors = crate::config::HighlightColor::ALL;
+            let current = colors
+                .iter()
+                .position(|&color| color == config.reader.highlight_color);
+            let next = match current {
+                Some(index) if delta < 0 => (index + colors.len() - 1) % colors.len(),
+                Some(index) => (index + 1) % colors.len(),
+                None if delta < 0 => colors.len() - 1,
+                None => 0,
+            };
+            config.reader.highlight_color = colors[next];
+        }
         SettingItem::UnderlineLinks => {
             config.reader.underline_links = !config.reader.underline_links;
         }
@@ -274,6 +287,9 @@ pub(super) fn reset(config: &mut Config, item: SettingItem) -> Effects {
         }
         SettingItem::HeadingMarker => {
             config.reader.heading_marker = default_config.reader.heading_marker;
+        }
+        SettingItem::HighlightColor => {
+            config.reader.highlight_color = default_config.reader.highlight_color;
         }
         SettingItem::ScrollLines => {
             config.reader.scroll_lines = default_config.reader.scroll_lines;

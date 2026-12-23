@@ -61,6 +61,14 @@ pub(super) fn format_value(item: &SettingItem, config: &Config) -> Span<'static>
             let val = config.reader.heading_marker;
             bool_span(val)
         }
+        SettingItem::HighlightColor => {
+            let palette = theme::current();
+            let val = config.reader.highlight_color;
+            Span::styled(
+                format!("◄  {:>6}  ►", val.name()),
+                Style::default().fg(val.resolve(&palette)).bold(),
+            )
+        }
         SettingItem::ScrollLines => {
             let val = config.reader.scroll_lines;
             Span::styled(

@@ -1,3 +1,5 @@
+use crate::theme;
+use ratatui::style::Color;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -111,6 +113,63 @@ pub enum HalfblockFilter {
     Lanczos3,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HighlightColor {
+    #[default]
+    Lime,
+    Teal,
+    Blue,
+    Violet,
+    Pink,
+    Red,
+    Orange,
+    Yellow,
+    Beige,
+}
+
+impl HighlightColor {
+    pub const ALL: [Self; 9] = [
+        Self::Lime,
+        Self::Teal,
+        Self::Blue,
+        Self::Violet,
+        Self::Pink,
+        Self::Red,
+        Self::Orange,
+        Self::Yellow,
+        Self::Beige,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Lime => "lime",
+            Self::Teal => "teal",
+            Self::Blue => "blue",
+            Self::Violet => "violet",
+            Self::Pink => "pink",
+            Self::Red => "red",
+            Self::Orange => "orange",
+            Self::Yellow => "yellow",
+            Self::Beige => "beige",
+        }
+    }
+
+    pub fn resolve(self, palette: &theme::Palette) -> Color {
+        match self {
+            Self::Lime => palette.lime,
+            Self::Teal => palette.teal,
+            Self::Blue => palette.blue,
+            Self::Violet => palette.violet,
+            Self::Pink => palette.pink,
+            Self::Red => palette.red,
+            Self::Orange => palette.orange,
+            Self::Yellow => palette.yellow,
+            Self::Beige => palette.beige,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ReaderConfig {
@@ -120,6 +179,7 @@ pub struct ReaderConfig {
     pub show_external_links: bool,
     pub toc_section_numbers: bool,
     pub heading_marker: bool,
+    pub highlight_color: HighlightColor,
     pub code_line_numbers: bool,
     pub show_images: bool,
     pub image_protocol: ImageProtocol,
@@ -136,6 +196,7 @@ impl Default for ReaderConfig {
             show_external_links: true,
             toc_section_numbers: true,
             heading_marker: true,
+            highlight_color: HighlightColor::default(),
             code_line_numbers: true,
             show_images: true,
             image_protocol: ImageProtocol::Auto,

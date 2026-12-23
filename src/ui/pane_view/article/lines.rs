@@ -206,7 +206,15 @@ pub(super) fn build_lines<'a>(
             let mut span_start = 0;
             for span in &spans {
                 let span_end = span_start + span.content.len();
-                let style = span.style.bg(theme::current().lime).fg(theme::current().bg);
+                let style = span
+                    .style
+                    .bg(app
+                        .user_data
+                        .config
+                        .reader
+                        .highlight_color
+                        .resolve(&theme::current()))
+                    .fg(theme::current().bg);
                 for highlight in &line_highlights {
                     let start = highlight.start_byte.max(span_start);
                     let end = highlight.end_byte.min(span_end);
