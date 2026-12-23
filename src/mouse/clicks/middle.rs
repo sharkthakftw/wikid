@@ -80,6 +80,7 @@ pub fn handle_middle_click(app: &mut App, col: u16, row: u16, term_width: u16, t
                             row,
                             &recent_articles,
                             app.recent_display_limit(),
+                            app.user_data.config.ui.stats,
                         ) {
                             app.open_article_in_background_tab(title);
                         }

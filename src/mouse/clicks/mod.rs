@@ -11,11 +11,13 @@ pub(super) fn rect_contains(rect: Rect, col: u16, row: u16) -> bool {
     col >= rect.x && col < rect.x + rect.width && row >= rect.y && row < rect.y + rect.height
 }
 
+// returns first row containing a recent article
 pub(super) fn get_recent_article_at_row(
     rect: Rect,
     row: u16,
     recent_articles: &[String],
     limit: usize,
+    show_stats: bool,
 ) -> Option<&str> {
     let inner_height = (rect.height as usize).saturating_sub(2);
     if recent_articles.is_empty()
@@ -25,9 +27,11 @@ pub(super) fn get_recent_article_at_row(
         return None;
     }
     let displayed_count = limit;
-    let total_content_height = crate::ui::launch_screen::LOGO.len() + 4 + displayed_count + 2;
+    let stats_height = if show_stats { 2 } else { 0 };
+    let logo_height = crate::ui::launch_screen::LOGO.len();
+    let total_content_height = logo_height + 4 + stats_height + displayed_count + 2;
     let v_pad = inner_height.saturating_sub(total_content_height) / 2;
-    let start_row = rect.y + 1 + (v_pad as u16) + (crate::ui::launch_screen::LOGO.len() as u16) + 6;
+    let start_row = rect.y + 1 + (v_pad + logo_height + stats_height + 6) as u16;
 
     if row >= start_row && row < start_row + (displayed_count as u16) {
         let idx = (row - start_row) as usize;
