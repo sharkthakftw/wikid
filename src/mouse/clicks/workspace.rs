@@ -92,6 +92,7 @@ pub(super) fn handle_workspace_left_click(
                             row,
                             &recent_articles,
                             app.recent_display_limit(),
+                            app.user_data.config.ui.stats,
                         ) {
                             let title = title.to_string();
                             if alt {
