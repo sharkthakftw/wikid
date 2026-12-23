@@ -45,6 +45,10 @@ pub fn handle_confirm_mode(app: &mut App, key: KeyEvent) {
                     .min(articles_count.saturating_sub(1));
                 app.input_mode = InputMode::SavedListsViewer;
             }
+            Some(crate::app::ConfirmAction::DeleteHighlights { title }) => {
+                app.delete_article_highlights(title);
+                app.input_mode = InputMode::Highlights;
+            }
             Some(crate::app::ConfirmAction::ResetFeed) => {
                 app.reset_feed();
             }
@@ -72,6 +76,11 @@ pub fn handle_confirm_mode(app: &mut App, key: KeyEvent) {
                 Some(crate::app::ConfirmAction::ResetFeed) | Some(crate::app::ConfirmAction::Quit)
             ) {
                 app.input_mode = InputMode::Normal;
+            } else if matches!(
+                action,
+                Some(crate::app::ConfirmAction::DeleteHighlights { .. })
+            ) {
+                app.input_mode = InputMode::Highlights;
             } else {
                 app.input_mode = InputMode::SavedListsViewer;
             }

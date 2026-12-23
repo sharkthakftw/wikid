@@ -100,6 +100,7 @@ impl App {
                         .get(&title)
                         .cloned()
                         .unwrap_or_default();
+                    let saved_highlights = self.user_data.highlights.get(&title).to_vec();
 
                     if let Some(pane) = self.find_pane_mut(pane_id) {
                         pane.is_loading = false;
@@ -109,6 +110,13 @@ impl App {
                         if let Some((fragment_request, fragment)) = pane.pending_fragment.take()
                             && fragment_request == request_id
                             && let Some(&line) = parsed_doc.reference_targets.get(&fragment)
+                        {
+                            pane.scroll_offset = line;
+                        }
+                        if let Some((highlight_request, highlight)) = pane.pending_highlight.take()
+                            && highlight_request == request_id
+                            && let Some(line) =
+                                crate::highlights::find_highlight_line(&parsed_doc, &highlight)
                         {
                             pane.scroll_offset = line;
                         }
@@ -136,6 +144,7 @@ impl App {
                             last_render_options: render_opts,
                         };
                         pane.marks = saved_marks;
+                        pane.resolve_highlights(&saved_highlights);
                         pane.opened_at = Some(std::time::Instant::now());
                         pane.has_marked_read = false;
                         pane.selected_link_idx = initial_link_idx;

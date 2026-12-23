@@ -280,6 +280,18 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                 app.workspace.mark_cursor_idx = 0;
                 app.workspace.pending_mark = Some(crate::app::PendingMark::Jump);
             }
+            KeyCode::Char('h') if key.modifiers.is_empty() => {
+                app.toggle_highlight();
+            }
+            KeyCode::Char('}') => {
+                app.jump_highlight(true, term_height);
+            }
+            KeyCode::Char('{') => {
+                app.jump_highlight(false, term_height);
+            }
+            KeyCode::Char('"') => {
+                app.open_highlights_viewer();
+            }
             KeyCode::Char('m') => {
                 app.open_save_to_list_modal();
             }

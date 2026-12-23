@@ -90,7 +90,9 @@ pub struct Pane {
     pub intra_jump_back: Vec<usize>,
     pub intra_jump_forward: Vec<usize>,
     pub marks: std::collections::HashMap<char, usize>,
+    pub highlights: Vec<crate::highlights::HighlightRange>,
     pub pending_fragment: Option<(u64, String)>,
+    pub pending_highlight: Option<(u64, crate::highlights::Highlight)>,
     pub current_request_id: u64,
     pub opened_at: Option<std::time::Instant>,
     pub has_marked_read: bool,
@@ -165,7 +167,9 @@ impl Pane {
             intra_jump_back: Vec::new(),
             intra_jump_forward: Vec::new(),
             marks: std::collections::HashMap::new(),
+            highlights: Vec::new(),
             pending_fragment: None,
+            pending_highlight: None,
             current_request_id: 0,
             opened_at: None,
             has_marked_read: false,
@@ -181,6 +185,7 @@ impl Pane {
         self.intra_jump_back.clear();
         self.intra_jump_forward.clear();
         self.marks.clear();
+        self.highlights.clear();
         self.scroll_offset = 0;
         self.show_toc = false;
         self.selected_toc_idx = None;
@@ -328,6 +333,12 @@ impl Pane {
             } else {
                 self.search.selected_match_idx = None;
             }
+        }
+    }
+
+    pub fn resolve_highlights(&mut self, highlights: &[crate::highlights::Highlight]) {
+        if let PaneContent::ArticleText { parsed_doc, .. } = &self.content {
+            self.highlights = crate::highlights::resolve_highlights(parsed_doc, highlights);
         }
     }
 

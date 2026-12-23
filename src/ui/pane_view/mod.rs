@@ -72,6 +72,8 @@ fn render_pane_at(
     let pane = &mut app.workspace.tabs[tab_idx].panes[pane_idx];
     pane.viewport_width = content_width;
     if let Some((title, marks)) = pane.ensure_parsed_width(render_opts) {
+        pane.resolve_highlights(app.user_data.highlights.get(&title));
+        pane.selection = Default::default();
         if marks.is_empty() {
             app.user_data.marks_store.remove(&title);
         } else {

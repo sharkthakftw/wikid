@@ -19,6 +19,7 @@ pronounced /ˈwɪk.ɪd/
 - **in-page search (`/`)**: exact substring search with live match highlighting and cycling (`n` / `N`).
 - **inline article images (`I`)**: rich terminal graphics via Kitty graphics protocol with fallback to Unicode halfblocks.
 - **custom saved lists (`m` / `M`)**: save articles into custom lists stored in `~/.config/wikid/saved_articles.json`.
+- **text highlights (`h` / `"`)**: highlight selected text, revisit it from any article and copy highlights as markdown.
 - **link preview cards (`p` / `ctrl-hover`)**: peek at Wikipedia article summary cards.
 - **spoken audio player & sleep timer (`a` / `:sleep`)**: stream [spoken](https://en.wikipedia.org/wiki/Wikipedia:WikiProject_Spoken_Wikipedia) Wikipedia articles with background caching, live progress bar, and configurable sleep timer.
 - **live settings (`,`)**: in-app settings modal with instant hot-reloading.
@@ -101,6 +102,9 @@ make install
 | **save to list** | `m` | save active article or item into custom list |
 | **view saved lists** | `M` | open custom lists & articles viewer |
 | **copy list as markdown** | `y` (in lists viewer) | copy the selected list as markdown (or the article's url) |
+| **highlight text** | `h` | highlight the selected text, or remove the highlight you clicked |
+| **highlight jump** | `}` / `{` | jump to next / previous highlight |
+| **view highlights** | `"` | open saved highlights to jump to, copy (`y`), delete (`d`) or restore (`u`) them |
 | **open recent article** | `1`–`9` | open recent article from launch dashboard (up to `general.show_recent`) |
 | **search wikipedia** | `ctrl-s` | open search modal (opens in new tab) |
 | **open search result** | `0`–`9` | open numbered search result directly |

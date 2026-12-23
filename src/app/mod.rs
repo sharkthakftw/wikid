@@ -3,6 +3,7 @@ pub mod dictionary;
 pub mod events;
 pub mod feed_ctrl;
 mod halfblock_cache;
+pub mod highlights;
 pub mod history;
 pub mod layout_mgr;
 pub mod marks;
@@ -25,9 +26,9 @@ pub use settings::SettingItem;
 pub use tab::Tab;
 pub use types::{
     CategoriesModalState, ClosedTabState, ClosedTabsHistory, ConfigManager, ConfirmAction,
-    GraphicsState, ImageRenderTask, InputMode, ListsModalState, NetworkDispatcher,
-    OnboardingModalState, SearchModalState, SettingsModalState, StatusMessageState,
-    is_article_link,
+    GraphicsState, HighlightsModalState, ImageRenderTask, InputMode, ListsModalState,
+    NetworkDispatcher, OnboardingModalState, SearchModalState, SettingsModalState,
+    StatusMessageState, is_article_link,
 };
 
 use crate::api::NetworkCommand;
@@ -40,6 +41,7 @@ pub struct ModalStateRegistry {
     pub lists_modal: ListsModalState,
     pub settings_modal: SettingsModalState,
     pub categories_modal: CategoriesModalState,
+    pub highlights_modal: HighlightsModalState,
     pub daily_feed_modal: Option<crate::ui::modals::DailyFeedModalState>,
     pub command_palette: crate::app::types::CommandPaletteState,
     pub qr_modal: Option<crate::app::types::QrModalState>,
@@ -72,6 +74,7 @@ pub struct Workspace {
 
 pub struct UserDataStores {
     pub saved_lists: crate::saved_lists::SavedListsStore,
+    pub highlights: crate::highlights::HighlightsStore,
     pub recent_articles: Vec<crate::app::recent::RecentArticleEntry>,
     pub marks_store: std::collections::HashMap<String, std::collections::HashMap<char, usize>>,
     pub summary_cache: std::collections::HashMap<String, (Option<String>, Option<String>)>,
@@ -159,6 +162,7 @@ impl App {
                 lists_modal: ListsModalState::default(),
                 settings_modal: SettingsModalState::default(),
                 categories_modal: CategoriesModalState::default(),
+                highlights_modal: HighlightsModalState::default(),
                 daily_feed_modal: None,
                 dictionary: None,
                 command_palette: crate::app::types::CommandPaletteState::default(),
@@ -172,6 +176,7 @@ impl App {
 
             user_data: UserDataStores {
                 saved_lists: crate::saved_lists::SavedListsStore::load(),
+                highlights: crate::highlights::HighlightsStore::load(),
                 recent_articles: Self::load_recent_articles(),
                 marks_store: Self::load_marks(),
                 summary_cache: std::collections::HashMap::new(),

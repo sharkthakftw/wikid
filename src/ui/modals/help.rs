@@ -69,6 +69,9 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   s/v                 open in horizontal / vertical split"),
             Line::from("   y                   copy focused link to clipboard"),
             Line::from("   Y                   copy article URL to clipboard"),
+            Line::from("   h                   add / remove highlight"),
+            Line::from("   }/{                 next / prev highlight"),
+            Line::from("   \"                   view highlights"),
             Line::from(""),
             Line::from(vec![Span::styled(
                 " panes & tabs",
@@ -164,6 +167,9 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   s/v                 open in horiz / vert split"),
             Line::from("   y                   copy link to clipboard"),
             Line::from("   Y                   copy article URL to clipboard"),
+            Line::from("   h                   add / remove highlight"),
+            Line::from("   }/{                 next / prev highlight"),
+            Line::from("   \"                   view highlights"),
             Line::from(""),
             Line::from(vec![Span::styled(
                 " general",

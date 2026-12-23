@@ -13,6 +13,7 @@ pub struct ImageRenderTask {
 pub enum ConfirmAction {
     DeleteList { list_id: String, title: String },
     DeleteArticle { list_id: String, title: String },
+    DeleteHighlights { title: String },
     ResetFeed,
     Quit,
 }
@@ -32,6 +33,7 @@ pub enum InputMode {
     Confirm,
     Settings,
     Categories,
+    Highlights,
     DailyFeedModal,
     Dictionary,
     CommandPalette,
@@ -123,6 +125,47 @@ pub struct CategoriesModalState {
     pub focus_right: bool,
     pub cached_members: std::collections::HashMap<String, Vec<String>>,
     pub fetching_categories: std::collections::HashSet<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct HighlightsModalState {
+    pub article_idx: usize,
+    pub highlight_idx: usize,
+    pub focus_right: bool,
+    pub deleted: Vec<(String, Vec<crate::highlights::Highlight>)>,
+}
+
+impl HighlightsModalState {
+    pub fn selected_article<'a>(
+        &self,
+        store: &'a crate::highlights::HighlightsStore,
+    ) -> Option<(&'a str, &'a [crate::highlights::Highlight])> {
+        store
+            .articles
+            .iter()
+            .nth(self.article_idx)
+            .map(|(title, highlights)| (title.as_str(), highlights.as_slice()))
+    }
+
+    pub fn move_cursor(&mut self, store: &crate::highlights::HighlightsStore, delta: isize) {
+        let total = if self.focus_right {
+            self.selected_article(store)
+                .map_or(0, |(_, highlights)| highlights.len())
+        } else {
+            store.articles.len()
+        };
+        let cursor = if self.focus_right {
+            &mut self.highlight_idx
+        } else {
+            &mut self.article_idx
+        };
+        *cursor = cursor
+            .saturating_add_signed(delta)
+            .min(total.saturating_sub(1));
+        if !self.focus_right {
+            self.highlight_idx = 0;
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
