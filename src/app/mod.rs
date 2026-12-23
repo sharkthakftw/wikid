@@ -20,6 +20,7 @@ pub mod settings;
 pub mod status;
 pub mod tab;
 pub mod types;
+pub mod visual;
 
 pub use pane::{LocalMatch, Pane, PaneContent, TextSelection};
 pub use settings::SettingItem;

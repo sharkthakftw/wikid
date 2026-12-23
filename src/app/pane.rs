@@ -61,6 +61,7 @@ pub struct PaneSelectionState {
     pub text_selection: Option<TextSelection>,
     pub is_mouse_selecting: bool,
     pub selection_anchor: Option<(usize, usize)>,
+    pub visual_cursor: Option<(usize, usize)>,
 }
 
 #[derive(Clone, Debug)]

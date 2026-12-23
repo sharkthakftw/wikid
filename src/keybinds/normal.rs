@@ -283,6 +283,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('h') if key.modifiers.is_empty() => {
                 app.toggle_highlight();
             }
+            KeyCode::Char('V') => {
+                app.enter_visual_mode(term_height);
+            }
             KeyCode::Char('}') => {
                 app.jump_highlight(true, term_height);
             }

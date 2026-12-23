@@ -40,7 +40,7 @@ impl App {
         } else if selection.is_some_and(|selection| store.add(&title, parsed_doc, &selection)) {
             self.set_status_message("highlight saved");
         } else {
-            self.set_status_message("select text to highlight");
+            self.set_status_message("select text or press V to highlight");
             return;
         }
         self.active_pane_mut().selection = Default::default();

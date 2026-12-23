@@ -74,6 +74,9 @@ fn render_pane_at(
     if let Some((title, marks)) = pane.ensure_parsed_width(render_opts) {
         pane.resolve_highlights(app.user_data.highlights.get(&title));
         pane.selection = Default::default();
+        if is_active && app.input_mode == crate::app::InputMode::Visual {
+            app.input_mode = crate::app::InputMode::Normal;
+        }
         if marks.is_empty() {
             app.user_data.marks_store.remove(&title);
         } else {

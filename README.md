@@ -103,6 +103,7 @@ make install
 | **view saved lists** | `M` | open custom lists & articles viewer |
 | **copy list as markdown** | `y` (in lists viewer) | copy the selected list as markdown (or the article's url) |
 | **highlight text** | `h` | highlight the selected text, or remove the highlight you clicked |
+| **select with keyboard** | `V` | move with `h/j/k/l/w/b/e/0/$`, start selecting with `v`, then highlight (`enter`) or copy (`y`) |
 | **highlight jump** | `}` / `{` | jump to next / previous highlight |
 | **view highlights** | `"` | open saved highlights to jump to, copy (`y`), delete (`d`) or restore (`u`) them |
 | **open recent article** | `1`–`9` | open recent article from launch dashboard (up to `general.show_recent`) |

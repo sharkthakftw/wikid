@@ -146,6 +146,7 @@ fn draw_with_palette(f: &mut Frame, app: &mut App) {
 
     let is_modal_open = (app.input_mode != InputMode::Normal
         && app.input_mode != InputMode::LocalSearch
+        && app.input_mode != InputMode::Visual
         && app.input_mode != InputMode::LinkPeek)
         || app
             .workspace
