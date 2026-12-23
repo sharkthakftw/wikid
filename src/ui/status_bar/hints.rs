@@ -121,7 +121,7 @@ pub fn get_center_spans(
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::Highlights => vec![Span::styled(
-            "h/l pane · j/k navigate · enter open · t tab · y copy · d delete · u undo · esc close",
+            "h/l pane · j/k navigate · enter jump · o article · t tab · y copy · d delete · u undo · esc close",
             Style::default()
                 .fg(theme::current().lime)
                 .add_modifier(Modifier::BOLD),
