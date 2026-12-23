@@ -251,9 +251,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('r') => {
                 app.fetch_random_article();
             }
-            KeyCode::Char('a')
-                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) =>
-            {
+            KeyCode::Char('a') => {
                 app.toggle_spoken_audio();
             }
             KeyCode::Char('A') => {
@@ -327,7 +325,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char(',') if key.modifiers.is_empty() => {
                 app.input_mode = crate::app::InputMode::Settings;
             }
-            KeyCode::Char('/') => {
+            KeyCode::Char('/')
+                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) =>
+            {
                 app.enter_local_search_mode();
             }
             KeyCode::Char('d') if !app.active_pane().search.matches.is_empty() => {
