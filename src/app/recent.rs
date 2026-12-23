@@ -219,9 +219,10 @@ impl App {
 
 pub fn compute_semantic_hints(titles: &[String]) -> Vec<Option<SemanticHint>> {
     const RESERVED_KEYS: &[char] = &[
-        'f', 'n', 'd', 't', 'r', 'q', 'z', 'a', 'F', 'N', 'D', 'T', 'R', 'Q', 'Z', 'A', ':', '?',
-        ',', '/', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
+        'f', 'n', 'd', 't', 'r', 'q', 'M', 'S', 'v', 'x', 'u', ':', '?', ',', '/', '"', '%',
     ];
+
+    let is_reserved = |key: char| RESERVED_KEYS.iter().any(|k| k.eq_ignore_ascii_case(&key));
 
     let mut used_keys = std::collections::HashSet::new();
     let mut hints = Vec::with_capacity(titles.len());
@@ -235,7 +236,7 @@ pub fn compute_semantic_hints(titles: &[String]) -> Vec<Option<SemanticHint>> {
             prev_is_space = ch.is_whitespace() || ch == '(' || ch == '[' || ch == '-';
             if is_word_start && !ch.is_whitespace() {
                 let lower = ch.to_ascii_lowercase();
-                if !RESERVED_KEYS.contains(&lower) && used_keys.insert(lower) {
+                if !is_reserved(lower) && used_keys.insert(lower) {
                     assigned = Some(SemanticHint {
                         key: lower,
                         char_idx: idx,
@@ -250,7 +251,7 @@ pub fn compute_semantic_hints(titles: &[String]) -> Vec<Option<SemanticHint>> {
             for (idx, ch) in title.char_indices() {
                 if !ch.is_whitespace() {
                     let lower = ch.to_ascii_lowercase();
-                    if !RESERVED_KEYS.contains(&lower) && used_keys.insert(lower) {
+                    if !is_reserved(lower) && used_keys.insert(lower) {
                         assigned = Some(SemanticHint {
                             key: lower,
                             char_idx: idx,

@@ -240,7 +240,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                     app.open_link_peek(title, raw_target, anchor_x, anchor_y);
                 }
             }
-            KeyCode::Char('z') => {
+            KeyCode::Char('z')
+                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) =>
+            {
                 app.toggle_zen_mode();
             }
             KeyCode::Char('F') => {
@@ -249,7 +251,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('r') => {
                 app.fetch_random_article();
             }
-            KeyCode::Char('a') => {
+            KeyCode::Char('a')
+                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) =>
+            {
                 app.toggle_spoken_audio();
             }
             KeyCode::Char('A') => {
@@ -389,7 +393,9 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             {
                 app.edit_search_mode();
             }
-            KeyCode::Char('I') => {
+            KeyCode::Char('I')
+                if !matches!(app.active_pane().content, crate::app::PaneContent::Empty) =>
+            {
                 app.toggle_images();
             }
             KeyCode::Char('s') => {
