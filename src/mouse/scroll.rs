@@ -1,4 +1,4 @@
-use crate::app::{App, InputMode, PaneContent, SettingItem};
+use crate::app::{App, InputMode, SettingItem};
 use ratatui::layout::Rect;
 
 pub fn handle_scroll(
@@ -148,29 +148,59 @@ fn handle_modal_scroll(app: &mut App, delta: i32, col: u16, row: u16, size: Rect
             true
         }
         InputMode::Categories => {
-            let total = match &app.active_pane().content {
-                PaneContent::ArticleText { parsed_doc, .. } => parsed_doc.categories.len(),
-                _ => 0,
-            };
-            if total > 0 {
-                if delta < 0 {
-                    app.modals.categories_modal.cursor_idx =
-                        if app.modals.categories_modal.cursor_idx == 0 {
-                            total - 1
-                        } else {
-                            app.modals.categories_modal.cursor_idx - 1
-                        };
-                } else {
-                    app.modals.categories_modal.cursor_idx =
-                        (app.modals.categories_modal.cursor_idx + 1) % total;
-                }
+            let (_, left_area, right_area) =
+                crate::ui::modals::compute_categories_modal_areas(size);
+            let modal = &mut app.modals.categories_modal;
+
+            if col >= right_area.x
+                && col < right_area.x + right_area.width
+                && row >= right_area.y
+                && row < right_area.y + right_area.height
+            {
+                modal.focus_right = true;
+            } else if col >= left_area.x
+                && col < left_area.x + left_area.width
+                && row >= left_area.y
+                && row < left_area.y + left_area.height
+            {
+                modal.focus_right = false;
+            } else {
+                return true;
             }
+
+            let key = match delta.signum() {
+                -1 => crossterm::event::KeyCode::Up,
+                1 => crossterm::event::KeyCode::Down,
+                _ => return true,
+            };
+            crate::keybinds::categories::handle_categories_mode(
+                app,
+                crossterm::event::KeyEvent::new(key, crossterm::event::KeyModifiers::NONE),
+            );
             true
         }
         InputMode::Highlights => {
-            app.modals
-                .highlights_modal
-                .move_cursor(&app.user_data.highlights, delta.signum() as isize);
+            let (_, left_area, right_area) =
+                crate::ui::modals::highlights::compute_highlights_modal_areas(size);
+            let modal = &mut app.modals.highlights_modal;
+
+            if col >= right_area.x
+                && col < right_area.x + right_area.width
+                && row >= right_area.y
+                && row < right_area.y + right_area.height
+            {
+                modal.focus_right = true;
+            } else if col >= left_area.x
+                && col < left_area.x + left_area.width
+                && row >= left_area.y
+                && row < left_area.y + left_area.height
+            {
+                modal.focus_right = false;
+            } else {
+                return true;
+            }
+
+            modal.move_cursor(&app.user_data.highlights, delta.signum() as isize);
             true
         }
         InputMode::DailyFeedModal => {

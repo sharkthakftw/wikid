@@ -73,6 +73,8 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   h                   add / remove highlight"),
             Line::from("   }/{                 next / prev highlight"),
             Line::from("   \"                   view highlights"),
+            Line::from("   o (highlights)      open article from highlights column"),
+            Line::from("   Y (highlights)      copy selected article URL"),
             Line::from(""),
             Line::from(vec![Span::styled(
                 " panes & tabs",
@@ -172,6 +174,8 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   h                   add / remove highlight"),
             Line::from("   }/{                 next / prev highlight"),
             Line::from("   \"                   view highlights"),
+            Line::from("   o (highlights)      open article from highlights column"),
+            Line::from("   Y (highlights)      copy selected article URL"),
             Line::from(""),
             Line::from(vec![Span::styled(
                 " general",

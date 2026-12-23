@@ -105,7 +105,7 @@ make install
 | **highlight text** | `h` | highlight the selected text, or remove the highlight you clicked |
 | **select with keyboard** | `V` | move with `h/j/k/l/w/b/e/0/$`, start selecting with `v`, then highlight (`enter`) or copy (`y`) |
 | **highlight jump** | `}` / `{` | jump to next / previous highlight |
-| **view highlights** | `"` | open saved highlights to jump to, copy (`y`), delete (`d`) or restore (`u`) them |
+| **view highlights** | `"` | open saved highlights to jump to, copy (`y`), copy the article URL (`Y`), delete (`d`) or restore (`u`) them |
 | **open recent article** | `1`–`9` | open recent article from launch dashboard (up to `general.show_recent`) |
 | **search wikipedia** | `ctrl-s` | open search modal (opens in new tab) |
 | **open search result** | `0`–`9` | open numbered search result directly |
