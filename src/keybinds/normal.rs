@@ -274,11 +274,21 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
                 app.toggle_categories_modal();
             }
             KeyCode::Char('m') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                app.workspace.pending_mark = Some(crate::app::PendingMark::Set);
+                if matches!(
+                    app.active_pane().content,
+                    crate::app::PaneContent::ArticleText { .. }
+                ) {
+                    app.workspace.pending_mark = Some(crate::app::PendingMark::Set);
+                }
             }
             KeyCode::Char('\'') => {
-                app.workspace.mark_cursor_idx = 0;
-                app.workspace.pending_mark = Some(crate::app::PendingMark::Jump);
+                if matches!(
+                    app.active_pane().content,
+                    crate::app::PaneContent::ArticleText { .. }
+                ) {
+                    app.workspace.mark_cursor_idx = 0;
+                    app.workspace.pending_mark = Some(crate::app::PendingMark::Jump);
+                }
             }
             KeyCode::Char('h') if key.modifiers.is_empty() => {
                 app.toggle_highlight();
