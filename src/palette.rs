@@ -126,6 +126,15 @@ pub const COMMANDS: &[CommandDef] = &[
         execute: |app| app.toggle_highlight(),
     },
     CommandDef {
+        id: "visual_mode",
+        label: "select text",
+        shortcut: Some("V"),
+        execute: |app| {
+            let height = crossterm::terminal::size().map_or(24, |size| size.1);
+            app.enter_visual_mode(height);
+        },
+    },
+    CommandDef {
         id: "highlights_viewer",
         label: "highlights viewer",
         shortcut: Some("\""),

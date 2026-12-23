@@ -1,0 +1,256 @@
+use super::{App, InputMode, PaneContent, TextSelection};
+use crate::parser::ParsedDocument;
+
+type Position = (usize, usize);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VisualMotion {
+    Left,
+    Right,
+    Up,
+    Down,
+    NextWord,
+    PrevWord,
+    WordEnd,
+    LineStart,
+    LineEnd,
+}
+
+fn line_chars(doc: &ParsedDocument, line_idx: usize) -> Vec<char> {
+    doc.lines
+        .get(line_idx)
+        .into_iter()
+        .flat_map(|line| line.spans.iter())
+        .flat_map(|span| span.content.chars())
+        .collect()
+}
+
+fn text_bounds(doc: &ParsedDocument, line_idx: usize) -> Option<(usize, usize)> {
+    if doc
+        .images
+        .iter()
+        .any(|img| (img.line_idx..img.line_idx + img.height_lines).contains(&line_idx))
+    {
+        return None;
+    }
+    let chars = line_chars(doc, line_idx);
+    let first = chars.iter().position(|c| !c.is_whitespace())?;
+    let last = chars.iter().rposition(|c| !c.is_whitespace())?;
+    Some((first, last))
+}
+
+fn next_text_line(doc: &ParsedDocument, from: usize) -> Option<(usize, usize, usize)> {
+    (from..doc.lines.len())
+        .find_map(|line| text_bounds(doc, line).map(|(first, last)| (line, first, last)))
+}
+
+fn prev_text_line(doc: &ParsedDocument, before: usize) -> Option<(usize, usize, usize)> {
+    (0..before)
+        .rev()
+        .find_map(|line| text_bounds(doc, line).map(|(first, last)| (line, first, last)))
+}
+
+fn word_bounds(doc: &ParsedDocument, (line, col): Position) -> (usize, usize) {
+    let chars = line_chars(doc, line);
+    let col = col.min(chars.len());
+    let start = chars[..col]
+        .iter()
+        .rposition(|c| c.is_whitespace())
+        .map_or(0, |idx| idx + 1);
+    let end = chars[col..]
+        .iter()
+        .position(|c| c.is_whitespace())
+        .map_or(chars.len(), |idx| col + idx);
+    (start, end)
+}
+
+fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -> Position {
+    let (line, col) = cursor;
+    let Some((first, last)) = text_bounds(doc, line) else {
+        return cursor;
+    };
+    let next_line = || next_text_line(doc, line + 1);
+    let prev_line = || prev_text_line(doc, line);
+    let chars = line_chars(doc, line);
+    let next_word = |from: usize| {
+        (from..=last)
+            .skip_while(|&idx| !chars[idx].is_whitespace())
+            .find(|&idx| !chars[idx].is_whitespace())
+    };
+    match motion {
+        VisualMotion::Left if col > first => (line, col - 1),
+        VisualMotion::Left => prev_line().map_or(cursor, |(line, _, last)| (line, last)),
+        VisualMotion::Right if col < last => (line, col + 1),
+        VisualMotion::Right | VisualMotion::NextWord if next_word(col).is_none() => {
+            next_line().map_or((line, last), |(line, first, _)| (line, first))
+        }
+        VisualMotion::NextWord => (line, next_word(col).unwrap_or(last)),
+        VisualMotion::Right => cursor,
+        VisualMotion::Up => {
+            prev_line().map_or(cursor, |(line, first, last)| (line, col.clamp(first, last)))
+        }
+        VisualMotion::Down => {
+            next_line().map_or(cursor, |(line, first, last)| (line, col.clamp(first, last)))
+        }
+        VisualMotion::PrevWord => {
+            let start = word_bounds(doc, cursor).0;
+            if col > start {
+                return (line, start);
+            }
+            let (line, end) = match (first..start)
+                .rev()
+                .find(|&idx| !chars[idx].is_whitespace())
+            {
+                Some(end) => (line, end),
+                None => match prev_line() {
+                    Some((line, _, last)) => (line, last),
+                    None => return cursor,
+                },
+            };
+            (line, word_bounds(doc, (line, end)).0)
+        }
+        VisualMotion::WordEnd => {
+            let end = word_bounds(doc, cursor).1 - 1;
+            if col < end {
+                return (line, end);
+            }
+            let (line, start) = match next_word(col) {
+                Some(start) => (line, start),
+                None => match next_line() {
+                    Some((line, first, _)) => (line, first),
+                    None => return cursor,
+                },
+            };
+            (line, word_bounds(doc, (line, start)).1 - 1)
+        }
+        VisualMotion::LineStart => (line, first),
+        VisualMotion::LineEnd => (line, last),
+    }
+}
+
+impl App {
+    pub fn enter_visual_mode(&mut self, term_height: u16) {
+        if self.user_data.feed.active || self.active_pane().is_loading {
+            return;
+        }
+        let pane = self.active_pane_mut();
+        let PaneContent::ArticleText { parsed_doc, .. } = &pane.content else {
+            return;
+        };
+        let view_start = pane.scroll_offset;
+        let view_end = view_start + pane.effective_viewport_height(term_height);
+        let matched = pane
+            .search
+            .selected_match_idx
+            .and_then(|idx| pane.search.matches.get(idx))
+            .filter(|m| (view_start..view_end).contains(&m.line_idx))
+            .map(|m| {
+                let col = parsed_doc.lines[m.line_idx]
+                    .spans
+                    .iter()
+                    .flat_map(|span| span.content.chars())
+                    .scan(0, |byte, c| {
+                        let start = *byte;
+                        *byte += c.len_utf8();
+                        Some(start)
+                    })
+                    .take_while(|&start| start < m.start_byte_offset)
+                    .count();
+                (m.line_idx, col)
+            });
+        let Some(cursor) = matched.or_else(|| {
+            next_text_line(parsed_doc, view_start)
+                .or_else(|| prev_text_line(parsed_doc, view_start))
+                .map(|(line, first, _)| (line, first))
+        }) else {
+            return;
+        };
+        pane.selection = Default::default();
+        pane.selection.visual_cursor = Some(cursor);
+        self.input_mode = InputMode::Visual;
+        self.sync_visual_selection(term_height);
+    }
+
+    pub fn exit_visual_mode(&mut self) {
+        self.active_pane_mut().selection = Default::default();
+        self.input_mode = InputMode::Normal;
+    }
+
+    pub fn toggle_visual_anchor(&mut self, term_height: u16) {
+        let selection = &mut self.active_pane_mut().selection;
+        selection.selection_anchor = match selection.selection_anchor {
+            Some(_) => None,
+            None => selection.visual_cursor,
+        };
+        self.sync_visual_selection(term_height);
+    }
+
+    pub fn move_visual_cursor(&mut self, motion: VisualMotion, term_height: u16) {
+        let pane = self.active_pane_mut();
+        if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+            && let Some(cursor) = pane.selection.visual_cursor
+        {
+            pane.selection.visual_cursor = Some(move_position(parsed_doc, cursor, motion));
+        }
+        self.sync_visual_selection(term_height);
+    }
+
+    pub fn highlight_visual_selection(&mut self) {
+        let pane = self.active_pane();
+        if let PaneContent::ArticleText {
+            title, parsed_doc, ..
+        } = &pane.content
+            && pane.selection.selection_anchor.is_none()
+            && let Some(cursor) = pane.selection.visual_cursor
+            && let Some(selection) = &pane.selection.text_selection
+            && self
+                .user_data
+                .highlights
+                .find_at(title, parsed_doc, selection)
+                .is_none()
+        {
+            let (start, end) = word_bounds(parsed_doc, cursor);
+            self.active_pane_mut().selection.text_selection = Some(TextSelection {
+                start: (cursor.0, start),
+                end: (cursor.0, end),
+            });
+        }
+        self.toggle_highlight();
+        self.exit_visual_mode();
+    }
+
+    pub fn copy_visual_selection(&mut self) {
+        let pane = self.active_pane();
+        if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+            && let Some(selection) = &pane.selection.text_selection
+        {
+            let text = crate::mouse::selection::extract_selected_text(parsed_doc, selection);
+            if crate::clipboard::copy_to_clipboard(&text) {
+                let count = text.chars().count();
+                self.set_status_message(format!("copied {} characters to clipboard", count));
+            } else {
+                self.set_status_message("failed to copy (no clipboard backend found)");
+            }
+        }
+        self.exit_visual_mode();
+    }
+
+    fn sync_visual_selection(&mut self, term_height: u16) {
+        let pane = self.active_pane_mut();
+        let Some(cursor) = pane.selection.visual_cursor else {
+            self.exit_visual_mode();
+            return;
+        };
+        let anchor = pane.selection.selection_anchor.unwrap_or(cursor);
+        let (start, end) = (anchor.min(cursor), anchor.max(cursor));
+        pane.selection.text_selection = Some(TextSelection {
+            start,
+            end: (end.0, end.1 + 1),
+        });
+        let viewport = pane.effective_viewport_height(term_height);
+        pane.scroll_offset = pane
+            .scroll_offset
+            .max((cursor.0 + 1).saturating_sub(viewport))
+            .min(cursor.0);
+    }
+}

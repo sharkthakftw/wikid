@@ -26,6 +26,7 @@ pub fn get_mode_badge(app: &App) -> (&'static str, Color) {
             InputMode::Confirm => (" PROMPT ", theme::current().red),
             InputMode::Categories => (" CATEGORIES ", theme::current().teal),
             InputMode::Highlights => (" HIGHLIGHTS ", theme::current().lime),
+            InputMode::Visual => (" VISUAL ", theme::current().pink),
             InputMode::DailyFeedModal => (" DAILY ", theme::current().teal),
             InputMode::Dictionary => (" DEFINE ", theme::current().teal),
             InputMode::CommandPalette => (" COMMAND ", theme::current().yellow),
@@ -123,6 +124,12 @@ pub fn get_center_spans(
             "h/l pane · j/k navigate · enter open · t tab · y copy · d delete · u undo · esc close",
             Style::default()
                 .fg(theme::current().lime)
+                .add_modifier(Modifier::BOLD),
+        )],
+        InputMode::Visual => vec![Span::styled(
+            "h/j/k/l/w/b/e move · v select · enter highlight · y copy · esc cancel",
+            Style::default()
+                .fg(theme::current().pink)
                 .add_modifier(Modifier::BOLD),
         )],
         InputMode::DailyFeedModal => {
