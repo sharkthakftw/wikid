@@ -126,12 +126,36 @@ pub fn get_center_spans(
                 .fg(theme::current().lime)
                 .add_modifier(Modifier::BOLD),
         )],
-        InputMode::Visual => vec![Span::styled(
-            "h/j/k/l/w/b/e move · v select · enter highlight · y copy · esc cancel",
-            Style::default()
-                .fg(theme::current().violet)
-                .add_modifier(Modifier::BOLD),
-        )],
+        InputMode::Visual => {
+            let pane = app.active_pane();
+            let count = if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+                && let Some(selection) = &pane.selection.text_selection
+            {
+                crate::mouse::selection::extract_selected_text(parsed_doc, selection)
+                    .chars()
+                    .count()
+            } else {
+                0
+            };
+            if app.active_pane().selection.selection_anchor.is_some() {
+                vec![Span::styled(
+                    format!(
+                        "{} selected · v clear selection · enter highlight · y copy · esc cancel",
+                        count
+                    ),
+                    Style::default()
+                        .fg(theme::current().violet)
+                        .add_modifier(Modifier::BOLD),
+                )]
+            } else {
+                vec![Span::styled(
+                    "move · v start selection · enter highlight word · y copy · esc cancel",
+                    Style::default()
+                        .fg(theme::current().violet)
+                        .add_modifier(Modifier::BOLD),
+                )]
+            }
+        }
         InputMode::DailyFeedModal => {
             if let Some(modal) = &app.modals.daily_feed_modal {
                 if modal.kind == crate::ui::modals::DailyFeedKind::OnThisDay {
