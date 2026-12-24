@@ -149,7 +149,7 @@ pub fn get_center_spans(
                 )]
             } else {
                 vec![Span::styled(
-                    "move · v start selection · enter highlight word · y copy · esc cancel",
+                    "move · v start selection · d define · enter highlight word · y copy · esc cancel",
                     Style::default()
                         .fg(theme::current().violet)
                         .add_modifier(Modifier::BOLD),

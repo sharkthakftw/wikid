@@ -10,6 +10,7 @@ pub struct DictionaryState {
     pub max_scroll: Cell<usize>,
     pub page_height: Cell<usize>,
     pub anchor: (u16, u16),
+    pub return_to_visual: bool,
 }
 
 impl DictionaryState {
@@ -54,6 +55,7 @@ impl App {
             max_scroll: Cell::new(0),
             page_height: Cell::new(1),
             anchor: (x, y),
+            return_to_visual: false,
         });
         self.modals.link_peek = None;
         self.input_mode = InputMode::Dictionary;
@@ -61,6 +63,59 @@ impl App {
 }
 
 impl App {
+    pub fn define_visual_word(&mut self) {
+        let pane = self.active_pane();
+        if pane.selection.selection_anchor.is_some() {
+            return;
+        }
+        let Some((line_idx, col)) = pane.selection.visual_cursor else {
+            return;
+        };
+        let super::PaneContent::ArticleText { parsed_doc, .. } = &pane.content else {
+            return;
+        };
+        let Some(line) = parsed_doc.lines.get(line_idx) else {
+            return;
+        };
+        let text: String = line
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        let Some((byte, character)) = text.char_indices().nth(col) else {
+            return;
+        };
+        if !character.is_alphanumeric() {
+            return;
+        }
+        let mut start = byte;
+        for (idx, ch) in text[..byte].char_indices().rev() {
+            if !ch.is_alphanumeric() {
+                break;
+            }
+            start = idx;
+        }
+        let end = text[byte..]
+            .char_indices()
+            .find(|(_, ch)| !ch.is_alphanumeric())
+            .map_or(text.len(), |(idx, _)| byte + idx);
+        let (width, height) = crossterm::terminal::size().unwrap_or((80, 24));
+        let rect = crate::mouse::active_pane_rect(self, width, height);
+        let x = rect
+            .x
+            .saturating_add(2)
+            .saturating_add(crate::ui::display_width(&text[..start]).min(u16::MAX as usize) as u16);
+        let y = rect.y.saturating_add(1).saturating_add(
+            line_idx
+                .saturating_sub(pane.scroll_offset)
+                .min(u16::MAX as usize) as u16,
+        );
+        self.lookup_word_at(&text[start..end], x, y);
+        if let Some(state) = &mut self.modals.dictionary {
+            state.return_to_visual = true;
+        }
+    }
+
     pub fn define_local_match(&mut self) {
         let pane = self.active_pane();
         let Some(hit) = pane

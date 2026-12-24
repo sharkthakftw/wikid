@@ -20,6 +20,10 @@ pub fn handle_visual_mode(app: &mut App, key: KeyEvent, term_height: u16) {
             app.highlight_visual_selection();
             return;
         }
+        KeyCode::Char('d') => {
+            app.define_visual_word();
+            return;
+        }
         KeyCode::Char('y') => {
             app.copy_visual_selection();
             return;

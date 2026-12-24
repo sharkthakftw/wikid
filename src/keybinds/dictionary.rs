@@ -3,8 +3,17 @@ use crossterm::event::{KeyCode, KeyEvent};
 pub fn handle_key(app: &mut App, key: KeyEvent) {
     match key.code {
         KeyCode::Esc | KeyCode::Char('q') => {
+            let return_to_visual = app
+                .modals
+                .dictionary
+                .as_ref()
+                .is_some_and(|state| state.return_to_visual);
             app.modals.dictionary = None;
-            app.input_mode = InputMode::Normal;
+            app.input_mode = if return_to_visual {
+                InputMode::Visual
+            } else {
+                InputMode::Normal
+            };
         }
         KeyCode::Char('y') => {
             if let Some(Ok(result)) = app
