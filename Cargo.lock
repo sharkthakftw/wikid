@@ -1919,7 +1919,7 @@ dependencies = [
 
 [[package]]
 name = "wikid"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "base64",
  "crossterm",

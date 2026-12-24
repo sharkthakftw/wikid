@@ -1,13 +1,19 @@
 ## new feature(s)
-- english wiktionary popup (double click word or press `d` on local search match): [675fe7a](https://github.com/sharkthakftw/wikid/commit/675fe7ab131ecdd29c68e781f175116485cd3138)
-- cache wiktionary definitions: [3d59858](https://github.com/sharkthakftw/wikid/commit/3d59858ade2dc581a6032c9032be543c1e46bde4)
-- exempt saved lists' articles from expiration: [0857862](https://github.com/sharkthakftw/wikid/commit/0857862f841a9e5d21524b7789551a5e30e325fa)
+### text highlighting: [62323a7](https://github.com/sharkthakftw/wikid/commit/62323a7d0022d83b8c6bec3d49ec55927ef2cebf)
+- `h` to highlight selected text
+- `} / {` to jump between highlights
+- `"` opens the highlights modal
+- `y` to copy as markdown, `Y` to copy article url (in the modal)
+- saved in `highlights.json`
+- config option `reader.highlight_color`: [23a2f35](https://github.com/sharkthakftw/wikid/commit/23a2f358df5f3df5f9781acbcd49b82b7e942765)
+### visual mode: [b061fb9](https://github.com/sharkthakftw/wikid/commit/b061fb922ecb34b946b7428a3a76e42a117117b5)
+- `V` to toggle
+- `h/j/k/l/w/b/0/$` to move
+- `v` to start selecting, `y` to copy as markdown
+- `enter` to highlight selected text
+- `d` to define word under cursor [06c8e37](https://github.com/sharkthakftw/wikid/commit/06c8e37e988a589d1ed23a82668a5529372726a5)
 ## bug fix(es)
-- fix staggered center message: [65435c3](https://github.com/sharkthakftw/wikid/commit/65435c368ef4d66705115875f23527b9eccae8f8)
-- guard reflow offset mapping with text equivalence: [b81748a](https://github.com/sharkthakftw/wikid/commit/b81748abbc6535d483666860d5d715602bd1ff41)
-- fix a single pending featured-article being overwritten by requests from another pane: [591e7be](https://github.com/sharkthakftw/wikid/commit/591e7be789a5df24a0cf88c3c6f1dcc31b6e9447)
-- fix feed reset not invalidating outstanding batches: [7c0039f](https://github.com/sharkthakftw/wikid/commit/7c0039f0a24cb3eb9bbe8ea9392d867a0e792d59)
-- prevent repeated failed halfblock decodes: [e3fc49a](https://github.com/sharkthakftw/wikid/commit/e3fc49a3f735f45cb9b65d0972c2d87cdebbee27)
-- avoid pending image requests when images are disabled: [e3fc49a](https://github.com/sharkthakftw/wikid/commit/e3fc49a3f735f45cb9b65d0972c2d87cdebbee27)
-- fix summary and image failures identifying targets without distinguishing successive requests for the save target: [5079e19](https://github.com/sharkthakftw/wikid/commit/5079e194e716925b3449f746ee16d7204aef8d98)
-- show news footers when stories are empty: [ee15c3b](https://github.com/sharkthakftw/wikid/commit/ee15c3be377fe1034894ed61fb805c6327955d41)
+- disable marks on non-article pages: [c80674e](https://github.com/sharkthakftw/wikid/commit/c80674e79a80ed0a2a6cc34510585a6588205435)
+- fix wrong row recent articles row calculation: [779ecc5](https://github.com/sharkthakftw/wikid/commit/779ecc56ddccd05143c856f82f3bd081e828877e)
+- improved scrolling on categories modal: [065bfa4](https://github.com/sharkthakftw/wikid/commit/065bfa491b07fed58cb8d7b154c653b9cef5c488)
+- keep keybinds out of semantic hints: [17](https://github.com/sharkthakftw/wikid/pull/17)
