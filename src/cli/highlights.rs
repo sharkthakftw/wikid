@@ -34,7 +34,18 @@ pub fn run_highlights(args: &HighlightsArgs) -> Result<(), Box<dyn std::error::E
         return Ok(());
     };
 
-    let items = store.get(title);
+    let key = HighlightsStore::key(title);
+    let matched = store.articles.get_key_value(&key).or_else(|| {
+        let lowercase = key.to_lowercase();
+        store
+            .articles
+            .iter()
+            .find(|(stored_title, _)| stored_title.to_lowercase() == lowercase)
+    });
+    let Some((title, items)) = matched else {
+        eprintln!("Error: no highlights for '{}'", title);
+        std::process::exit(1);
+    };
     if items.is_empty() {
         eprintln!("Error: no highlights for '{}'", title);
         std::process::exit(1);
