@@ -14,6 +14,22 @@ pub fn handle_search_mode(app: &mut App, key: KeyEvent) {
 
 pub fn handle_local_search_mode(app: &mut App, key: KeyEvent, term_height: u16) {
     match key.code {
+        KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            app.clear_local_search();
+            app.update_local_search(term_height);
+        }
+        KeyCode::Char('w') | KeyCode::Backspace
+            if key.modifiers.contains(KeyModifiers::CONTROL) =>
+        {
+            let q = &mut app.active_pane_mut().search.query;
+            while q.ends_with(char::is_whitespace) {
+                q.pop();
+            }
+            while q.chars().last().is_some_and(|c| !c.is_whitespace()) {
+                q.pop();
+            }
+            app.update_local_search(term_height);
+        }
         KeyCode::Char(c) => {
             let pane = app.active_pane_mut();
             pane.search.query.push(c);
