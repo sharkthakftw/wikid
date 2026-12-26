@@ -61,13 +61,12 @@ impl App {
                     && modal.url == url
                     && request_id.is_some()
                     && modal.request.id() == request_id
+                    && let Some(id) = request_id
                 {
-                    if let Some(id) = request_id {
-                        modal.request = crate::app::RequestState::Failed {
-                            id,
-                            error: error.clone(),
-                        };
-                    }
+                    modal.request = crate::app::RequestState::Failed {
+                        id,
+                        error: error.clone(),
+                    };
                 }
             }
             BackgroundRequest::Stats | BackgroundRequest::ShortenUrl => {}
