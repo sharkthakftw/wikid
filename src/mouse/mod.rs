@@ -131,18 +131,10 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
                         .nth(row)
                 })
                 .and_then(|line| {
-                    line.char_indices().nth(col).map(|(b, _)| {
-                        let a = line[..b]
-                            .char_indices()
-                            .rev()
-                            .find(|(_, c)| !c.is_alphanumeric())
-                            .map_or(0, |(i, c)| i + c.len_utf8());
-                        let e = line[b..]
-                            .char_indices()
-                            .find(|(_, c)| !c.is_alphanumeric())
-                            .map_or(line.len(), |(i, _)| b + i);
-                        line.get(a..e).unwrap_or("").to_string()
-                    })
+                    line.char_indices()
+                        .nth(col)
+                        .and_then(|(b, _)| crate::app::dictionary::word_at_byte(&line, b))
+                        .map(|(_, w)| w.to_string())
                 });
             if let Some(word) = word.filter(|w| !w.is_empty()) {
                 let anchor = state.anchor;

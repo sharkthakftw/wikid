@@ -82,28 +82,12 @@ impl App {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        let Some((byte, character)) = text.char_indices().nth(col) else {
+        let Some((byte, _)) = text.char_indices().nth(col) else {
             return;
         };
-        let is_word_char = |ch: char| ch.is_alphanumeric() || matches!(ch, '-' | '\'' | '’');
-        if !character.is_alphanumeric() {
+        let Some((start, word)) = word_at_byte(&text, byte) else {
             return;
-        }
-        let mut start = byte;
-        for (idx, ch) in text[..byte].char_indices().rev() {
-            if !is_word_char(ch) {
-                break;
-            }
-            start = idx;
-        }
-        let end = text[byte..]
-            .char_indices()
-            .find(|(_, ch)| !is_word_char(*ch))
-            .map_or(text.len(), |(idx, _)| byte + idx);
-        let word = text[start..end].trim_matches(|ch: char| !ch.is_alphanumeric());
-        if word.is_empty() {
-            return;
-        }
+        };
         let (width, height) = crossterm::terminal::size().unwrap_or((80, 24));
         let rect = crate::mouse::active_pane_rect(self, width, height);
         let x = rect
@@ -141,29 +125,7 @@ impl App {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        let (mut start, mut end) = (hit.start_byte_offset, hit.end_byte_offset);
-        if text.get(start..end).is_none() {
-            return;
-        }
-        while start > 0 {
-            let Some((i, c)) = text[..start].char_indices().next_back() else {
-                break;
-            };
-            if !c.is_alphanumeric() {
-                break;
-            }
-            start = i;
-        }
-        while end < text.len() {
-            let Some(c) = text[end..].chars().next() else {
-                break;
-            };
-            if !c.is_alphanumeric() {
-                break;
-            }
-            end += c.len_utf8();
-        }
-        if let Some(word) = text.get(start..end) {
+        if let Some((start, word)) = word_at_byte(&text, hit.start_byte_offset) {
             let pane_rect = crate::mouse::active_pane_rect(
                 self,
                 crossterm::terminal::size().map_or(80, |size| size.0),
@@ -180,4 +142,27 @@ impl App {
             self.lookup_word_at(word, x, y);
         }
     }
+}
+
+pub fn word_at_byte(text: &str, byte: usize) -> Option<(usize, &str)> {
+    let ch = text.get(byte..)?.chars().next()?;
+    let is_word_char = |c: char| c.is_alphanumeric() || matches!(c, '-' | '\'' | '’');
+    if !ch.is_alphanumeric() {
+        return None;
+    }
+
+    let start = text[..byte]
+        .char_indices()
+        .rev()
+        .find(|&(_, c)| !is_word_char(c))
+        .map_or(0, |(idx, c)| idx + c.len_utf8());
+    let end = text[byte..]
+        .char_indices()
+        .find(|&(_, c)| !is_word_char(c))
+        .map_or(text.len(), |(idx, _)| byte + idx);
+
+    let trimmed_left = text[start..end].trim_start_matches(|c: char| !c.is_alphanumeric());
+    let real_start = end - trimmed_left.len();
+    let word = trimmed_left.trim_end_matches(|c: char| !c.is_alphanumeric());
+    (!word.is_empty()).then_some((real_start, word))
 }
