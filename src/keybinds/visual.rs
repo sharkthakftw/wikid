@@ -12,12 +12,14 @@ pub fn handle_visual_mode(app: &mut App, key: KeyEvent, term_height: u16) {
         KeyCode::Char('e') => VisualMotion::WordEnd,
         KeyCode::Char('0') | KeyCode::Home => VisualMotion::LineStart,
         KeyCode::Char('$') | KeyCode::End => VisualMotion::LineEnd,
-        KeyCode::Char('v') | KeyCode::Char(' ') => {
+        KeyCode::Char('g') => VisualMotion::Top,
+        KeyCode::Char('G') => VisualMotion::Bottom,
+        KeyCode::Char(' ') => {
             app.toggle_visual_anchor(term_height);
             return;
         }
         KeyCode::Enter => {
-            app.highlight_visual_selection();
+            app.highlight_visual_selection(term_height);
             return;
         }
         KeyCode::Char('d') => {

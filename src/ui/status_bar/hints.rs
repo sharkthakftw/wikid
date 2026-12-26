@@ -140,7 +140,7 @@ pub fn get_center_spans(
             if app.active_pane().selection.selection_anchor.is_some() {
                 vec![Span::styled(
                     format!(
-                        "{} selected · v clear selection · enter highlight · y copy · esc cancel",
+                        "{} selected · space clear selection · enter highlight · y copy · esc cancel",
                         count
                     ),
                     Style::default()
@@ -149,7 +149,7 @@ pub fn get_center_spans(
                 )]
             } else {
                 vec![Span::styled(
-                    "move · v start selection · d define · enter highlight word · y copy · esc cancel",
+                    "move · space start selection · d define · enter highlight word · y copy · esc cancel",
                     Style::default()
                         .fg(theme::current().violet)
                         .add_modifier(Modifier::BOLD),

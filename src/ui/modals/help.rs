@@ -110,6 +110,20 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   M                   open saved lists viewer"),
             Line::from(""),
             Line::from(vec![Span::styled(
+                " visual mode",
+                Style::default().fg(theme::current().violet).bold(),
+            )]),
+            Line::from("   V                   enter / exit visual mode"),
+            Line::from("   h/j/k/l             move cursor"),
+            Line::from("   w/b/e               next / prev / end of word"),
+            Line::from("   0/$                 line start / end"),
+            Line::from("   g/G                 jump to top / bottom"),
+            Line::from("   space           toggle selection anchor"),
+            Line::from("   enter               highlight selection"),
+            Line::from("   d                   define word under cursor"),
+            Line::from("   y                   copy selection"),
+            Line::from(""),
+            Line::from(vec![Span::styled(
                 " general",
                 Style::default().fg(theme::current().violet).bold(),
             )]),
@@ -228,6 +242,20 @@ pub fn render_help_modal(f: &mut Frame, app: &crate::app::App, size: Rect) {
             Line::from("   m                   save article to custom list"),
             Line::from("   M                   open saved lists viewer"),
             Line::from("   y                   copy article link or list as markdown"),
+            Line::from(""),
+            Line::from(vec![Span::styled(
+                " visual mode",
+                Style::default().fg(theme::current().violet).bold(),
+            )]),
+            Line::from("   V                   enter / exit visual mode"),
+            Line::from("   h/j/k/l             move cursor"),
+            Line::from("   w/b/e               next / prev / end of word"),
+            Line::from("   0/$                 line start / end"),
+            Line::from("   g/G                 jump to top / bottom"),
+            Line::from("   v / space           toggle selection anchor"),
+            Line::from("   enter               highlight selection"),
+            Line::from("   d                   define word under cursor"),
+            Line::from("   y                   copy selection"),
         ];
 
         let longest = left_lines.len().max(right_lines.len());

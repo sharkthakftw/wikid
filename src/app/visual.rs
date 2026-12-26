@@ -14,6 +14,8 @@ pub enum VisualMotion {
     WordEnd,
     LineStart,
     LineEnd,
+    Top,
+    Bottom,
 }
 
 fn line_chars(doc: &ParsedDocument, line_idx: usize) -> Vec<char> {
@@ -125,6 +127,10 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
         }
         VisualMotion::LineStart => (line, first),
         VisualMotion::LineEnd => (line, last),
+        VisualMotion::Top => next_text_line(doc, 0).map_or(cursor, |(l, first, _)| (l, first)),
+        VisualMotion::Bottom => {
+            prev_text_line(doc, doc.lines.len()).map_or(cursor, |(l, _, last)| (l, last))
+        }
     }
 }
 
@@ -195,28 +201,40 @@ impl App {
         self.sync_visual_selection(term_height);
     }
 
-    pub fn highlight_visual_selection(&mut self) {
+    pub fn highlight_visual_selection(&mut self, term_height: u16) {
         let pane = self.active_pane();
+        let cursor = pane.selection.visual_cursor;
         if let PaneContent::ArticleText {
             title, parsed_doc, ..
         } = &pane.content
             && pane.selection.selection_anchor.is_none()
-            && let Some(cursor) = pane.selection.visual_cursor
+            && let Some((line_idx, col)) = cursor
             && let Some(selection) = &pane.selection.text_selection
             && self
                 .user_data
                 .highlights
                 .find_at(title, parsed_doc, selection)
                 .is_none()
+            && let Some(line) = parsed_doc.lines.get(line_idx)
         {
-            let (start, end) = word_bounds(parsed_doc, cursor);
-            self.active_pane_mut().selection.text_selection = Some(TextSelection {
-                start: (cursor.0, start),
-                end: (cursor.0, end),
-            });
+            let text: String = line.spans.iter().map(|s| s.content.as_ref()).collect();
+            if let Some((byte, _)) = text.char_indices().nth(col)
+                && let Some((start_byte, word)) =
+                    crate::app::dictionary::word_at_byte(&text, byte)
+            {
+                let start_col = text[..start_byte].chars().count();
+                let end_col = start_col + word.chars().count();
+                self.active_pane_mut().selection.text_selection = Some(TextSelection {
+                    start: (line_idx, start_col),
+                    end: (line_idx, end_col),
+                });
+            }
         }
         self.toggle_highlight();
-        self.exit_visual_mode();
+        let selection = &mut self.active_pane_mut().selection;
+        selection.visual_cursor = cursor;
+        selection.selection_anchor = None;
+        self.sync_visual_selection(term_height);
     }
 
     pub fn copy_visual_selection(&mut self) {
