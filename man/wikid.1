@@ -19,6 +19,11 @@ wikid \- feature-rich terminal Wikipedia client
 .RI [ \-m " | " \-\-markdown ]
 .RI [ list ]
 .br
+.B wikid highlights
+.RI [ \-j " | " \-\-json ]
+.RI [ \-m " | " \-\-markdown ]
+.RI [ title ]
+.br
 .B wikid category
 .RI [ \-j " | " \-\-json ]
 .I title
@@ -98,6 +103,20 @@ for JSON output, or
 or
 .B \-\-markdown
 to print the list as markdown.
+.TP
+.BI "highlights [" "\-j" "] [" "\-m" "] [" title "]"
+Print the titles of articles with highlights or, when
+.I title
+is given, the highlights in that article.
+Pass
+.B \-j
+or
+.B \-\-json
+for JSON output, or
+.B \-m
+or
+.B \-\-markdown
+to print highlights as markdown.
 .TP
 .BI "category [" "\-j" "] " title
 Fetch and print the categories for the Wikipedia article titled

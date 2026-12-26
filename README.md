@@ -261,6 +261,7 @@ wikid can also be run headlessly from the command line without opening the tui:
 | `wikid random` | fetch and print random article summary (`-f, --full`, `-j, --json`) |
 | `wikid completions <shell>` | generate shell completions (`fish`) |
 | `wikid lists [name]` | print saved lists, or one list's articles (`-m, --markdown`, `-j, --json`) |
+| `wikid highlights [title]` | print highlighted articles, or highlights in one article (`-m, --markdown`, `-j, --json`) |
 | `wikid path` | print config path |
 | `wikid help` | print help information |
 | `wikid version` | print version |
