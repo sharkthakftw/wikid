@@ -52,6 +52,19 @@ fn prev_text_line(doc: &ParsedDocument, before: usize) -> Option<(usize, usize, 
         .find_map(|line| text_bounds(doc, line).map(|(first, last)| (line, first, last)))
 }
 
+fn word_selection_at(doc: &ParsedDocument, (line_idx, col): Position) -> Option<TextSelection> {
+    let line = doc.lines.get(line_idx)?;
+    let text: String = line.spans.iter().map(|s| s.content.as_ref()).collect();
+    let (byte, _) = text.char_indices().nth(col)?;
+    let (start_byte, word) = crate::app::dictionary::word_at_byte(&text, byte)?;
+    let start_col = text[..start_byte].chars().count();
+    let end_col = start_col + word.chars().count();
+    Some(TextSelection {
+        start: (line_idx, start_col),
+        end: (line_idx, end_col),
+    })
+}
+
 fn word_bounds(doc: &ParsedDocument, (line, col): Position) -> (usize, usize) {
     let chars = line_chars(doc, line);
     let col = col.min(chars.len());
@@ -208,27 +221,16 @@ impl App {
             title, parsed_doc, ..
         } = &pane.content
             && pane.selection.selection_anchor.is_none()
-            && let Some((line_idx, col)) = cursor
+            && let Some(pos) = cursor
             && let Some(selection) = &pane.selection.text_selection
             && self
                 .user_data
                 .highlights
                 .find_at(title, parsed_doc, selection)
                 .is_none()
-            && let Some(line) = parsed_doc.lines.get(line_idx)
+            && let Some(word_sel) = word_selection_at(parsed_doc, pos)
         {
-            let text: String = line.spans.iter().map(|s| s.content.as_ref()).collect();
-            if let Some((byte, _)) = text.char_indices().nth(col)
-                && let Some((start_byte, word)) =
-                    crate::app::dictionary::word_at_byte(&text, byte)
-            {
-                let start_col = text[..start_byte].chars().count();
-                let end_col = start_col + word.chars().count();
-                self.active_pane_mut().selection.text_selection = Some(TextSelection {
-                    start: (line_idx, start_col),
-                    end: (line_idx, end_col),
-                });
-            }
+            self.active_pane_mut().selection.text_selection = Some(word_sel);
         }
         self.toggle_highlight();
         let selection = &mut self.active_pane_mut().selection;
@@ -239,15 +241,23 @@ impl App {
 
     pub fn copy_visual_selection(&mut self) {
         let pane = self.active_pane();
-        if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-            && let Some(selection) = &pane.selection.text_selection
-        {
-            let text = crate::mouse::selection::extract_selected_text(parsed_doc, selection);
-            if crate::clipboard::copy_to_clipboard(&text) {
-                let count = text.chars().count();
-                self.set_status_message(format!("copied {} characters to clipboard", count));
+        if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content {
+            let selection = if pane.selection.selection_anchor.is_none() {
+                pane.selection
+                    .visual_cursor
+                    .and_then(|pos| word_selection_at(parsed_doc, pos))
+                    .or(pane.selection.text_selection)
             } else {
-                self.set_status_message("failed to copy (no clipboard backend found)");
+                pane.selection.text_selection
+            };
+            if let Some(selection) = selection {
+                let text = crate::mouse::selection::extract_selected_text(parsed_doc, &selection);
+                if crate::clipboard::copy_to_clipboard(&text) {
+                    let count = text.chars().count();
+                    self.set_status_message(format!("copied {} characters to clipboard", count));
+                } else {
+                    self.set_status_message("failed to copy (no clipboard backend found)");
+                }
             }
         }
         self.exit_visual_mode();
