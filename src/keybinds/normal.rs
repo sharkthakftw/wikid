@@ -523,10 +523,10 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::BackTab => {
                 app.focus_prev_link();
             }
-            KeyCode::Char('j') | KeyCode::Down => {
+            KeyCode::Char('j') | KeyCode::Down | KeyCode::PageDown => {
                 app.select_next_item(term_height);
             }
-            KeyCode::Char('k') | KeyCode::Up => {
+            KeyCode::Char('k') | KeyCode::Up | KeyCode::PageUp => {
                 app.select_prev_item(term_height);
             }
             KeyCode::Char('t') => {
