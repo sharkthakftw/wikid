@@ -85,20 +85,25 @@ impl App {
         let Some((byte, character)) = text.char_indices().nth(col) else {
             return;
         };
+        let is_word_char = |ch: char| ch.is_alphanumeric() || matches!(ch, '-' | '\'' | '’');
         if !character.is_alphanumeric() {
             return;
         }
         let mut start = byte;
         for (idx, ch) in text[..byte].char_indices().rev() {
-            if !ch.is_alphanumeric() {
+            if !is_word_char(ch) {
                 break;
             }
             start = idx;
         }
         let end = text[byte..]
             .char_indices()
-            .find(|(_, ch)| !ch.is_alphanumeric())
+            .find(|(_, ch)| !is_word_char(*ch))
             .map_or(text.len(), |(idx, _)| byte + idx);
+        let word = text[start..end].trim_matches(|ch: char| !ch.is_alphanumeric());
+        if word.is_empty() {
+            return;
+        }
         let (width, height) = crossterm::terminal::size().unwrap_or((80, 24));
         let rect = crate::mouse::active_pane_rect(self, width, height);
         let x = rect
@@ -110,7 +115,7 @@ impl App {
                 .saturating_sub(pane.scroll_offset)
                 .min(u16::MAX as usize) as u16,
         );
-        self.lookup_word_at(&text[start..end], x, y);
+        self.lookup_word_at(word, x, y);
         if let Some(state) = &mut self.modals.dictionary {
             state.return_to_visual = true;
         }
