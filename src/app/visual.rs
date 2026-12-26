@@ -110,7 +110,7 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
             (line, word_bounds(doc, (line, end)).0)
         }
         VisualMotion::WordEnd => {
-            let end = word_bounds(doc, cursor).1 - 1;
+            let end = word_bounds(doc, cursor).1.saturating_sub(1);
             if col < end {
                 return (line, end);
             }
@@ -121,7 +121,7 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
                     None => return cursor,
                 },
             };
-            (line, word_bounds(doc, (line, start)).1 - 1)
+            (line, word_bounds(doc, (line, start)).1.saturating_sub(1))
         }
         VisualMotion::LineStart => (line, first),
         VisualMotion::LineEnd => (line, last),
