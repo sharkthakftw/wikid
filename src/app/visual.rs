@@ -14,6 +14,8 @@ pub enum VisualMotion {
     WordEnd,
     LineStart,
     LineEnd,
+    NextHeading,
+    PrevHeading,
     Top,
     Bottom,
 }
@@ -107,6 +109,19 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
         VisualMotion::Down => {
             next_line().map_or(cursor, |(line, first, last)| (line, col.clamp(first, last)))
         }
+        VisualMotion::NextHeading => doc
+            .headings
+            .iter()
+            .find(|h| h.line_idx > line)
+            .and_then(|h| next_text_line(doc, h.line_idx))
+            .map_or(cursor, |(l, first, _)| (l, first)),
+        VisualMotion::PrevHeading => doc
+            .headings
+            .iter()
+            .rev()
+            .find(|h| h.line_idx < line)
+            .and_then(|h| next_text_line(doc, h.line_idx))
+            .map_or(cursor, |(l, first, _)| (l, first)),
         VisualMotion::PrevWord => {
             let start = word_bounds(doc, cursor).0;
             if col > start {
@@ -212,6 +227,16 @@ impl App {
             pane.selection.visual_cursor = Some(move_position(parsed_doc, cursor, motion));
         }
         self.sync_visual_selection(term_height);
+        if matches!(
+            motion,
+            VisualMotion::NextHeading | VisualMotion::PrevHeading
+        ) {
+            let pane = self.active_pane_mut();
+            if let Some(cursor) = pane.selection.visual_cursor {
+                let viewport = pane.effective_viewport_height(term_height);
+                pane.scroll_offset = cursor.0.saturating_sub(viewport / 4);
+            }
+        }
     }
 
     pub fn highlight_visual_selection(&mut self, term_height: u16) {

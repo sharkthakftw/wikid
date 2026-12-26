@@ -14,6 +14,8 @@ pub fn handle_visual_mode(app: &mut App, key: KeyEvent, term_height: u16) {
         KeyCode::Char('$') | KeyCode::End => VisualMotion::LineEnd,
         KeyCode::Char('g') => VisualMotion::Top,
         KeyCode::Char('G') => VisualMotion::Bottom,
+        KeyCode::Char(']') => VisualMotion::NextHeading,
+        KeyCode::Char('[') => VisualMotion::PrevHeading,
         KeyCode::Char(' ') => {
             app.toggle_visual_anchor(term_height);
             return;
