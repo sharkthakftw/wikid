@@ -126,6 +126,7 @@ make install
 | **open link in split** | `s` / `v` | open link in horizontal (`s`) or vertical (`v`) split |
 | **copy link** | `y` | copy focused link to clipboard |
 | **copy article URL** | `Y` | copy current article URL to clipboard |
+| **open in browser** | `w` / `W` | open focused link (`w`, or current article if none) or always current article (`W`) in your system browser |
 | **split pane** | `ctrl-w` `s`/`v` | split active pane horizontally (`s`) or vertically (`v`) |
 | **resize split** | `ctrl-=` / `ctrl--` | expand (`ctrl-=`) or shrink (`ctrl--`) active split dimensions |
 | **navigate panes** | `ctrl-h/j/k/l`, `ctrl-w` `h/j/k/l` | switch focus between split panes |

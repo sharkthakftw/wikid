@@ -436,6 +436,12 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             KeyCode::Char('L') if !key.modifiers.contains(KeyModifiers::CONTROL) => {
                 app.history_forward();
             }
+            KeyCode::Char('w') => {
+                app.open_in_browser();
+            }
+            KeyCode::Char('W') => {
+                app.open_current_article_in_browser();
+            }
             KeyCode::Char('h')
                 if key
                     .modifiers

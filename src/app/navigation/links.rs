@@ -273,42 +273,85 @@ impl App {
         }
     }
 
-    pub fn copy_focused_link(&mut self) {
+    fn focused_link_url(&self) -> Option<String> {
         let pane = self.active_pane();
-        let target_url = match &pane.content {
+        match &pane.content {
             PaneContent::ArticleText {
                 title, parsed_doc, ..
             } => {
                 if let Some(idx) = pane.selected_link_idx {
                     if let Some(link) = parsed_doc.links.get(idx) {
                         if link.title.starts_with('#') {
-                            format!("{}{}", crate::api::article_url(title), link.title)
+                            Some(format!("{}{}", crate::api::article_url(title), link.title))
                         } else if link.title.starts_with("http://")
                             || link.title.starts_with("https://")
                             || link.title.starts_with("//")
                         {
-                            link.title.clone()
+                            Some(link.title.clone())
                         } else {
-                            crate::api::article_url(&link.title)
+                            Some(crate::api::article_url(&link.title))
                         }
                     } else {
-                        crate::api::article_url(title)
+                        Some(crate::api::article_url(title))
                     }
                 } else {
-                    crate::api::article_url(title)
+                    Some(crate::api::article_url(title))
                 }
             }
-            PaneContent::SearchResults { items, .. } => {
-                if let Some(item) = items.get(pane.selected_idx) {
-                    crate::api::article_url(&item.title)
-                } else {
-                    return;
-                }
-            }
-            _ => return,
-        };
+            PaneContent::SearchResults { items, .. } => items
+                .get(pane.selected_idx)
+                .map(|item| crate::api::article_url(&item.title)),
+            _ => None,
+        }
+    }
 
+    pub fn copy_focused_link(&mut self) {
+        let Some(target_url) = self.focused_link_url() else {
+            return;
+        };
         self.copy_with_status("link", &target_url);
+    }
+
+    pub fn open_in_browser(&mut self) {
+        let target_url = if self.user_data.feed.active {
+            self.user_data
+                .feed
+                .current_item()
+                .map(|item| crate::api::article_url(&item.title))
+        } else {
+            self.focused_link_url()
+        };
+        self.launch_browser_url(target_url);
+    }
+
+    pub fn open_current_article_in_browser(&mut self) {
+        let target_url = if self.user_data.feed.active {
+            self.user_data
+                .feed
+                .current_item()
+                .map(|item| crate::api::article_url(&item.title))
+        } else {
+            match &self.active_pane().content {
+                PaneContent::ArticleText { title, .. } => Some(crate::api::article_url(title)),
+                PaneContent::SearchResults { query, .. } => Some(format!(
+                    "https://en.wikipedia.org/wiki/Special:Search?search={}",
+                    query.replace(' ', "_")
+                )),
+                _ => None,
+            }
+        };
+        self.launch_browser_url(target_url);
+    }
+
+    fn launch_browser_url(&mut self, target_url: Option<String>) {
+        let Some(target_url) = target_url else {
+            self.set_status_message("nothing to open in browser");
+            return;
+        };
+        match crate::browser::open_url(&target_url) {
+            Ok(()) => self.set_status_message(format!("opened in browser: {}", target_url)),
+            Err(error) => self.set_status_message(error),
+        }
     }
 
     pub fn copy_article_link(&mut self) {

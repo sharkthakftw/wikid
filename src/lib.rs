@@ -2,6 +2,7 @@ pub mod api;
 pub mod app;
 pub mod audio;
 pub mod auth;
+pub mod browser;
 pub mod cache;
 pub mod cli;
 pub mod clipboard;
