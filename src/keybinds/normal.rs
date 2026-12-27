@@ -473,6 +473,7 @@ pub fn handle_normal_mode(app: &mut App, key: KeyEvent, term_width: u16, term_he
             }
             KeyCode::Char('x') => {
                 app.close_active_pane();
+                app.workspace.zen_mode = false;
             }
             KeyCode::Char('u') if key.modifiers.is_empty() => {
                 app.reopen_last_closed();
