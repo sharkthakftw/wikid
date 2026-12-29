@@ -30,17 +30,35 @@ fn line_chars(doc: &ParsedDocument, line_idx: usize) -> Vec<char> {
 }
 
 fn text_bounds(doc: &ParsedDocument, line_idx: usize) -> Option<(usize, usize)> {
-    if doc
-        .images
-        .iter()
-        .any(|img| (img.line_idx..img.line_idx + img.height_lines).contains(&line_idx))
-    {
-        return None;
-    }
-    let chars = line_chars(doc, line_idx);
-    let first = chars.iter().position(|c| !c.is_whitespace())?;
-    let last = chars.iter().rposition(|c| !c.is_whitespace())?;
-    Some((first, last))
+    doc.visual_bounds
+        .get_or_init(|| {
+            let mut image_rows = vec![false; doc.lines.len()];
+            for image in &doc.images {
+                let start = image.line_idx.min(image_rows.len());
+                let end = (image.line_idx + image.height_lines).min(image_rows.len());
+                image_rows[start..end].fill(true);
+            }
+            doc.lines
+                .iter()
+                .zip(image_rows)
+                .map(|(line, is_image)| {
+                    if is_image {
+                        return None;
+                    }
+                    let mut positions = line
+                        .spans
+                        .iter()
+                        .flat_map(|span| span.content.chars())
+                        .enumerate()
+                        .filter_map(|(idx, ch)| (!ch.is_whitespace()).then_some(idx));
+                    let first = positions.next()?;
+                    Some((first, positions.last().unwrap_or(first)))
+                })
+                .collect()
+        })
+        .get(line_idx)
+        .copied()
+        .flatten()
 }
 
 fn next_text_line(doc: &ParsedDocument, from: usize) -> Option<(usize, usize, usize)> {
@@ -67,8 +85,7 @@ fn word_selection_at(doc: &ParsedDocument, (line_idx, col): Position) -> Option<
     })
 }
 
-fn word_bounds(doc: &ParsedDocument, (line, col): Position) -> (usize, usize) {
-    let chars = line_chars(doc, line);
+fn word_bounds(chars: &[char], col: usize) -> (usize, usize) {
     let col = col.min(chars.len());
     let start = chars[..col]
         .iter()
@@ -123,7 +140,7 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
             .and_then(|h| next_text_line(doc, h.line_idx))
             .map_or(cursor, |(l, first, _)| (l, first)),
         VisualMotion::PrevWord => {
-            let start = word_bounds(doc, cursor).0;
+            let start = word_bounds(&chars, col).0;
             if col > start {
                 return (line, start);
             }
@@ -137,10 +154,17 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
                     None => return cursor,
                 },
             };
-            (line, word_bounds(doc, (line, end)).0)
+            (
+                line,
+                if line == cursor.0 {
+                    word_bounds(&chars, end).0
+                } else {
+                    word_bounds(&line_chars(doc, line), end).0
+                },
+            )
         }
         VisualMotion::WordEnd => {
-            let end = word_bounds(doc, cursor).1.saturating_sub(1);
+            let end = word_bounds(&chars, col).1.saturating_sub(1);
             if col < end {
                 return (line, end);
             }
@@ -151,7 +175,12 @@ fn move_position(doc: &ParsedDocument, cursor: Position, motion: VisualMotion) -
                     None => return cursor,
                 },
             };
-            (line, word_bounds(doc, (line, start)).1.saturating_sub(1))
+            (
+                line,
+                word_bounds(&line_chars(doc, line), start)
+                    .1
+                    .saturating_sub(1),
+            )
         }
         VisualMotion::LineStart => (line, first),
         VisualMotion::LineEnd => (line, last),
@@ -300,17 +329,16 @@ impl App {
             start,
             end: (end.0, end.1 + 1),
         });
-        pane.selection.visual_selected_char_count =
-            if pane.selection.selection_anchor.is_some()
-                && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-                && let Some(selection) = &pane.selection.text_selection
-            {
-                crate::mouse::selection::extract_selected_text(parsed_doc, selection)
-                    .chars()
-                    .count()
-            } else {
-                0
-            };
+        pane.selection.visual_selected_char_count = if pane.selection.selection_anchor.is_some()
+            && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+            && let Some(selection) = &pane.selection.text_selection
+        {
+            crate::mouse::selection::extract_selected_text(parsed_doc, selection)
+                .chars()
+                .count()
+        } else {
+            0
+        };
         let viewport = pane.effective_viewport_height(term_height);
         pane.scroll_offset = pane
             .scroll_offset

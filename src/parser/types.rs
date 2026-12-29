@@ -103,6 +103,7 @@ pub struct ImageBlock {
 
 #[derive(Debug, Clone, Default)]
 pub struct ParsedDocument {
+    pub(crate) visual_bounds: std::sync::OnceLock<Vec<Option<(usize, usize)>>>,
     pub lines: Vec<Line<'static>>,
     pub(crate) search_cache: Option<Vec<super::search::SearchLine>>,
     pub links: Vec<Link>,
