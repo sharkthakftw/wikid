@@ -26,16 +26,19 @@ pub fn render(f: &mut Frame, app: &App, size: Rect) {
                 .style(Style::default().fg(theme::current().grey).italic()),
         );
     } else if let Some(groups) = groups {
-        for group in groups {
+        'groups: for group in groups {
             for (i, definition) in group.definitions.iter().enumerate() {
                 for line in crate::ui::wrap_text(
                     &format!("{}. {}", i + 1, definition.text()),
                     width.saturating_sub(4) as usize,
                 )
                 .into_iter()
-                .take(8)
+                .take(8 - lines.len())
                 {
                     lines.push(Line::from(line));
+                }
+                if lines.len() == 8 {
+                    break 'groups;
                 }
             }
         }
