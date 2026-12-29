@@ -47,7 +47,7 @@ pub(super) fn handle_feed_mode(app: &mut App, key: KeyEvent) {
 
 pub(super) fn handle_toc_mode(app: &mut App, key: KeyEvent, term_height: u16) {
     match key.code {
-        KeyCode::Esc | KeyCode::Char('o') => app.toggle_toc(),
+        KeyCode::Esc | KeyCode::Char('o') | KeyCode::Char('q') => app.toggle_toc(),
         KeyCode::Char('j') | KeyCode::Down => app.select_next_toc_item(),
         KeyCode::Char('k') | KeyCode::Up => app.select_prev_toc_item(),
         KeyCode::Enter => app.activate_toc_selection(term_height),
