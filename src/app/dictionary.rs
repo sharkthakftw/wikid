@@ -71,17 +71,9 @@ impl App {
         let Some((line_idx, col)) = pane.selection.visual_cursor else {
             return;
         };
-        let super::PaneContent::ArticleText { parsed_doc, .. } = &pane.content else {
+        let Some(text) = self.dictionary_line_text(line_idx) else {
             return;
         };
-        let Some(line) = parsed_doc.lines.get(line_idx) else {
-            return;
-        };
-        let text: String = line
-            .spans
-            .iter()
-            .map(|span| span.content.as_ref())
-            .collect();
         let Some((byte, _)) = text.char_indices().nth(col) else {
             return;
         };
@@ -89,16 +81,7 @@ impl App {
             return;
         };
         let (width, height) = crossterm::terminal::size().unwrap_or((80, 24));
-        let rect = crate::mouse::active_pane_rect(self, width, height);
-        let x = rect
-            .x
-            .saturating_add(2)
-            .saturating_add(crate::ui::display_width(&text[..start]).min(u16::MAX as usize) as u16);
-        let y = rect.y.saturating_add(1).saturating_add(
-            line_idx
-                .saturating_sub(pane.scroll_offset)
-                .min(u16::MAX as usize) as u16,
-        );
+        let (x, y) = self.dictionary_word_anchor(line_idx, &text[..start], width, height);
         self.lookup_word_at(word, x, y);
         if let Some(state) = &mut self.modals.dictionary {
             state.return_to_visual = true;
@@ -114,33 +97,52 @@ impl App {
         else {
             return;
         };
-        let crate::app::PaneContent::ArticleText { parsed_doc, .. } = &pane.content else {
+        let line_idx = hit.line_idx;
+        let byte = hit.start_byte_offset;
+        let Some(text) = self.dictionary_line_text(line_idx) else {
             return;
         };
-        let Some(line) = parsed_doc.lines.get(hit.line_idx) else {
-            return;
-        };
-        let text: String = line
-            .spans
-            .iter()
-            .map(|span| span.content.as_ref())
-            .collect();
-        if let Some((start, word)) = word_at_byte(&text, hit.start_byte_offset) {
-            let pane_rect = crate::mouse::active_pane_rect(
-                self,
-                crossterm::terminal::size().map_or(80, |size| size.0),
-                crossterm::terminal::size().map_or(24, |size| size.1),
-            );
-            let scroll = pane.scroll_offset;
-            let x = pane_rect.x.saturating_add(2).saturating_add(
-                crate::ui::display_width(&text[..start]).min(u16::MAX as usize) as u16,
-            );
-            let y = pane_rect
-                .y
-                .saturating_add(1)
-                .saturating_add(hit.line_idx.saturating_sub(scroll).min(u16::MAX as usize) as u16);
+        if let Some((start, word)) = word_at_byte(&text, byte) {
+            let width = crossterm::terminal::size().map_or(80, |size| size.0);
+            let height = crossterm::terminal::size().map_or(24, |size| size.1);
+            let (x, y) = self.dictionary_word_anchor(line_idx, &text[..start], width, height);
             self.lookup_word_at(word, x, y);
         }
+    }
+
+    fn dictionary_line_text(&self, line_idx: usize) -> Option<String> {
+        let super::PaneContent::ArticleText { parsed_doc, .. } = &self.active_pane().content else {
+            return None;
+        };
+        Some(
+            parsed_doc
+                .lines
+                .get(line_idx)?
+                .spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect(),
+        )
+    }
+
+    fn dictionary_word_anchor(
+        &self,
+        line_idx: usize,
+        prefix: &str,
+        width: u16,
+        height: u16,
+    ) -> (u16, u16) {
+        let rect = crate::mouse::active_pane_rect(self, width, height);
+        let x = rect
+            .x
+            .saturating_add(2)
+            .saturating_add(crate::ui::display_width(prefix).min(u16::MAX as usize) as u16);
+        let y = rect.y.saturating_add(1).saturating_add(
+            line_idx
+                .saturating_sub(self.active_pane().scroll_offset)
+                .min(u16::MAX as usize) as u16,
+        );
+        (x, y)
     }
 }
 
