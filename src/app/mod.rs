@@ -1,3 +1,4 @@
+mod categories;
 pub mod audio_ctrl;
 pub mod dictionary;
 pub mod events;

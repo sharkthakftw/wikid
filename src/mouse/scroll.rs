@@ -168,15 +168,7 @@ fn handle_modal_scroll(app: &mut App, delta: i32, col: u16, row: u16, size: Rect
                 return true;
             }
 
-            let key = match delta.signum() {
-                -1 => crossterm::event::KeyCode::Up,
-                1 => crossterm::event::KeyCode::Down,
-                _ => return true,
-            };
-            crate::keybinds::categories::handle_categories_mode(
-                app,
-                crossterm::event::KeyEvent::new(key, crossterm::event::KeyModifiers::NONE),
-            );
+            app.move_category_cursor(delta);
             true
         }
         InputMode::Highlights => {
