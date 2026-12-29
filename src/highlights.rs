@@ -44,6 +44,12 @@ impl Default for HighlightsStore {
     }
 }
 
+pub enum HighlightChange {
+    Added,
+    Removed(Highlight),
+    Unchanged,
+}
+
 impl HighlightsStore {
     pub fn file_path() -> PathBuf {
         crate::paths::config_dir().join("highlights.json")
@@ -83,14 +89,37 @@ impl HighlightsStore {
         })
     }
 
-    pub fn add(&mut self, title: &str, doc: &ParsedDocument, selection: &TextSelection) -> bool {
-        let index = TextIndex::new(doc);
-        let Some(mut selected) = index.selected_range(doc, selection) else {
-            return false;
+    pub fn toggle(
+        &mut self,
+        title: &str,
+        doc: &ParsedDocument,
+        selection: Option<TextSelection>,
+        clicked: Option<TextSelection>,
+    ) -> HighlightChange {
+        let Some(candidate) = selection.or(clicked) else {
+            return HighlightChange::Unchanged;
         };
+        let index = TextIndex::new(doc);
+        let Some(mut selected) = index.selected_range(doc, &candidate) else {
+            return HighlightChange::Unchanged;
+        };
+        let ranges: Vec<_> = self.get(title).iter().map(|h| index.find(h)).collect();
+        if let Some(idx) = ranges.iter().position(|range| {
+            range
+                .as_ref()
+                .is_some_and(|r| r.start <= selected.start && r.end >= selected.end)
+        }) {
+            return self
+                .remove(title, idx)
+                .map_or(HighlightChange::Unchanged, HighlightChange::Removed);
+        }
+        if selection.is_none() {
+            return HighlightChange::Unchanged;
+        }
         let highlights = self.articles.entry(Self::key(title)).or_default();
-        highlights.retain(|highlight| {
-            let Some(range) = index.find(highlight) else {
+        let mut ranges = ranges.into_iter();
+        highlights.retain(|_| {
+            let Some(range) = ranges.next().flatten() else {
                 return true;
             };
             let overlaps = range.start < selected.end && range.end > selected.start;
@@ -102,7 +131,7 @@ impl HighlightsStore {
         highlights.push(index.highlight(selected));
         highlights.sort_by_key(|h| h.offset);
         self.save();
-        true
+        HighlightChange::Added
     }
 
     pub fn remove(&mut self, title: &str, idx: usize) -> Option<Highlight> {

@@ -27,21 +27,21 @@ impl App {
                 end: (line, col + 1),
             });
         let selection = pane.selection.text_selection;
-        let existing = selection
-            .or(clicked)
-            .and_then(|selection| store.find_at(&title, parsed_doc, &selection));
-
-        if let Some(removed) = existing.and_then(|idx| store.remove(&title, idx)) {
-            self.modals
-                .highlights_modal
-                .deleted
-                .push((title.clone(), vec![removed]));
-            self.set_status_message("highlight removed");
-        } else if selection.is_some_and(|selection| store.add(&title, parsed_doc, &selection)) {
-            self.set_status_message("highlight saved");
-        } else {
-            self.set_status_message("select text or press V to highlight");
-            return;
+        match store.toggle(&title, parsed_doc, selection, clicked) {
+            crate::highlights::HighlightChange::Removed(removed) => {
+                self.modals
+                    .highlights_modal
+                    .deleted
+                    .push((title.clone(), vec![removed]));
+                self.set_status_message("highlight removed");
+            }
+            crate::highlights::HighlightChange::Added => {
+                self.set_status_message("highlight saved");
+            }
+            crate::highlights::HighlightChange::Unchanged => {
+                self.set_status_message("select text or press V to highlight");
+                return;
+            }
         }
         self.active_pane_mut().selection = Default::default();
         self.refresh_highlights(&title);
