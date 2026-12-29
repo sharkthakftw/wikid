@@ -23,7 +23,7 @@ pub fn run_highlights(args: &HighlightsArgs) -> Result<(), Box<dyn std::error::E
             for (article, items) in &store.articles {
                 println!("## {} ({})\n", article, items.len());
                 for h in items {
-                    println!("> {}\n", h.text);
+                    println!("{}\n", h.markdown_quote());
                 }
             }
         } else {
@@ -56,7 +56,7 @@ pub fn run_highlights(args: &HighlightsArgs) -> Result<(), Box<dyn std::error::E
     } else if args.markdown {
         println!("# {}\n", title);
         for h in items {
-            println!("> {}\n", h.text);
+            println!("{}\n", h.markdown_quote());
         }
     } else {
         println!("{}\n", bold(title));
