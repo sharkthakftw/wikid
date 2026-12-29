@@ -133,9 +133,6 @@ fn draw_with_palette(f: &mut Frame, app: &mut App) {
     if app.input_mode == InputMode::Dictionary {
         modals::dictionary::render(f, app, size);
     }
-    if app.input_mode == InputMode::Dictionary {
-        modals::dictionary::render(f, app, size);
-    }
     if app.input_mode == InputMode::CommandPalette {
         modals::render_palette_modal(f, app, size);
     }
