@@ -128,15 +128,7 @@ pub fn get_center_spans(
         )],
         InputMode::Visual => {
             let pane = app.active_pane();
-            let count = if let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
-                && let Some(selection) = &pane.selection.text_selection
-            {
-                crate::mouse::selection::extract_selected_text(parsed_doc, selection)
-                    .chars()
-                    .count()
-            } else {
-                0
-            };
+            let count = pane.selection.visual_selected_char_count;
             if app.active_pane().selection.selection_anchor.is_some() {
                 vec![Span::styled(
                     format!(

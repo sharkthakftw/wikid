@@ -300,6 +300,17 @@ impl App {
             start,
             end: (end.0, end.1 + 1),
         });
+        pane.selection.visual_selected_char_count =
+            if pane.selection.selection_anchor.is_some()
+                && let PaneContent::ArticleText { parsed_doc, .. } = &pane.content
+                && let Some(selection) = &pane.selection.text_selection
+            {
+                crate::mouse::selection::extract_selected_text(parsed_doc, selection)
+                    .chars()
+                    .count()
+            } else {
+                0
+            };
         let viewport = pane.effective_viewport_height(term_height);
         pane.scroll_offset = pane
             .scroll_offset
