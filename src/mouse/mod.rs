@@ -21,55 +21,16 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
     {
         let state = app.modals.dictionary.as_ref();
         let inside = state.is_some_and(|state| {
-            let width = term_width.saturating_sub(4).clamp(34, 68);
-            let height = state
-                .result
-                .as_ref()
-                .and_then(|r| r.as_ref().ok())
-                .and_then(|r| r.languages.get("en"))
-                .map(|groups| {
-                    groups
-                        .iter()
-                        .map(|g| g.definitions.len())
-                        .sum::<usize>()
-                        .clamp(1, 8) as u16
-                        + 2
-                })
-                .unwrap_or(4);
-            let x = if state.anchor.0 == 0 {
-                (term_width.saturating_sub(width)) / 2
-            } else {
-                state
-                    .anchor
-                    .0
-                    .saturating_sub(2)
-                    .min(term_width.saturating_sub(width + 1))
-                    .max(1)
-            };
-            let y = if state.anchor.1 == 0 {
-                (term_height.saturating_sub(height)) / 2
-            } else if state.anchor.1 + height < term_height {
-                state.anchor.1 + 1
-            } else {
-                state.anchor.1.saturating_sub(height).max(1)
-            };
-            mouse.column >= x
-                && mouse.column < x + width
-                && mouse.row >= y
-                && mouse.row < y + height
+            let area = crate::ui::modals::dictionary::mouse_area(
+                state, ratatui::layout::Rect::new(0, 0, term_width, term_height),
+            );
+            mouse.column >= area.x
+                && mouse.column < area.x + area.width
+                && mouse.row >= area.y
+                && mouse.row < area.y + area.height
         });
         if !inside {
-            let return_to_visual = app
-                .modals
-                .dictionary
-                .as_ref()
-                .is_some_and(|state| state.return_to_visual);
-            app.modals.dictionary = None;
-            app.input_mode = if return_to_visual {
-                InputMode::Visual
-            } else {
-                InputMode::Normal
-            };
+            app.dismiss_dictionary();
             return;
         }
         let double = LAST_LEFT.with(|last| {
@@ -83,37 +44,10 @@ pub fn handle_mouse_event(app: &mut App, mouse: MouseEvent, term_width: u16, ter
             })
         });
         if double && let Some(state) = app.modals.dictionary.as_ref() {
-            let width = term_width.saturating_sub(4).clamp(34, 68);
-            let x = if state.anchor.0 == 0 {
-                (term_width.saturating_sub(width)) / 2
-            } else {
-                state
-                    .anchor
-                    .0
-                    .saturating_sub(2)
-                    .min(term_width.saturating_sub(width + 1))
-                    .max(1)
-            };
-            let height = state
-                .result
-                .as_ref()
-                .and_then(|r| r.as_ref().ok())
-                .and_then(|r| r.languages.get("en"))
-                .map(|g| {
-                    g.iter()
-                        .map(|x| x.definitions.len())
-                        .sum::<usize>()
-                        .clamp(1, 8) as u16
-                        + 2
-                })
-                .unwrap_or(4);
-            let y = if state.anchor.1 == 0 {
-                (term_height.saturating_sub(height)) / 2
-            } else if state.anchor.1 + height < term_height {
-                state.anchor.1 + 1
-            } else {
-                state.anchor.1.saturating_sub(height).max(1)
-            };
+            let area = crate::ui::modals::dictionary::mouse_area(
+                state, ratatui::layout::Rect::new(0, 0, term_width, term_height),
+            );
+            let (x, y, width) = (area.x, area.y, area.width);
             let row = usize::from(mouse.row.saturating_sub(y + 1));
             let col = usize::from(mouse.column.saturating_sub(x + 1));
             let word = state

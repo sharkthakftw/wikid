@@ -25,6 +25,17 @@ impl DictionaryState {
 }
 
 impl App {
+    pub fn dismiss_dictionary(&mut self) {
+        let return_to_visual = self.modals.dictionary.as_ref()
+            .is_some_and(|state| state.return_to_visual);
+        self.modals.dictionary = None;
+        self.input_mode = if return_to_visual {
+            InputMode::Visual
+        } else {
+            InputMode::Normal
+        };
+    }
+
     pub fn lookup_word(&mut self, word: &str) {
         self.lookup_word_at(word, 0, 0);
     }

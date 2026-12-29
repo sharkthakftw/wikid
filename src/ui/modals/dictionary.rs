@@ -11,7 +11,7 @@ pub fn render(f: &mut Frame, app: &App, size: Rect) {
     let Some(state) = &app.modals.dictionary else {
         return;
     };
-    let width = size.width.saturating_sub(4).clamp(34, 68);
+    let width = popup_width(size);
     let groups = state
         .result
         .as_ref()
@@ -51,24 +51,7 @@ pub fn render(f: &mut Frame, app: &App, size: Rect) {
     }
     let body_h = lines.len().min(8) as u16;
     let height = body_h + 2;
-    let x = if state.anchor.0 == 0 {
-        (size.width.saturating_sub(width)) / 2
-    } else {
-        state
-            .anchor
-            .0
-            .saturating_sub(2)
-            .min(size.width.saturating_sub(width + 1))
-            .max(1)
-    };
-    let y = if state.anchor.1 == 0 {
-        (size.height.saturating_sub(height)) / 2
-    } else if state.anchor.1 + height < size.height {
-        state.anchor.1 + 1
-    } else {
-        state.anchor.1.saturating_sub(height).max(1)
-    };
-    let area = Rect::new(x, y, width, height);
+    let area = popup_area(size, state.anchor, height);
     f.render_widget(Clear, area);
     let block = Block::bordered()
         .border_type(theme::border_type(app.user_data.config.ui.rounded_borders))
@@ -86,4 +69,39 @@ pub fn render(f: &mut Frame, app: &App, size: Rect) {
         Paragraph::new(lines.into_iter().take(body_h as usize).collect::<Vec<_>>()).block(block),
         area,
     );
+}
+
+fn popup_width(size: Rect) -> u16 {
+    size.width.saturating_sub(4).clamp(34, 68)
+}
+
+pub(crate) fn popup_area(size: Rect, anchor: (u16, u16), height: u16) -> Rect {
+    let width = popup_width(size);
+    let x = if anchor.0 == 0 {
+        (size.width.saturating_sub(width)) / 2
+    } else {
+        anchor
+            .0
+            .saturating_sub(2)
+            .min(size.width.saturating_sub(width + 1))
+            .max(1)
+    };
+    let y = if anchor.1 == 0 {
+        (size.height.saturating_sub(height)) / 2
+    } else if anchor.1 + height < size.height {
+        anchor.1 + 1
+    } else {
+        anchor.1.saturating_sub(height).max(1)
+    };
+    Rect::new(x, y, width, height)
+
+}
+
+pub(crate) fn mouse_area(state: &crate::app::dictionary::DictionaryState, size: Rect) -> Rect {
+    let height = state.result.as_ref()
+        .and_then(|result| result.as_ref().ok())
+        .and_then(|result| result.languages.get("en"))
+        .map(|groups| groups.iter().map(|group| group.definitions.len()).sum::<usize>().clamp(1, 8) as u16 + 2)
+        .unwrap_or(4);
+    popup_area(size, state.anchor, height)
 }
