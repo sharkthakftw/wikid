@@ -1,19 +1,17 @@
 ## new feature(s)
-### text highlighting: [62323a7](https://github.com/sharkthakftw/wikid/commit/62323a7d0022d83b8c6bec3d49ec55927ef2cebf)
-- `h` to highlight selected text
-- `} / {` to jump between highlights
-- `"` opens the highlights modal
-- `y` to copy as markdown, `Y` to copy article url (in the modal)
-- saved in `highlights.json`
-- config option `reader.highlight_color`: [23a2f35](https://github.com/sharkthakftw/wikid/commit/23a2f358df5f3df5f9781acbcd49b82b7e942765)
-### visual mode: [b061fb9](https://github.com/sharkthakftw/wikid/commit/b061fb922ecb34b946b7428a3a76e42a117117b5)
-- `V` to toggle
-- `h/j/k/l/w/b/0/$` to move
-- `v` to start selecting, `y` to copy as markdown
-- `enter` to highlight selected text
-- `d` to define word under cursor [06c8e37](https://github.com/sharkthakftw/wikid/commit/06c8e37e988a589d1ed23a82668a5529372726a5)
+- `highlights` cli subcommand: [c6967d4](https://github.com/sharkthakftw/wikid/commit/c6967d448c7dcbb1f27135672faa0d98f6995ff3)
+- `w` / `W` to open focused link / current article in browser: [cc7d638](https://github.com/sharkthakftw/wikid/commit/cc7d638901ec9e347c7b0df7c9eba935c353f590)
 ## bug fix(es)
-- disable marks on non-article pages: [c80674e](https://github.com/sharkthakftw/wikid/commit/c80674e79a80ed0a2a6cc34510585a6588205435)
-- fix wrong row recent articles row calculation: [779ecc5](https://github.com/sharkthakftw/wikid/commit/779ecc56ddccd05143c856f82f3bd081e828877e)
-- improved scrolling on categories modal: [065bfa4](https://github.com/sharkthakftw/wikid/commit/065bfa491b07fed58cb8d7b154c653b9cef5c488)
-- keep keybinds out of semantic hints: [17](https://github.com/sharkthakftw/wikid/pull/17)
+- optimised `rank_batch` from repeated O(n) scans per pick to O(n log n): [4cc747e](https://github.com/sharkthakftw/wikid/commit/4cc747e8564174b54428729bf73a4841b36e1c86)
+- prevent highlight operation rebuilding whole-document text index: [08ce3b7](https://github.com/sharkthakftw/wikid/commit/08ce3b73402e49bd9a2b672d0021fb54b92af5b3)
+- replace linear searches with keyed lookups for halfblock caches: [83520da](https://github.com/sharkthakftw/wikid/commit/83520dadf510829a43facda779042b6c3c101df4)
+- store image paths only in panes that use them: [654d7ab](https://github.com/sharkthakftw/wikid/commit/654d7abcd141f19efc7b3f06caf2db3ba25e973a)
+- prevent overwriting malformed saved-lists data with defaults: [01b1a41](https://github.com/sharkthakftw/wikid/commit/01b1a41277aba463263e1df91762acd10842d597)
+- insert panes before dispatching restored article requests: [bf89f81](https://github.com/sharkthakftw/wikid/commit/bf89f819f397f433fe1a1f86be4c3c4627061f93)
+- prevent resetting `return_to_visual` on nested dictionary lookup: [bf970a5](https://github.com/sharkthakftw/wikid/commit/bf970a5be3f495314b80eef26a12a0bf2cd2c58d)
+- only restore visual mode with a visible cursor: [bf6cfcf](https://github.com/sharkthakftw/wikid/commit/bf6cfcf040d4a01256bee889478f6f99558a4235)
+- clamp minimum dictionary dimensions to terminal size: [3d8c3af](https://github.com/sharkthakftw/wikid/commit/3d8c3af069407f4fac1a19d28e6b8a56516a4adb)
+## qol/style change(s)
+- stay in visual mode after toggling highlight: [39957db](https://github.com/sharkthakftw/wikid/commit/39957dbd19c3ad445e6ca41ed9b614568342b875)
+- `ctrl-w` and `ctrl-u` in local search: [88e436b](https://github.com/sharkthakftw/wikid/commit/88e436b41204c2b8107a05b051318ad91f2d172a)
+- `]/[` in visual mode: [65ccb55](https://github.com/sharkthakftw/wikid/commit/65ccb55e486efc9861c64615d349a2c04346de9a)
