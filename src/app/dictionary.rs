@@ -26,7 +26,10 @@ impl DictionaryState {
 
 impl App {
     pub fn dismiss_dictionary(&mut self) {
-        let return_to_visual = self.modals.dictionary.as_ref()
+        let return_to_visual = self
+            .modals
+            .dictionary
+            .as_ref()
             .is_some_and(|state| state.return_to_visual);
         self.modals.dictionary = None;
         self.input_mode = if return_to_visual {
@@ -45,6 +48,11 @@ impl App {
         if word.is_empty() {
             return;
         }
+        let return_to_visual = self
+            .modals
+            .dictionary
+            .as_ref()
+            .is_some_and(|state| state.return_to_visual);
         let request_id = self.next_request_id();
         let result = self
             .network
@@ -66,7 +74,7 @@ impl App {
             max_scroll: Cell::new(0),
             page_height: Cell::new(1),
             anchor: (x, y),
-            return_to_visual: false,
+            return_to_visual,
         });
         self.modals.link_peek = None;
         self.input_mode = InputMode::Dictionary;
