@@ -28,7 +28,13 @@ impl HighlightsStore {
     }
 
     pub fn save(&self) {
-        crate::persistence::write_json(&Self::file_path(), self);
+        let path = Self::file_path();
+        match crate::persistence::read_json::<Self>(&path) {
+            Ok(_) | Err(crate::persistence::ReadError::Missing(_)) => {
+                crate::persistence::write_json(&path, self);
+            }
+            Err(_) => {}
+        }
     }
 
     pub fn key(title: &str) -> String {
@@ -41,5 +47,4 @@ impl HighlightsStore {
             .map(Vec::as_slice)
             .unwrap_or_default()
     }
-
 }
