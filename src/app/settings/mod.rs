@@ -36,7 +36,12 @@ impl App {
     }
 
     pub fn reset_all_settings(&mut self) {
+        let effects = mutation::Effects {
+            clear_halfblocks: self.user_data.config.current.reader.halfblock_filter
+                != Config::default().reader.halfblock_filter,
+        };
         self.user_data.config.current = Config::default();
+        self.apply_setting_effects(effects);
         self.user_data.config.save();
         self.user_data.config.update_mtime();
     }
