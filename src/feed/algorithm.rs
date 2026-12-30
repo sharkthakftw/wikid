@@ -1,4 +1,6 @@
 use crate::feed::profile::FeedProfile;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static RNG_STATE: AtomicU64 = AtomicU64::new(0);
@@ -102,10 +104,87 @@ fn select_best_index<T>(candidates: &[T], score: impl Fn(&T) -> i32) -> Option<u
     }
 }
 
+const REMOVED: usize = usize::MAX;
+
+struct ScoredCandidate {
+    item: FeedItem,
+    score: i32,
+    weight: u64,
+    id: usize,
+}
+
+struct WeightedIndex {
+    tree: Vec<u64>,
+    len: usize,
+    total: u64,
+}
+
+impl WeightedIndex {
+    fn new<I: IntoIterator<Item = u64>>(weights: I) -> Self {
+        let weights: Vec<u64> = weights.into_iter().collect();
+        let len = weights.len();
+        let total = weights.iter().sum();
+        let mut tree = vec![0u64; len + 1];
+        for (index, weight) in weights.into_iter().enumerate() {
+            let idx = index + 1;
+            tree[idx] += weight;
+            let parent = idx + idx.isolate_lowest_one();
+            if parent <= len {
+                tree[parent] += tree[idx];
+            }
+        }
+        Self { tree, len, total }
+    }
+
+    fn total(&self) -> u64 {
+        self.total
+    }
+
+    fn add(&mut self, index: usize, value: u64) {
+        self.total += value;
+        let mut idx = index + 1;
+        while idx < self.tree.len() {
+            self.tree[idx] += value;
+            idx += idx.isolate_lowest_one();
+        }
+    }
+
+    fn sub(&mut self, index: usize, value: u64) {
+        self.total -= value;
+        let mut idx = index + 1;
+        while idx < self.tree.len() {
+            self.tree[idx] -= value;
+            idx += idx.isolate_lowest_one();
+        }
+    }
+
+    fn shrink(&mut self) {
+        self.len = self.len.saturating_sub(1);
+    }
+
+    fn select(&self, mut roll: u64) -> usize {
+        let mut idx = 0usize;
+        let mut step = if self.len == 0 {
+            0
+        } else {
+            1usize << (usize::BITS - 1 - self.len.leading_zeros())
+        };
+        while step > 0 {
+            let next = idx + step;
+            if next <= self.len && self.tree[next] <= roll {
+                roll -= self.tree[next];
+                idx = next;
+            }
+            step >>= 1;
+        }
+        idx.min(self.len.saturating_sub(1))
+    }
+}
+
 pub fn rank_batch(
     mut candidates: Vec<FeedItem>,
     profile: &FeedProfile,
-    read_articles: &std::collections::HashSet<String>,
+    read_articles: &HashSet<String>,
 ) -> Vec<FeedItem> {
     candidates.retain(|item| {
         let title_lower = item.title.to_lowercase();
@@ -114,16 +193,63 @@ pub fn rank_batch(
             && !profile.seen_articles.contains(&item.title)
             && !read_articles.contains(&title_lower)
     });
-    let mut scored_candidates: Vec<_> = candidates
+    let mut slots: Vec<ScoredCandidate> = candidates
         .into_iter()
-        .map(|item| {
+        .enumerate()
+        .map(|(id, item)| {
             let score = profile.score_for_categories(&item.categories);
-            (item, score)
+            ScoredCandidate {
+                item,
+                score,
+                weight: (score.max(0) as u64) + 1,
+                id,
+            }
         })
         .collect();
-    let mut ranked = Vec::with_capacity(scored_candidates.len());
-    while let Some(idx) = select_best_index(&scored_candidates, |(_, score)| *score) {
-        ranked.push(scored_candidates.swap_remove(idx).0);
+    let len = slots.len();
+    let mut positions: Vec<usize> = (0..len).collect();
+    let mut heap: BinaryHeap<(i32, Reverse<usize>)> = slots
+        .iter()
+        .map(|candidate| (candidate.score, Reverse(candidate.id)))
+        .collect();
+    let mut weighted = WeightedIndex::new(slots.iter().map(|candidate| candidate.weight));
+    let mut ranked = Vec::with_capacity(len);
+
+    while !slots.is_empty() {
+        let selected_idx = match choose_strategy() {
+            SelectionStrategy::RandomExploration => (rand_u64() as usize) % slots.len(),
+            SelectionStrategy::TopCategory => loop {
+                match heap.pop() {
+                    Some((_, Reverse(id))) if positions[id] != REMOVED => break positions[id],
+                    Some(_) => continue,
+                    None => break (rand_u64() as usize) % slots.len(),
+                }
+            },
+            SelectionStrategy::WeightedCategory => {
+                let total_weight = weighted.total();
+                if total_weight == 0 {
+                    (rand_u64() as usize) % slots.len()
+                } else {
+                    weighted.select(rand_u64() % total_weight)
+                }
+            }
+        };
+
+        let last_idx = slots.len() - 1;
+        let removed = slots.swap_remove(selected_idx);
+        let removed_weight = removed.weight;
+        positions[removed.id] = REMOVED;
+        ranked.push(removed.item);
+        if selected_idx == last_idx {
+            weighted.sub(selected_idx, removed_weight);
+        } else {
+            let moved = &slots[selected_idx];
+            positions[moved.id] = selected_idx;
+            weighted.sub(selected_idx, removed_weight);
+            weighted.add(selected_idx, moved.weight);
+            weighted.sub(last_idx, moved.weight);
+        }
+        weighted.shrink();
     }
     ranked
 }
