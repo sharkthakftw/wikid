@@ -60,7 +60,8 @@ impl SavedListsStore {
     }
 
     pub fn try_load() -> Option<Self> {
-        let mut store = crate::persistence::read_json::<SavedListsStore>(&Self::file_path()).ok()?;
+        let mut store =
+            crate::persistence::read_json::<SavedListsStore>(&Self::file_path()).ok()?;
         store.ensure_list("liked", "Liked");
         store.rebuild_cache();
         Some(store)
@@ -68,17 +69,24 @@ impl SavedListsStore {
 
     pub fn load() -> Self {
         let path = Self::file_path();
-        let loaded = crate::persistence::read_json::<SavedListsStore>(&path).ok();
-
-        if let Some(mut store) = loaded {
-            store.ensure_list("liked", "Liked");
-            store.rebuild_cache();
-            return store;
+        match crate::persistence::read_json::<SavedListsStore>(&path) {
+            Ok(mut store) => {
+                store.ensure_list("liked", "Liked");
+                store.rebuild_cache();
+                store
+            }
+            Err(crate::persistence::ReadError::Missing(_)) => {
+                let mut store = Self::default();
+                store.save();
+                store.rebuild_cache();
+                store
+            }
+            Err(_) => {
+                let mut store = Self::default();
+                store.rebuild_cache();
+                store
+            }
         }
-        let mut store = Self::default();
-        store.save();
-        store.rebuild_cache();
-        store
     }
 
     pub fn save(&self) {
