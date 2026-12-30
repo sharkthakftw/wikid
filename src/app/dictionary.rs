@@ -30,7 +30,8 @@ impl App {
             .modals
             .dictionary
             .as_ref()
-            .is_some_and(|state| state.return_to_visual);
+            .is_some_and(|state| state.return_to_visual)
+            && self.active_pane().selection.visual_cursor.is_some();
         self.modals.dictionary = None;
         self.input_mode = if return_to_visual {
             InputMode::Visual
