@@ -57,26 +57,27 @@ pub fn render(f: &mut Frame, app: &App, size: Rect) {
 }
 
 fn popup_width(size: Rect) -> u16 {
-    size.width.saturating_sub(4).clamp(34, 68)
+    size.width.saturating_sub(4).clamp(34, 68).min(size.width)
 }
 
 pub(crate) fn popup_area(size: Rect, anchor: (u16, u16), height: u16) -> Rect {
     let width = popup_width(size);
+    let height = height.min(size.height);
+    let max_x = size.width.saturating_sub(width).saturating_sub(1);
+    let min_x = u16::from(max_x > 0);
     let x = if anchor.0 == 0 {
-        (size.width.saturating_sub(width)) / 2
+        size.width.saturating_sub(width) / 2
     } else {
-        anchor
-            .0
-            .saturating_sub(2)
-            .min(size.width.saturating_sub(width + 1))
-            .max(1)
+        anchor.0.saturating_sub(2).clamp(min_x, max_x)
     };
+    let max_y = size.height.saturating_sub(height);
+    let min_y = u16::from(max_y > 0);
     let y = if anchor.1 == 0 {
-        (size.height.saturating_sub(height)) / 2
-    } else if anchor.1 + height < size.height {
-        anchor.1 + 1
+        max_y / 2
+    } else if anchor.1.saturating_add(height) < size.height {
+        anchor.1.saturating_add(1).min(max_y)
     } else {
-        anchor.1.saturating_sub(height).max(1)
+        anchor.1.saturating_sub(height).clamp(min_y, max_y)
     };
     Rect::new(x, y, width, height)
 }
