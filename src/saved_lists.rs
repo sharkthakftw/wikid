@@ -14,7 +14,7 @@ pub struct SavedListsStore {
     pub version: u32,
     pub lists: Vec<SavedList>,
     #[serde(skip)]
-    pub cached_saved_set: HashSet<String>,
+    cached_saved_set: HashSet<String>,
 }
 
 impl SavedList {
