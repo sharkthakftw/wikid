@@ -43,7 +43,7 @@ impl SessionState {
 
     pub fn load() -> Option<Self> {
         let path = Self::file_path();
-        crate::persistence::read_json(&path)
+        crate::persistence::read_json(&path).ok()
     }
 
     pub fn save(&self) {

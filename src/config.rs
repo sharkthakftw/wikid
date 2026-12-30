@@ -325,7 +325,7 @@ impl Config {
         if current_mtime.is_some() && current_mtime != *last_mtime {
             *last_mtime = current_mtime;
             let path = Self::config_path();
-            if let Some(content) = crate::persistence::read_text(&path)
+            if let Ok(content) = crate::persistence::read_text(&path)
                 && let Ok(new_config) = toml::from_str::<Config>(&content)
             {
                 *self = new_config;

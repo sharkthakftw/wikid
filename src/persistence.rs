@@ -24,13 +24,45 @@ pub(crate) fn report_save_error(path: &Path, error: impl std::fmt::Display) {
         .push(format!("failed to save {}: {}", path.display(), error));
 }
 
-pub fn read_text(path: &Path) -> Option<String> {
-    std::fs::read_to_string(path).ok()
+#[derive(Debug)]
+pub enum ReadError {
+    Missing(io::Error),
+    Io(io::Error),
+    InvalidJson(serde_json::Error),
 }
 
-pub fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {
+impl std::fmt::Display for ReadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Missing(error) => write!(f, "file not found: {error}"),
+            Self::Io(error) => write!(f, "could not read file: {error}"),
+            Self::InvalidJson(error) => write!(f, "invalid JSON: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for ReadError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Missing(error) | Self::Io(error) => Some(error),
+            Self::InvalidJson(error) => Some(error),
+        }
+    }
+}
+
+pub fn read_text(path: &Path) -> Result<String, ReadError> {
+    std::fs::read_to_string(path).map_err(|error| {
+        if error.kind() == io::ErrorKind::NotFound {
+            ReadError::Missing(error)
+        } else {
+            ReadError::Io(error)
+        }
+    })
+}
+
+pub fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, ReadError> {
     let content = read_text(path)?;
-    serde_json::from_str(&content).ok()
+    serde_json::from_str(&content).map_err(ReadError::InvalidJson)
 }
 
 struct TemporaryFile(PathBuf);

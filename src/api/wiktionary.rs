@@ -111,7 +111,7 @@ pub fn fetch_cached_definitions(
                 .and_then(|modified| modified.elapsed().ok())
                 .is_some_and(|age| age <= Duration::from_secs(lifetime_hours.saturating_mul(3600)));
         if fresh
-            && let Some(mut cached) = crate::persistence::read_json::<WordLookup>(&path)
+            && let Ok(mut cached) = crate::persistence::read_json::<WordLookup>(&path)
             && cached.word == word
             && cached.languages.len() == 1
             && cached.languages.get("en").is_some_and(|groups| {

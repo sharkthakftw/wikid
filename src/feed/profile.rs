@@ -45,7 +45,7 @@ impl FeedProfile {
 
     pub fn load() -> Self {
         let path = Self::profile_path();
-        let loaded = crate::persistence::read_json::<FeedProfile>(&path);
+        let loaded = crate::persistence::read_json::<FeedProfile>(&path).ok();
 
         if let Some(mut profile) = loaded {
             let mut normalized = HashMap::with_capacity(profile.category_scores.len());
