@@ -131,6 +131,7 @@ impl SessionState {
     pub fn restore_to_app(self, app: &mut App) {
         if !self.tabs.is_empty() {
             app.workspace.tabs.clear();
+            let mut pending_requests = Vec::new();
             for saved_tab in self.tabs {
                 let mut panes = Vec::new();
                 for saved_pane in saved_tab.panes {
@@ -143,7 +144,7 @@ impl SessionState {
                     if let Some(title) = saved_pane.title {
                         pane.is_loading = true;
                         pane.loading_title = Some(title.clone());
-                        app.send_fetch_article(pane_id, title.clone());
+                        pending_requests.push((pane_id, title));
                     }
                     panes.push(pane);
                 }
@@ -167,6 +168,9 @@ impl SessionState {
             if !app.workspace.tabs.is_empty() {
                 app.workspace.active_tab_idx =
                     self.active_tab_idx.min(app.workspace.tabs.len() - 1);
+            }
+            for (pane_id, title) in pending_requests {
+                app.send_fetch_article(pane_id, title);
             }
         }
 
