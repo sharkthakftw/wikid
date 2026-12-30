@@ -99,6 +99,14 @@ impl App {
 
     pub fn open_highlights_viewer(&mut self) {
         self.user_data.highlights = HighlightsStore::load();
+        let store = &self.user_data.highlights;
+        for tab in &mut self.workspace.tabs {
+            for pane in &mut tab.panes {
+                if let Some(title) = pane.title() {
+                    pane.resolve_highlights(store.get(&title));
+                }
+            }
+        }
         let current = self.active_pane().title_ref().map(HighlightsStore::key);
         let article_idx = current.and_then(|key| {
             self.user_data
