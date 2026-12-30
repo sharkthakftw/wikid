@@ -1,6 +1,7 @@
 use crate::app::App;
 use ratatui::layout::Rect;
 
+mod dictionary;
 mod hover;
 mod middle;
 mod modal;
@@ -81,6 +82,8 @@ pub fn handle_left_click(
 
     workspace::handle_workspace_left_click(app, col, row, term_width, term_height, alt);
 }
+
+pub(super) use dictionary::handle_dictionary_click;
 
 pub fn handle_mouse_move(
     app: &mut App,
