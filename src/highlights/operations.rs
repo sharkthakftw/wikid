@@ -28,35 +28,79 @@ impl HighlightsStore {
             return HighlightChange::Unchanged;
         };
         let index = TextIndex::new(doc);
-        let Some(mut selected) = index.selected_range(doc, &candidate) else {
+        let Some(selected) = index.selected_range(doc, &candidate) else {
             return HighlightChange::Unchanged;
         };
-        let ranges: Vec<_> = self.get(title).iter().map(|h| index.find(h)).collect();
-        if let Some(idx) = ranges.iter().position(|range| {
-            range
-                .as_ref()
-                .is_some_and(|r| r.start <= selected.start && r.end >= selected.end)
-        }) {
+        let stored_len = self.get(title).len();
+        let mut resolved: Vec<_> = self
+            .get(title)
+            .iter()
+            .enumerate()
+            .filter_map(|(stored_idx, highlight)| {
+                index.find(highlight).map(|range| (stored_idx, range))
+            })
+            .collect();
+        if let Some(&(stored_idx, _)) = resolved
+            .iter()
+            .find(|(_, range)| range.start <= selected.start && range.end >= selected.end)
+        {
             return self
-                .remove(title, idx)
+                .remove(title, stored_idx)
                 .map_or(HighlightChange::Unchanged, HighlightChange::Removed);
         }
         if selection.is_none() {
             return HighlightChange::Unchanged;
         }
-        let highlights = self.articles.entry(Self::key(title)).or_default();
-        let mut ranges = ranges.into_iter();
-        highlights.retain(|_| {
-            let Some(range) = ranges.next().flatten() else {
-                return true;
-            };
-            let overlaps = range.start < selected.end && range.end > selected.start;
-            if overlaps {
-                selected = range.start.min(selected.start)..range.end.max(selected.end);
+        resolved.sort_by_key(|(_, range)| (range.start, range.end));
+        let mut intervals: Vec<_> = resolved
+            .into_iter()
+            .map(|(stored_idx, range)| (range, Some(stored_idx)))
+            .collect();
+        intervals.push((selected, None));
+        intervals.sort_by_key(|(range, _)| (range.start, range.end));
+
+        let mut merged = 0..0;
+        let mut remove_flags = vec![false; stored_len];
+        let mut current: Option<(usize, usize, Vec<usize>, bool)> = None;
+        for (range, stored_idx) in intervals {
+            if let Some((_, end, indices, has_selection)) = current.as_mut()
+                && range.start < *end
+            {
+                *end = (*end).max(range.end);
+                if let Some(stored_idx) = stored_idx {
+                    indices.push(stored_idx);
+                } else {
+                    *has_selection = true;
+                }
+                continue;
             }
-            !overlaps
+            if let Some((start, end, indices, has_selection)) = current.take()
+                && has_selection
+            {
+                merged = start..end;
+                for stored_idx in indices {
+                    remove_flags[stored_idx] = true;
+                }
+            }
+            let has_selection = stored_idx.is_none();
+            let indices = stored_idx.into_iter().collect();
+            current = Some((range.start, range.end, indices, has_selection));
+        }
+        if let Some((start, end, indices, true)) = current {
+            merged = start..end;
+            for stored_idx in indices {
+                remove_flags[stored_idx] = true;
+            }
+        }
+
+        let highlights = self.articles.entry(Self::key(title)).or_default();
+        let mut stored_idx = 0;
+        highlights.retain(|_| {
+            let keep = !remove_flags[stored_idx];
+            stored_idx += 1;
+            keep
         });
-        highlights.push(index.highlight(selected));
+        highlights.push(index.highlight(merged));
         highlights.sort_by_key(|h| h.offset);
         self.save();
         HighlightChange::Added
@@ -92,5 +136,4 @@ impl HighlightsStore {
         saved.sort_by_key(|h| h.offset);
         self.save();
     }
-
 }

@@ -15,7 +15,22 @@ pub fn resolve_highlights(doc: &ParsedDocument, highlights: &[Highlight]) -> Vec
         .flat_map(|range| index.line_ranges(range))
         .collect();
     resolved.sort_by_key(|range| (range.line_idx, range.start_byte));
-    resolved
+    let mut normalized: Vec<HighlightRange> = Vec::with_capacity(resolved.len());
+    for range in resolved {
+        if let Some(last) = normalized.last_mut()
+            && last.line_idx == range.line_idx
+            && range.start_byte < last.end_byte
+        {
+            last.end_byte = last.end_byte.max(range.end_byte);
+            last.is_start |= range.is_start;
+        } else {
+            normalized.push(range);
+        }
+    }
+    debug_assert!(normalized.windows(2).all(|pair| {
+        (pair[0].line_idx, pair[0].end_byte) <= (pair[1].line_idx, pair[1].start_byte)
+    }));
+    normalized
 }
 
 pub fn find_highlight_line(doc: &ParsedDocument, highlight: &Highlight) -> Option<usize> {
