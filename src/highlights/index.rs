@@ -138,7 +138,8 @@ impl TextIndex {
         }
         let (offset, _) = self
             .text
-            .match_indices(&needle)
+            .char_indices()
+            .filter(|(offset, _)| self.text[*offset..].starts_with(&needle))
             .max_by_key(|&(offset, _)| {
                 let context = self.text[..offset]
                     .chars()
