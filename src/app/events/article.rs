@@ -42,6 +42,7 @@ impl App {
                         .cloned()
                         .unwrap_or_default();
                     let saved_highlights = self.user_data.highlights.get(&title).to_vec();
+                    let mut missing_highlight = false;
 
                     if let Some(pane) = self.find_pane_mut(pane_id) {
                         pane.is_loading = false;
@@ -56,10 +57,14 @@ impl App {
                         }
                         if let Some((highlight_request, highlight)) = pane.pending_highlight.take()
                             && highlight_request == request_id
-                            && let Some(line) =
-                                crate::highlights::find_highlight_line(&parsed_doc, &highlight)
                         {
-                            pane.scroll_offset = line;
+                            if let Some(line) =
+                                crate::highlights::find_highlight_line(&parsed_doc, &highlight)
+                            {
+                                pane.scroll_offset = line;
+                            } else {
+                                missing_highlight = true;
+                            }
                         }
                         pane.scroll_offset = pane
                             .scroll_offset
@@ -111,6 +116,12 @@ impl App {
                                 to_fetch.push(img_url);
                             }
                         }
+                    }
+
+                    if missing_highlight {
+                        self.set_status_message(
+                            "highlighted text is no longer in this article",
+                        );
                     }
 
                     for (img_url, path, cols, rows) in to_decode {
