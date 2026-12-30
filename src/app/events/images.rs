@@ -26,6 +26,14 @@ impl App {
         let mut to_decode = Vec::new();
         for tab in &mut self.workspace.tabs {
             for pane in &mut tab.panes {
+                let uses_image = matches!(
+                    &pane.content,
+                    PaneContent::ArticleText { parsed_doc, .. }
+                        if parsed_doc.images.iter().any(|img| img.url == url)
+                );
+                if !uses_image {
+                    continue;
+                }
                 pane.halfblock_cache.clear_failures_for(&url);
                 pane.loaded_images.insert(url.clone(), path.clone());
                 if resolved_proto.is_halfblocks()
